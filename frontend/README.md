@@ -1,0 +1,87 @@
+# BinnaKit – Frontend
+
+Next.js (App Router) + TypeScript + Tailwind CSS, xuất tĩnh hoàn toàn (`output: "export"`).
+Toàn bộ công cụ chạy 100% trong trình duyệt, không có API/backed call.
+
+## Lệnh thường dùng
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:3000
+npm run typecheck  # kiểm tra TypeScript strict
+npm run build      # tạo thư mục out/ để Nginx phục vụ
+```
+
+## Cấu trúc
+
+```text
+frontend/
+├── public/samples/                  # 3 hóa đơn XML mẫu cho nút "Dùng thử"
+├── src/
+│   ├── app/
+│   │   ├── page.tsx                 # Trang chủ lưới công cụ + tìm kiếm + tab
+│   │   ├── doc-xml-hoa-don-ra-excel/ # Công cụ 1
+│   │   ├── doi-so-thanh-chu/        # Công cụ 2
+│   │   ├── chuan-hoa-du-lieu-excel/ # Công cụ 3
+│   │   ├── sitemap.ts, robots.ts    # SEO kỹ thuật (xuất tĩnh)
+│   │   └── layout.tsx, globals.css
+│   ├── components/
+│   │   ├── ads/AdSlot.tsx           # Khung quảng cáo min-height chống CLS
+│   │   ├── home/ToolExplorer.tsx    # Tìm kiếm + lọc công cụ
+│   │   ├── layout/                  # Header, Footer
+│   │   ├── seo/JsonLd.tsx
+│   │   ├── tools/                   # Dropzone, SampleDataButton, Copy..., Excel...
+│   │   └── ui/TrustBadge.tsx
+│   └── lib/
+│       ├── invoice/                 # Parser XML, đọc ZIP, TSV, xuất Excel
+│       ├── clean/                   # Làm sạch bảng, bảng mã TCVN3/VNI, đọc .xlsx
+│       ├── words/                   # Đổi số thành chữ hàng loạt, xuất Excel
+│       ├── number-to-words.ts       # Đọc số tiền tiếng Việt / Anh
+│       ├── format.ts                # Tiền VND, ngày DD/MM/YYYY, parse số/ngày
+│       ├── download.ts              # Tải file, copy clipboard, asset path
+│       ├── site.ts, tools.ts        # Cấu hình site & danh mục công cụ
+│       └── cn.ts
+```
+
+## Biến môi trường
+
+Sao chép `.env.example` thành `.env.local` khi cần đổi domain:
+
+- `NEXT_PUBLIC_SITE_URL`: domain thật, dùng cho canonical/OpenGraph/sitemap.
+- `NEXT_PUBLIC_BASE_PATH`: chỉ đặt khi deploy dưới thư mục con.
+
+## Công cụ 1 – Gộp hóa đơn XML ra Excel
+
+- Nhận nhiều file `.xml`, file nén `.zip` (tự giải nén bằng JSZip) và cả thư mục kéo thả.
+- Đọc theo cấu trúc hóa đơn điện tử Nghị định 123/2020 – Thông tư 78/2021, chấp nhận khác biệt
+  nhỏ về tên thẻ giữa các nhà cung cấp, hỗ trợ UTF-8/UTF-16.
+- Bỏ qua file lỗi kèm lý do tiếng Việt, vẫn xử lý các file hợp lệ; tự loại hóa đơn trùng.
+- Đọc theo từng đợt nhỏ để UI không đơ với hàng trăm file.
+- Xuất `.xlsx` có tiêu đề, kẻ khung, định dạng số, dòng tổng cộng; copy TSV dán thẳng vào Excel.
+
+## Công cụ 2 – Đổi số tiền thành chữ
+
+- Đọc số theo quy ước kế toán Việt Nam: “lẻ”, “mốt”, “lăm”, “tư”, nhóm “không trăm” ở giữa.
+- Hỗ trợ tiếng Việt và tiếng Anh, đơn vị VNĐ / USD / EUR, tùy chọn viết hoa chữ đầu và thêm “chẵn”.
+- Nhập một số xem ngay câu chữ, hoặc dán cả cột từ Excel để đổi hàng loạt.
+- Copy câu chữ / copy bảng TSV / tải Excel có cột số tiền và cột bằng chữ.
+- Có ví dụ nhanh và nút “Dùng thử 7 số tiền mẫu”.
+
+## Công cụ 3 – Làm sạch dữ liệu Excel
+
+- Dán bảng từ Excel (tự nhận dấu phân cách tab/`;`/`,`) hoặc tải file `.xlsx` / `.csv`.
+- Tự nhận diện bảng mã TCVN3 và VNI để chuyển về Unicode, không làm hỏng ô đã đúng.
+- Chuẩn hóa theo tên cột: họ tên, số điện thoại, mã số thuế, ngày tháng về `DD/MM/YYYY`.
+- Bỏ khoảng trắng thừa, dòng trống; giữ nguyên dòng tiêu đề (chỉ sửa font/khoảng trắng).
+- Tô vàng các ô đã sửa trên màn hình và trong file Excel, kèm sheet “Thay doi” để đối chiếu.
+- Copy TSV hoặc tải `.xlsx` đã làm sạch.
+
+## Triển khai tĩnh
+
+```bash
+npm run build
+# Nội dung cần deploy: frontend/out
+```
+
+Có thể phục vụ thử bằng `npx serve out` hoặc trỏ Nginx `root` tới thư mục `out`.

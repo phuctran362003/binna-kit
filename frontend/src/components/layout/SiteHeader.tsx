@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldCheck, Sparkles } from "lucide-react";
+import { ShieldCheck, Sparkles } from "@/components/icons/HandIcons";
 import { TOOLS } from "@/lib/tools";
 
 export function SiteHeader() {

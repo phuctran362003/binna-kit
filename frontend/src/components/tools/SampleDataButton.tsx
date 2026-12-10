@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Wand2 } from "lucide-react";
+import { Loader2, Wand2 } from "@/components/icons/HandIcons";
 import { cn } from "@/lib/cn";
 import { assetPath } from "@/lib/download";
 import { SAMPLE_INVOICE_FILES } from "@/lib/invoice/samples";

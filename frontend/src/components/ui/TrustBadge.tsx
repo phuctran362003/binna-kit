@@ -1,4 +1,4 @@
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@/components/icons/HandIcons";
 import { cn } from "@/lib/cn";
 
 const DEFAULT_MESSAGE = "100% xử lý tại trình duyệt – Không gửi dữ liệu lên mạng";

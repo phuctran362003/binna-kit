@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ClipboardCopy } from "lucide-react";
+import { Check, ClipboardCopy } from "@/components/icons/HandIcons";
 import { cn } from "@/lib/cn";
 import { copyTextToClipboard } from "@/lib/download";
 

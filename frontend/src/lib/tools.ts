@@ -50,9 +50,9 @@ export const TOOLS: ToolDefinition[] = [
       "Nhập số tiền là ra câu chữ chuẩn kế toán Việt – Anh, dán nguyên cột từ Excel để đổi hàng trăm dòng trong một nốt nhạc.",
     category: "accounting",
     icon: "money",
-    available: false,
+    available: true,
     keywords: ["số thành chữ", "đọc số tiền", "viết số tiền bằng chữ", "USD", "phiếu thu", "phiếu chi"],
-    badge: "Sắp ra mắt",
+    badge: "Số → chữ",
   },
   {
     slug: "chuan-hoa-du-lieu-excel",
@@ -61,9 +61,9 @@ export const TOOLS: ToolDefinition[] = [
       "Sửa một loạt lỗi quen thuộc: thừa khoảng trắng, ngày tháng lộn xộn, tên viết hoa lung tung, lỗi font TCVN3 – VNI.",
     category: "office",
     icon: "sparkles",
-    available: false,
+    available: true,
     keywords: ["làm sạch excel", "chuẩn hóa dữ liệu", "lỗi font", "ngày tháng", "tcvn3", "vni"],
-    badge: "Sắp ra mắt",
+    badge: "Excel / CSV",
   },
   {
     slug: "nen-anh-nop-ho-so",

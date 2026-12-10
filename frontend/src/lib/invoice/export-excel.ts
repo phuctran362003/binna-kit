@@ -8,7 +8,7 @@ const EMERALD_LIGHT = "FFECFDF5";
 const ZEBRA = "FFF8FAFC";
 const BORDER_COLOR = "FFD1D5DB";
 
-async function buildInvoiceWorkbook(rows: InvoiceRecord[]): Promise<Blob> {
+export async function buildInvoiceWorkbook(rows: InvoiceRecord[]): Promise<Blob> {
   const ExcelJS = (await import("exceljs")).default;
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "BinnaKit";

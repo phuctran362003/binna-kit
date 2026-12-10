@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Timer,
   Zap,
-} from "lucide-react";
+} from "@/components/icons/HandIcons";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { ToolExplorer } from "@/components/home/ToolExplorer";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -146,7 +146,8 @@ export default function HomePage() {
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
               Gõ đúng việc đang vướng, BinnaKit đưa bạn tới công cụ phù hợp. Hiện có sẵn công cụ gộp
-              hóa đơn XML, các công cụ còn lại đang được hoàn thiện.
+              hóa đơn XML, đổi số tiền thành chữ và làm sạch dữ liệu Excel; công cụ nén ảnh đang được
+              hoàn thiện.
             </p>
           </div>
           <ToolExplorer tools={TOOLS} />
@@ -221,13 +222,27 @@ export default function HomePage() {
             sẵn dòng tổng cộng, tải về file Excel có định dạng hoặc copy dán thẳng vào Excel.
           </p>
 
+          <h3>Đổi số tiền thành chữ</h3>
+          <p>
+            Công cụ thứ hai dành cho người hay lập phiếu thu, phiếu chi, hợp đồng: nhập số tiền là ra
+            câu chữ chuẩn kế toán Việt – Anh, hỗ trợ VNĐ, USD, EUR và đổi được cả cột số tiền dán từ
+            Excel. Cách đọc tuân theo quy ước “lẻ”, “mốt”, “lăm”, “tư” nên câu chữ dùng được ngay
+            trên chứng từ.
+          </p>
+
+          <h3>Làm sạch dữ liệu Excel</h3>
+          <p>
+            Công cụ thứ ba giúp dọn những lỗi quen thuộc trong bảng tính: chữ Việt bị lỗi font TCVN3
+            hoặc VNI, khoảng trắng thừa, tên riêng viết hoa lung tung, số điện thoại và mã số thuế
+            viết không thống nhất, ngày tháng lộn xộn. Bạn chỉ cần dán bảng hoặc tải file .xlsx,
+            chọn việc cần sửa rồi tải về bảng đã sạch.
+          </p>
+
           <h3>Những công cụ đang được hoàn thiện</h3>
           <p>
-            Bên cạnh hóa đơn XML, BinnaKit đang xây dựng thêm công cụ đổi số tiền thành chữ chuẩn
-            kế toán Việt – Anh, làm sạch dữ liệu Excel (khoảng trắng thừa, ngày tháng lộn xộn, lỗi
-            font TCVN3/VNI) và nén – cắt ảnh hồ sơ, gộp ảnh thành PDF để nộp dịch vụ công. Tất cả
-            đều giữ nguyên nguyên tắc: miễn phí, không cần đăng ký và xử lý 100% tại máy người
-            dùng.
+            BinnaKit đang xây dựng thêm công cụ nén – cắt ảnh hồ sơ và gộp ảnh thành PDF để nộp dịch
+            vụ công. Tất cả đều giữ nguyên nguyên tắc: miễn phí, không cần đăng ký và xử lý 100% tại
+            máy người dùng.
           </p>
 
           <h3>Dùng BinnaKit an toàn không?</h3>

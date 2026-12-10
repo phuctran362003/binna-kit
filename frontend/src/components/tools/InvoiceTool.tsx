@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Info, RotateCcw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, RotateCcw } from "@/components/icons/HandIcons";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
@@ -230,7 +230,7 @@ export function InvoiceTool() {
               <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
                 Tiền hàng chưa thuế
               </dt>
-              <dd className="mt-1 text-lg font-bold tabular-nums text-slate-900">
+              <dd className="mt-1 text-base font-bold leading-tight tabular-nums text-slate-900 sm:text-lg">
                 {formatVnd(totals.amountBeforeTax)} <span className="text-sm font-medium text-slate-500">đ</span>
               </dd>
             </div>
@@ -238,7 +238,7 @@ export function InvoiceTool() {
               <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
                 Tiền thuế GTGT
               </dt>
-              <dd className="mt-1 text-lg font-bold tabular-nums text-slate-900">
+              <dd className="mt-1 text-base font-bold leading-tight tabular-nums text-slate-900 sm:text-lg">
                 {formatVnd(totals.taxAmount)} <span className="text-sm font-medium text-slate-500">đ</span>
               </dd>
             </div>
@@ -246,7 +246,7 @@ export function InvoiceTool() {
               <dt className="text-xs font-medium uppercase tracking-wide text-emerald-700">
                 Tổng thanh toán
               </dt>
-              <dd className="mt-1 text-lg font-bold tabular-nums text-emerald-900">
+              <dd className="mt-1 text-base font-bold leading-tight tabular-nums text-emerald-900 sm:text-lg">
                 {formatVnd(totals.totalPayment)} <span className="text-sm font-medium text-emerald-700">đ</span>
               </dd>
             </div>

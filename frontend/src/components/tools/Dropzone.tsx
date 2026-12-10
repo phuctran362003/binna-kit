@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { FileArchive, FileText, Loader2, UploadCloud } from "lucide-react";
+import { FileArchive, FileText, Loader2, UploadCloud } from "@/components/icons/HandIcons";
 import { cn } from "@/lib/cn";
 
 type DropzoneProps = {
@@ -12,6 +12,11 @@ type DropzoneProps = {
   subtitle?: string;
   /** Comma separated list, e.g. ".xml,.zip". */
   accept?: string;
+  /** Small format chips under the button. */
+  formats?: string[];
+  /** One line explaining what is supported. */
+  hint?: string;
+  busyLabel?: string;
   className?: string;
 };
 
@@ -89,6 +94,9 @@ export function Dropzone({
   title = "Kéo thả file XML hóa đơn hoặc file ZIP vào đây",
   subtitle = "Hoặc bấm vào khung để chọn file từ máy tính",
   accept = DEFAULT_ACCEPT,
+  formats = [".XML", ".ZIP"],
+  hint = "Nhận nhiều file cùng lúc, kể cả file nén tải từ cổng Thuế",
+  busyLabel = "Đang đọc hóa đơn, bạn chờ một chút nhé...",
   className,
 }: DropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -127,7 +135,7 @@ export function Dropzone({
       <div
         role="button"
         tabIndex={disabled ? -1 : 0}
-        aria-label="Chọn file hóa đơn XML hoặc ZIP"
+        aria-label={title}
         aria-busy={busy}
         aria-disabled={disabled}
         onClick={openFilePicker}
@@ -177,7 +185,7 @@ export function Dropzone({
         </span>
 
         <span className="text-lg font-semibold text-slate-900">
-          {busy ? "Đang đọc hóa đơn, bạn chờ một chút nhé..." : title}
+          {busy ? busyLabel : title}
         </span>
         <span className="mt-1 text-sm text-slate-500">{subtitle}</span>
 
@@ -187,15 +195,20 @@ export function Dropzone({
         </span>
 
         <span className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1">
-            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            .XML
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1">
-            <FileArchive className="h-3.5 w-3.5" aria-hidden="true" />
-            .ZIP
-          </span>
-          <span>Nhận nhiều file cùng lúc, kể cả file nén tải từ cổng Thuế</span>
+          {formats.map((format) => (
+            <span
+              key={format}
+              className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1"
+            >
+              {format === ".ZIP" ? (
+                <FileArchive className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {format}
+            </span>
+          ))}
+          <span>{hint}</span>
         </span>
 
         <input

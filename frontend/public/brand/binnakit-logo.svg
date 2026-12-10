@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>BinnaKit</title>
+  <!-- khung vẽ tay: nét đầu hơi lệch, nét phụ mờ để tạo cảm giác phác thảo bút dạ -->
+  <path d="M54 60 C104 50 160 55 203 52 C209 94 205 134 207 184 C152 191 101 185 46 190 C50 142 57 102 54 60 Z" stroke="#175fe0" stroke-width="7"/>
+  <path d="M58 64 C110 57 158 60 199 58" stroke="#175fe0" stroke-width="2.5" opacity="0.35"/>
+  <path d="M202 190 C150 184 104 191 50 186" stroke="#175fe0" stroke-width="2.5" opacity="0.35"/>
+  <!-- chữ B nét một, đóng bằng hai bụng -->
+  <path d="M96 66 C94 100 95 140 93 177" stroke="#134bb4" stroke-width="13"/>
+  <path d="M97 68 C131 60 150 69 147 91 C144 110 122 116 95 118" stroke="#134bb4" stroke-width="13"/>
+  <path d="M95 118 C136 112 161 124 159 147 C157 171 131 179 92 177" stroke="#134bb4" stroke-width="13"/>
+  <!-- dấu tích xanh lá: "đã kiểm tra xong" cho kế toán -->
+  <path d="M164 166 C170 176 178 188 186 198 C196 178 208 160 222 142" stroke="#059669" stroke-width="10"/>
+</svg>

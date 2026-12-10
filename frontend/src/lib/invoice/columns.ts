@@ -1,4 +1,4 @@
-import { formatDateDdMmYyyy, formatVnd, normalizeKey, toIsoDate } from "@/lib/format";
+import { formatDateDdMmYyyy, formatVnd } from "@/lib/format";
 import type { InvoiceRecord } from "./types";
 
 export type InvoiceColumnKind = "index" | "text" | "date" | "money";
@@ -52,7 +52,15 @@ export function clipboardValue(row: InvoiceRecord, column: InvoiceColumn, index:
   }
   if (column.kind === "date") return formatDateDdMmYyyy(row.invoiceDate);
   const value = row[column.key as keyof InvoiceRecord];
-  return typeof value === "string" ? value : "";
+  return typeof value === "string" ? sanitizeSpreadsheetText(value) : "";
+}
+
+/**
+ * Prevent spreadsheet formula injection when pasting seller/buyer names that
+ * happen to start with "=", "+", "-" or "@".
+ */
+function sanitizeSpreadsheetText(value: string): string {
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
 }
 
 /** Value written to Excel: real numbers and dates so accountants can sum/filter. */
@@ -81,17 +89,3 @@ export const MONEY_COLUMN_KEYS = new Set(
 
 /** Stable, accent-free worksheet name for Excel. */
 export const WORKSHEET_NAME = "Bang ke hoa don";
-
-export function invoiceSearchText(row: InvoiceRecord): string {
-  return normalizeKey(
-    [
-      row.invoiceSymbol,
-      row.invoiceNumber,
-      row.sellerName,
-      row.sellerTaxId,
-      row.buyerName,
-      formatDateDdMmYyyy(row.invoiceDate),
-      toIsoDate(row.invoiceDate),
-    ].join(" "),
-  );
-}

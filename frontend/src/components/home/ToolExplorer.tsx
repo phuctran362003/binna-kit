@@ -10,13 +10,13 @@ import {
   Search,
   Sparkles,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type HandIcon,
+} from "@/components/icons/HandIcons";
 import { normalizeKey } from "@/lib/format";
 import { TOOL_CATEGORIES, type ToolCategory, type ToolDefinition, type ToolIcon } from "@/lib/tools";
 import { cn } from "@/lib/cn";
 
-const TOOL_ICONS: Record<ToolIcon, LucideIcon> = {
+const TOOL_ICONS: Record<ToolIcon, HandIcon> = {
   invoice: FileSpreadsheet,
   money: Banknote,
   sparkles: Sparkles,

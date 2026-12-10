@@ -227,7 +227,7 @@ export function parseInvoiceXml(xml: string, sourceFile: string): InvoiceRecord 
     throw new InvoiceParseError("File này không có thông tin hóa đơn (số hóa đơn, người bán) nên được bỏ qua.");
   }
 
-  const signatureStatus = detectSignature(invoice) ? "Đã ký số" : "Chưa ký số";
+  const signatureStatus = detectSignature(document) ? "Đã ký số" : "Chưa ký số";
   const id = [
     normalizeKey(invoiceSymbol),
     invoiceNumber,

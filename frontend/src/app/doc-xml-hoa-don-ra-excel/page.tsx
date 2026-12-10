@@ -11,7 +11,7 @@ import {
   ScanSearch,
   ShieldCheck,
   Sparkles,
-} from "lucide-react";
+} from "@/components/icons/HandIcons";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { InvoiceTool } from "@/components/tools/InvoiceTool";
@@ -35,11 +35,11 @@ export const metadata: Metadata = {
     "chuyển xml sang excel",
     "gộp file zip hóa đơn",
   ],
-  alternates: { canonical: PAGE_PATH },
+  alternates: { canonical: `${PAGE_PATH}/` },
   openGraph: {
     type: "website",
     locale: SITE.locale,
-    url: absoluteUrl(PAGE_PATH),
+    url: absoluteUrl(`${PAGE_PATH}/`),
     siteName: SITE.name,
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
@@ -89,7 +89,7 @@ export default function InvoiceXmlToolPage() {
       applicationCategory: "BusinessApplication",
       applicationSubCategory: "Kế toán – Hóa đơn",
       operatingSystem: "Web",
-      url: absoluteUrl(PAGE_PATH),
+      url: absoluteUrl(`${PAGE_PATH}/`),
       description: PAGE_DESCRIPTION,
       inLanguage: "vi-VN",
       isAccessibleForFree: true,
@@ -125,7 +125,7 @@ export default function InvoiceXmlToolPage() {
           "@type": "ListItem",
           position: 2,
           name: "Gộp hóa đơn XML ra Excel",
-          item: absoluteUrl(PAGE_PATH),
+          item: absoluteUrl(`${PAGE_PATH}/`),
         },
       ],
     },
