@@ -1,0 +1,244 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  ArrowRight,
+  CheckCircle2,
+  FileSpreadsheet,
+  Gift,
+  ShieldCheck,
+  Timer,
+  Zap,
+} from "lucide-react";
+import { AdSlot } from "@/components/ads/AdSlot";
+import { ToolExplorer } from "@/components/home/ToolExplorer";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { INVOICE_TOOL, TOOLS } from "@/lib/tools";
+import { SITE, absoluteUrl } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: { absolute: `${SITE.name} – ${SITE.tagline}` },
+  description: SITE.description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: SITE.locale,
+    url: SITE.url,
+    siteName: SITE.name,
+    title: `${SITE.name} – ${SITE.tagline}`,
+    description: SITE.description,
+  },
+};
+
+const HIGHLIGHTS = [
+  {
+    icon: ShieldCheck,
+    title: "Dữ liệu ở lại máy bạn",
+    description: "File được xử lý ngay trong trình duyệt, không tải lên máy chủ nào.",
+  },
+  {
+    icon: Zap,
+    title: "Mở là dùng được ngay",
+    description: "Không đăng ký, không cài phần mềm, không chờ đợi.",
+  },
+  {
+    icon: Gift,
+    title: "Miễn phí hoàn toàn",
+    description: "Dùng thoải mái cho công việc hằng ngày, không giới hạn số file.",
+  },
+];
+
+export default function HomePage() {
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE.name,
+      url: SITE.url,
+      description: SITE.description,
+      inLanguage: "vi-VN",
+      publisher: {
+        "@type": "Organization",
+        name: SITE.name,
+        url: SITE.url,
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Bộ công cụ BinnaKit",
+      itemListElement: TOOLS.map((tool, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: tool.title,
+        description: tool.description,
+        url: absoluteUrl(`/${tool.slug}`),
+      })),
+    },
+  ];
+
+  return (
+    <>
+      <JsonLd data={structuredData} />
+
+      {/* Hero */}
+      <section className="border-b border-slate-200 bg-gradient-to-b from-white via-emerald-50/40 to-slate-50">
+        <div className="container-page py-12 sm:py-16">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm">
+              <Timer className="h-4 w-4" aria-hidden="true" />
+              Dành cho kế toán &amp; dân văn phòng
+            </span>
+            <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl md:text-[2.75rem]">
+              Công cụ văn phòng &amp; kế toán
+              <span className="block text-emerald-700">chạy ngay trên trình duyệt</span>
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
+              Gộp hàng loạt hóa đơn XML thành bảng kê Excel, đổi số tiền thành chữ, làm sạch dữ
+              liệu và nén ảnh hồ sơ — tất cả miễn phí, không cần đăng ký, không gửi file lên mạng.
+            </p>
+
+            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link
+                href={`/${INVOICE_TOOL.slug}`}
+                className="focus-ring inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 sm:w-auto"
+              >
+                <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+                Gộp hóa đơn XML ra Excel
+              </Link>
+              <Link
+                href="#cong-cu"
+                className="focus-ring inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 sm:w-auto"
+              >
+                Xem tất cả công cụ
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <p className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-emerald-700">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              100% xử lý tại trình duyệt – Không gửi dữ liệu lên mạng
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div className="container-page">
+        <AdSlot variant="leaderboard" className="mt-6" label="Quảng cáo đầu trang chủ" />
+
+        {/* Highlights */}
+        <section aria-label="Ưu điểm của BinnaKit" className="grid gap-4 sm:grid-cols-3">
+          {HIGHLIGHTS.map((item) => (
+            <div key={item.title} className="rounded-2xl border border-slate-200 bg-white p-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                <item.icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h2 className="mt-3 text-base font-bold text-slate-900">{item.title}</h2>
+              <p className="mt-1 text-sm leading-6 text-slate-600">{item.description}</p>
+            </div>
+          ))}
+        </section>
+
+        {/* Tool list */}
+        <section id="cong-cu" className="scroll-mt-24 py-12" aria-labelledby="cong-cu-title">
+          <div className="mb-8 text-center">
+            <h2 id="cong-cu-title" className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              Chọn việc bạn cần làm
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+              Gõ đúng việc đang vướng, BinnaKit đưa bạn tới công cụ phù hợp. Hiện có sẵn công cụ gộp
+              hóa đơn XML, các công cụ còn lại đang được hoàn thiện.
+            </p>
+          </div>
+          <ToolExplorer tools={TOOLS} />
+        </section>
+
+        {/* Why */}
+        <section className="pb-4" aria-labelledby="vi-sao-title">
+          <h2 id="vi-sao-title" className="text-2xl font-extrabold tracking-tight text-slate-900">
+            Vì sao dân văn phòng chọn BinnaKit?
+          </h2>
+          <div className="mt-5 grid gap-5 md:grid-cols-3">
+            <article>
+              <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                Không sợ lộ dữ liệu công ty
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Hóa đơn, bảng lương hay ảnh giấy tờ đều được đọc bằng JavaScript ngay trên máy bạn.
+                Không có file nào được tải lên máy chủ, nên không có chuyện dữ liệu bị lưu lại hay
+                rò rỉ.
+              </p>
+            </article>
+            <article>
+              <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                Máy công ty bị khóa Admin vẫn dùng được
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                BinnaKit chạy trong Chrome, Edge, Cốc Cốc hoặc Safari. Không cần cài đặt, không cần
+                quyền quản trị, mở trang là dùng ngay.
+              </p>
+            </article>
+            <article>
+              <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                Nói tiếng Việt, làm theo thói quen Excel
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Ngày tháng theo kiểu DD/MM/YYYY, tiền đồng có dấu chấm phân cách, nút tải màu xanh
+                lá. Kết quả copy ra dán thẳng vào Excel mà không phải chỉnh định dạng.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <AdSlot variant="in-article" className="mt-8" label="Quảng cáo giữa trang chủ" />
+
+        {/* SEO content */}
+        <section className="prose-vietnamese mx-auto max-w-3xl pb-8" aria-labelledby="gioi-thieu-title">
+          <h2 id="gioi-thieu-title" className="mb-3 text-2xl font-extrabold tracking-tight text-slate-900">
+            BinnaKit giúp gì cho công việc hằng ngày?
+          </h2>
+          <p>
+            Phần lớn nhân viên kế toán, hành chính – nhân sự và sale admin ở Việt Nam mỗi ngày đều
+            phải xử lý một lượng lớn file: hóa đơn điện tử XML tải từ cổng Thuế, bảng kê ngân hàng,
+            danh sách nhân sự, ảnh chụp giấy tờ. Những việc này không khó, nhưng lặp đi lặp lại và
+            rất dễ sai nếu làm thủ công.
+          </p>
+          <p>
+            BinnaKit ra đời để biến những thao tác lặp lại đó thành một cú kéo thả. Bạn không cần
+            đăng ký tài khoản, không cần cài phần mềm, cũng không phải chờ máy chủ xử lý. Mọi công
+            cụ đều hoạt động trực tiếp trong trình duyệt, nên kể cả máy tính công ty bị giới hạn
+            quyền quản trị vẫn dùng được bình thường.
+          </p>
+
+          <h3>Công cụ gộp hóa đơn XML ra Excel</h3>
+          <p>
+            Đây là công cụ được dùng nhiều nhất. Kế toán chỉ cần kéo thả các file{" "}
+            <strong>.xml</strong> hoặc file nén <strong>.zip</strong> tải từ cổng Thuế, hệ thống sẽ
+            tự đọc từng hóa đơn, bóc tách ký hiệu, số hóa đơn, ngày lập, người bán, mã số thuế,
+            tiền hàng, tiền thuế và tổng thanh toán rồi xếp thành một bảng kê gọn gàng. Bảng kê có
+            sẵn dòng tổng cộng, tải về file Excel có định dạng hoặc copy dán thẳng vào Excel.
+          </p>
+
+          <h3>Những công cụ đang được hoàn thiện</h3>
+          <p>
+            Bên cạnh hóa đơn XML, BinnaKit đang xây dựng thêm công cụ đổi số tiền thành chữ chuẩn
+            kế toán Việt – Anh, làm sạch dữ liệu Excel (khoảng trắng thừa, ngày tháng lộn xộn, lỗi
+            font TCVN3/VNI) và nén – cắt ảnh hồ sơ, gộp ảnh thành PDF để nộp dịch vụ công. Tất cả
+            đều giữ nguyên nguyên tắc: miễn phí, không cần đăng ký và xử lý 100% tại máy người
+            dùng.
+          </p>
+
+          <h3>Dùng BinnaKit an toàn không?</h3>
+          <p>
+            Có. Trang không có chức năng tải file lên máy chủ, không lưu lịch sử file và không yêu
+            cầu thông tin cá nhân. Khi bạn đóng tab, toàn bộ dữ liệu đang xử lý cũng biến mất khỏi
+            bộ nhớ trình duyệt. Bạn có thể kiểm tra điều này bằng cách ngắt mạng sau khi trang đã
+            tải xong — công cụ gộp hóa đơn vẫn hoạt động bình thường.
+          </p>
+        </section>
+      </div>
+    </>
+  );
+}

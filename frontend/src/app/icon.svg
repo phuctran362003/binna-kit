@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BinnaKit">
+  <rect width="64" height="64" rx="14" fill="#047857"/>
+  <path d="M18 18h10c6 0 10 3 10 8 0 3-1.6 5.2-4.2 6.4 3.2 1 5.2 3.4 5.2 7 0 5.4-4.3 8.6-10.8 8.6H18z" fill="#fff"/>
+  <circle cx="45" cy="22" r="4" fill="#6ee7b7"/>
+  <circle cx="47" cy="38" r="3" fill="#a7f3d0"/>
+</svg>
