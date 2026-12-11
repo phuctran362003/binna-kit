@@ -51,6 +51,11 @@ const HOME_FAQ = [
     answer:
       "Có. Bạn kéo thả file .xml hoặc file .zip tải từ cổng Thuế. BinnaKit đọc từng hóa đơn và xếp thành bảng kê có dòng tổng cộng, tải về file Excel hoặc copy dán vào Excel.",
   },
+  {
+    question: "Quy đổi tiền tệ có cần API hay trả phí không?",
+    answer:
+      "Không. Công cụ dùng bảng tỷ giá tham khảo đi kèm và cho bạn tự nhập tỷ giá ngân hàng, nên không gọi API, không cần đăng ký và không mất phí. Mọi phép tính chạy ngay trên trình duyệt.",
+  },
 ];
 
 const HIGHLIGHTS = [
@@ -139,9 +144,9 @@ export default function HomePage() {
               <span className="block text-emerald-700">chạy ngay trên trình duyệt</span>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
-              Gộp hàng loạt hóa đơn XML thành bảng kê Excel, đổi số tiền thành chữ, làm sạch dữ
-              liệu, chuyển JSON từ API sang bảng và nén ảnh hồ sơ — tất cả miễn phí, không cần đăng
-              ký, không gửi file lên mạng.
+              Gộp hàng loạt hóa đơn XML thành bảng kê Excel, đổi số tiền thành chữ, quy đổi tiền tệ,
+              làm sạch dữ liệu, chuyển JSON từ API sang bảng và nén ảnh hồ sơ — tất cả miễn phí,
+              không cần đăng ký, không gửi file lên mạng.
             </p>
 
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -193,8 +198,8 @@ export default function HomePage() {
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
               Gõ đúng việc đang vướng, BinnaKit đưa bạn tới công cụ phù hợp. Hiện có sẵn công cụ gộp
-              hóa đơn XML, đổi số tiền thành chữ, làm sạch dữ liệu Excel và chuyển JSON sang Excel;
-              công cụ nén ảnh đang được hoàn thiện.
+              hóa đơn XML, đổi số tiền thành chữ, quy đổi tiền tệ, làm sạch dữ liệu Excel và chuyển
+              JSON sang Excel; công cụ nén ảnh đang được hoàn thiện.
             </p>
           </div>
           <ToolExplorer tools={TOOLS} />
@@ -275,6 +280,16 @@ export default function HomePage() {
             câu chữ chuẩn kế toán Việt – Anh, hỗ trợ VNĐ, USD, EUR và đổi được cả cột số tiền dán từ
             Excel. Cách đọc tuân theo quy ước “lẻ”, “mốt”, “lăm”, “tư” nên câu chữ dùng được ngay
             trên chứng từ.
+          </p>
+
+          <h3>Quy đổi tiền tệ</h3>
+          <p>
+            Công cụ dành cho người thường xuyên nhận báo giá, hóa đơn nước ngoài hoặc làm hợp đồng
+            thanh toán bằng ngoại tệ: nhập số tiền là ra ngay kết quả VNĐ, USD, EUR, JPY, KRW, CNY và
+            nhiều đồng tiền khác. Bảng tỷ giá tham khảo nằm sẵn trong trang nên không cần gọi API,
+            không cần mạng và không mất phí. Khi cần khớp tỷ giá ngân hàng, bạn bật “Dùng tỷ giá tự
+            nhập” và gõ đúng con số đang áp dụng; kết quả và bảng quy đổi tải Excel sẽ tính theo tỷ
+            giá đó.
           </p>
 
           <h3>Làm sạch dữ liệu Excel</h3>

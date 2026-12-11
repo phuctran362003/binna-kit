@@ -1,8 +1,10 @@
 # TÀI LIỆU ĐẶC TẢ YÊU CẦU PHẦN MỀM (SRS)
 **Dự án:** BinnaKit – Trạm Tiện Ích Văn Phòng & Kế Toán Thuần Việt  
-**Phiên bản:** 1.0 (MVP – Minimum Viable Product)  
+**Phiên bản:** 1.1 (MVP – Minimum Viable Product)  
 **Mô hình kinh doanh:** Tối ưu Traffic SEO & Doanh thu Quảng cáo (Google AdSense)  
 **Kiến trúc cốt lõi:** Client-Side First (Xử lý 100% tại trình duyệt) + Static Site Generation (SSG)
+
+> **Cập nhật 1.1:** Bổ sung Công cụ 6 – Quy đổi tiền tệ (offline, không gọi API, không mất phí).
 
 ---
 
@@ -30,7 +32,7 @@ Lấy cảm hứng từ sự tinh gọn, trực quan và thao tác tức thì c�
 
 ## 2. PHẠM VI TÍNH NĂNG MVP (CORE PAIN POINTS)
 
-Giai đoạn MVP tập trung vào **5 nhóm công cụ có lượng tìm kiếm cao nhất và giải quyết trực diện nỗi đau hàng ngày của dân văn phòng Việt Nam**:
+Giai đoạn MVP tập trung vào **6 nhóm công cụ có lượng tìm kiếm cao nhất và giải quyết trực diện nỗi đau hàng ngày của dân văn phòng Việt Nam**:
 
 ### 2.1. Công cụ 1: Đọc & Gộp Hàng Loạt File XML Hóa Đơn Điện Tử ra Excel
 * **Nỗi đau:** Kế toán tải hàng chục/hàng trăm file `.xml` hóa đơn (theo Nghị định 123 / Thông tư 78) từ trang Thuế về, nhưng không thể đọc nhanh bằng mắt thường hoặc phải mở từng file để nhập tay vào bảng kê Excel.
@@ -79,6 +81,15 @@ Giai đoạn MVP tập trung vào **5 nhóm công cụ có lượng tìm kiếm 
   * **FR-5.4 (Xem trước & Xuất dữ liệu):** Bảng xem trước trực tiếp, nút xanh lá **"Tải file Excel (.xlsx)"**, nút **"Tải CSV (.csv)"** có BOM UTF-8 và nút **"Copy bảng dán vào Excel"**.
   * **FR-5.5 (Lỗi JSON thân thiện):** Không hiển thị lỗi kỹ thuật thô. Khi JSON sai cú pháp, chỉ rõ dòng, cột và gợi ý tiếng Việt (thiếu dấu phẩy, thiếu dấu đóng ngoặc, dùng nháy đơn, dấu phẩy thừa…).
 
+### 2.6. Công cụ 6: Quy Đổi Tiền Tệ Nhanh & Bảng Tỷ Giá Tham Khảo
+* **Nỗi đau:** Kế toán, thu mua và sale admin thường xuyên phải quy đổi ngoại tệ khi đọc báo giá, hóa đơn dịch vụ nước ngoài, hợp đồng thanh toán bằng USD/EUR hoặc lên dự toán. Các trang quy đổi hiện nay thường nhồi quảng cáo, bắt đăng ký, hoặc gọi API tỷ giá trả phí và không dùng được khi máy công ty chặn mạng ngoài.
+* **Yêu cầu chức năng:**
+  * **FR-6.1 (Quy đổi trực tiếp mọi cặp tiền):** Hỗ trợ 15 đồng tiền phổ biến: VNĐ, USD, EUR, JPY, KRW, CNY, GBP, AUD, SGD, THB, TWD, HKD, CAD, MYR, CHF. Nhập số tiền (tự thêm dấu phân cách nghìn) và chọn đơn vị nguồn/đích, kết quả hiện tức thì theo tỷ giá chéo, không cần đổi trung gian qua USD.
+  * **FR-6.2 (Không gọi API – không mất phí):** Công cụ dùng bảng tỷ giá tham khảo đóng gói sẵn trong mã nguồn, ghi rõ ngày cập nhật. Toàn bộ phép tính chạy bằng TypeScript trên trình duyệt, không phát sinh lời gọi mạng, không cần khóa API và hoạt động cả khi mất mạng.
+  * **FR-6.3 (Tỷ giá tự nhập theo ngân hàng):** Cho phép bật “Dùng tỷ giá tự nhập” để gõ đúng tỷ giá mua/bán hoặc tỷ giá ghi sổ của đơn vị. Tỷ giá tự nhập áp cho cả cặp tiền chính lẫn tỷ giá chéo sang các đồng tiền khác trong bảng.
+  * **FR-6.4 (Bảng quy đổi & xuất dữ liệu):** Hiển thị bảng quy đổi số tiền đang nhập sang 14 đồng tiền còn lại kèm tỷ giá tương ứng. Hỗ trợ nút **“Copy bảng để dán vào Excel”** (TSV sạch) và **“Tải bảng quy đổi Excel (.xlsx)”** có tiêu đề, kẻ khung, định dạng số, nguồn tỷ giá và ngày cập nhật.
+  * **FR-6.5 (Minh bạch & an toàn):** Ghi rõ tỷ giá chỉ mang tính tham khảo và khuyến nghị đối chiếu tỷ giá ngân hàng khi hạch toán. Số tiền người dùng nhập không bao giờ rời khỏi trình duyệt.
+
 ---
 
 ## 3. YÊU CẦU THIẾT KẾ UX/UI CHI TIẾT (NON-TECH OPTIMIZED)
@@ -117,12 +128,14 @@ Thiết kế theo cấu trúc **3 vùng chuẩn SEO & Tối ưu hiển thị qu�
   * Đọc & Xuất Excel có định dạng: `exceljs` hoặc `xlsx` (SheetJS).
   * Nén ảnh & Cắt ảnh: `browser-image-compression` + HTML5 Canvas API.
   * Tạo PDF từ ảnh: `pdf-lib`.
+  * Quy đổi tiền tệ: bảng tỷ giá tham khảo đi kèm + phép chia tỷ giá thuần TypeScript (không cần thư viện, không gọi API tỷ giá).
 * **Phân tích & Quảng cáo:** Google Analytics 4 (GA4), Google Search Console, Google AdSense (khai báo trước khung `min-height` cho thẻ chứa Ads để chỉ số CLS = `0`).
 
 ### 4.2. Hạ tầng Server & Chi phí vận hành (Minimum Spec)
 * **Cấu hình VPS:** 2 vCPU, 2 GB RAM, 20–30 GB NVMe SSD, Ubuntu 22.04 LTS (bật sẵn 2 GB Swap).
 * **Web Server:** Nginx phục vụ trực tiếp các file tĩnh HTML/JS/CSS (tiêu thụ < 50 MB RAM).
 * **CDN & Bảo mật:** Cloudflare (gói Free) bật Proxy (mây cam) và thiết lập Cache Rules tối đa cho tài nguyên tĩnh, giúp gánh được **20.000+ lượt truy cập/ngày** mà không quá tải VPS.
+* **Chi phí API & dịch vụ ngoài:** `0 đồng`. Không dùng API tỷ giá, không dùng dịch vụ trả phí; các công cụ chỉ dùng thư viện mã nguồn mở chạy phía trình duyệt.
 
 ---
 
@@ -133,7 +146,7 @@ Thiết kế theo cấu trúc **3 vùng chuẩn SEO & Tối ưu hiển thị qu�
   * Tốc độ xử lý 100 file XML hóa đơn điện tử ra bảng xem trước dưới `1.5 giây` trên máy tính văn phòng cấu hình trung bình (Core i3/i5, 8GB RAM).
 * **NFR-2 (Khả năng tương thích):** Hoạt động ổn định trên Google Chrome, Microsoft Edge, Cốc Cốc và Safari (phiên bản 2 năm gần nhất).
 * **NFR-3 (Chuẩn SEO kỹ thuật):**
-  * Mỗi công cụ có URL thuần Việt không dấu, ngắn gọn (ví dụ: `/doc-xml-hoa-don-ra-excel`, `/doi-so-thanh-chu`, `/chuan-hoa-du-lieu-excel`, `/cong-cu/json-sang-excel`, `/nen-anh-nop-ho-so`).
+  * Mỗi công cụ có URL thuần Việt không dấu, ngắn gọn (ví dụ: `/doc-xml-hoa-don-ra-excel`, `/doi-so-thanh-chu`, `/quy-doi-tien-te`, `/chuan-hoa-du-lieu-excel`, `/cong-cu/json-sang-excel`, `/nen-anh-nop-ho-so`).
   * Tích hợp đầy đủ thẻ Meta Title, Description, OpenGraph, `sitemap.xml`, `robots.txt` và JSON-LD Schema (`SoftwareApplication`, `FAQPage`).
 
 ---
@@ -146,3 +159,5 @@ Thiết kế theo cấu trúc **3 vùng chuẩn SEO & Tối ưu hiển thị qu�
 | **Tuần 2** | Ngày 8–14 | Xây dựng **Công cụ 3 (Làm sạch dữ liệu Excel)** & **Công cụ 4 (Nén/Cắt ảnh hồ sơ + Gộp PDF)**. Hoàn thiện Trang chủ kiểu lưới thẻ. | Cả 4 công cụ chạy mượt trên Chrome/Edge/Cốc Cốc, có đầy đủ nút "Dữ liệu mẫu" và "Copy 1 chạm". |
 | **Tuần 3** | Ngày 15–21 | Viết nội dung SEO (500–800 từ/công cụ), gắn Schema FAQ, tối ưu tốc độ PageSpeed > 95 điểm. Deploy lên VPS + Cloudflare. | Web chạy ổn định trên domain chính thức, submit Sitemap lên Google Search Console. |
 | **Tuần 4** | Ngày 22–30 | Chia sẻ công cụ lên các hội nhóm Kế toán/Văn phòng & làm video ngắn demo 15s để kéo traffic đầu tiên. Đăng ký Google AdSense. | Đạt những lượt truy cập tự nhiên đầu tiên và hoàn tất phê duyệt tài khoản AdSense. |
+
+> **Bổ sung bản 1.1:** Công cụ Quy đổi tiền tệ được triển khai cùng đợt với nhóm công cụ kế toán. Công cụ không cần backend, không gọi API và không phát sinh chi phí vận hành nên không làm thay đổi kiến trúc hay tiến độ 4 tuần.

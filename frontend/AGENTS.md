@@ -12,7 +12,7 @@
 - Mỗi công cụ phải có: Dropzone → "Dùng thử dữ liệu mẫu" → bảng xem trước → **Tải Excel (.xlsx)** + **Copy dán vào Excel** → thông báo lỗi thân thiện → trust badge.
 - Trước khi báo xong: chạy `npm run typecheck` và `npm run build` trong `frontend/`.
 
-## 1. Trạng thái 5 công cụ MVP
+## 1. Trạng thái 6 công cụ MVP
 
 | # | Công cụ | Route | Trạng thái |
 |---|---------|-------|-----------|
@@ -20,9 +20,10 @@
 | 2 | Đổi số tiền thành chữ (Việt–Anh) | `/doi-so-thanh-chu/` | ✅ Đã có |
 | 3 | Làm sạch dữ liệu Excel (TCVN3/VNI) | `/chuan-hoa-du-lieu-excel/` | ✅ Đã có |
 | 4 | JSON/API sang Excel | `/cong-cu/json-sang-excel/` | ✅ Đã có |
-| 5 | Nén & cắt ảnh hồ sơ + gộp PDF | `/nen-anh-nop-ho-so/` | 🚧 Chưa làm — card đang `available: false` trong `src/lib/tools.ts` |
+| 5 | Quy đổi tiền tệ (offline, không API) | `/quy-doi-tien-te/` | ✅ Đã có |
+| 6 | Nén & cắt ảnh hồ sơ + gộp PDF | `/nen-anh-nop-ho-so/` | 🚧 Chưa làm — card đang `available: false` trong `src/lib/tools.ts` |
 
-Khi làm công cụ 5: tạo route mới, đặt `available: true`, thêm vào `src/app/sitemap.ts`, dùng `browser-image-compression` + Canvas + `pdf-lib` (cài thêm dependency), và tuân thủ đúng checklist ở mục 7.
+Khi làm công cụ 6: tạo route mới, đặt `available: true`, thêm vào `src/app/sitemap.ts`, dùng `browser-image-compression` + Canvas + `pdf-lib` (cài thêm dependency), và tuân thủ đúng checklist ở mục 7.
 
 ## 2. Quy tắc bất biến (đừng vi phạm)
 
@@ -62,7 +63,8 @@ frontend/
 │   │   └── <Tool>Tool.tsx          # InvoiceTool, CleanExcelTool, NumberToWordsTool, JsonToExcelTool
 │   ├── ads/AdSlot.tsx              # khung ads min-height chống CLS
 │   ├── seo/JsonLd.tsx              # render JSON-LD
-│   ├── layout/, home/, ui/, icons/
+│   ├── ui/TrustBadge.tsx, FaqAccordion.tsx # badge tin cậy, dropdown FAQ accessible
+│   ├── layout/, home/, icons/
 ├── src/lib/                        # LOGIC THUẦN — không import React, không đụng DOM*
 │   ├── invoice/                    # parse XML, đọc ZIP, sort, TSV, export Excel, FAQ, samples
 │   ├── clean/                      # parse bảng, font TCVN3/VNI, normalize, clean-table, export
@@ -133,7 +135,7 @@ Mỗi `page.tsx` phải có, theo đúng thứ tự:
 6. Workspace (`id="bat-dau"`) chứa component công cụ.
 7. Hướng dẫn 3 bước + 500–800 từ nội dung tiếng Việt hữu ích (dùng `.prose-vietnamese`).
 8. `AdSlot variant="in-article"` giữa hướng dẫn và FAQ.
-9. FAQ render từ `src/lib/<module>/faq.ts` bằng `<details>` (item đầu mở sẵn).
+9. FAQ render từ `src/lib/<module>/faq.ts` qua `<FaqAccordion items={...} />` (`src/components/ui/FaqAccordion.tsx`) — item đầu mở sẵn, mỗi lần chỉ mở một câu.
 10. CTA cuối trang quay lại `#bat-dau`.
 
 FAQ dùng chung một nguồn cho cả UI và JSON-LD — không viết nội dung hai nơi.

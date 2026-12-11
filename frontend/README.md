@@ -1,7 +1,7 @@
 # BinnaKit – Frontend
 
 Next.js (App Router) + TypeScript + Tailwind CSS, xuất tĩnh hoàn toàn (`output: "export"`).
-Toàn bộ công cụ chạy 100% trong trình duyệt, không có API/backed call.
+Toàn bộ công cụ chạy 100% trong trình duyệt, không có API/backend call.
 
 ## Lệnh thường dùng
 
@@ -25,6 +25,7 @@ frontend/
 │   │   ├── doi-so-thanh-chu/        # Công cụ 2
 │   │   ├── chuan-hoa-du-lieu-excel/ # Công cụ 3
 │   │   ├── cong-cu/json-sang-excel/ # Công cụ 4
+│   │   ├── quy-doi-tien-te/         # Công cụ 5
 │   │   ├── sitemap.ts, robots.ts    # SEO kỹ thuật (xuất tĩnh)
 │   │   └── layout.tsx, globals.css
 │   ├── components/
@@ -39,6 +40,7 @@ frontend/
 │       ├── clean/                   # Làm sạch bảng, bảng mã TCVN3/VNI, đọc .xlsx
 │       ├── words/                   # Đổi số thành chữ hàng loạt, xuất Excel
 │       ├── json/                    # Dữ liệu mẫu, FAQ và xuất Excel cho công cụ JSON
+│       ├── currency/                # Tỷ giá tham khảo, quy đổi, định dạng, xuất Excel
 │       ├── jsonToTableParser.ts     # Làm phẳng JSON, tách chi tiết, TSV/CSV
 │       ├── number-to-words.ts       # Đọc số tiền tiếng Việt / Anh
 │       ├── format.ts                # Tiền VND, ngày DD/MM/YYYY, parse số/ngày
@@ -89,6 +91,19 @@ Sao chép `.env.example` thành `.env.local` khi cần đổi domain:
 - Chọn/bỏ cột và đổi tiêu đề trước khi tải; cột số giữ đúng kiểu số trong Excel.
 - Lỗi cú pháp JSON được báo bằng tiếng Việt kèm dòng, cột và gợi ý sửa.
 - Tải `.xlsx`, tải `.csv` (UTF-8 BOM) hoặc copy TSV dán thẳng vào Excel.
+
+## Công cụ bổ sung – Quy đổi tiền tệ
+
+- Hỗ trợ 15 đồng tiền: VNĐ, USD, EUR, JPY, KRW, CNY, GBP, AUD, SGD, THB, TWD, HKD, CAD, MYR, CHF;
+  mọi cặp tiền quy đổi trực tiếp, không cần đổi trung gian qua USD.
+- **Không gọi API tỷ giá, không mất phí**: bảng tỷ giá tham khảo đóng gói sẵn trong
+  `src/lib/currency/currencies.ts` (ghi rõ ngày cập nhật ở UI), phép tính chạy bằng TypeScript.
+- Bật “Dùng tỷ giá tự nhập” để dùng đúng tỷ giá mua/bán hoặc tỷ giá ghi sổ của ngân hàng/công ty;
+  tỷ giá tự nhập áp cho cả bảng quy đổi chéo.
+- Bảng quy đổi nhanh sang 14 đồng tiền còn lại, có nút copy TSV và tải `.xlsx` kèm nguồn tỷ giá.
+- Chạy được khi mất mạng hoặc máy công ty chặn dịch vụ ngoài.
+- Khi cần làm mới số liệu, cập nhật `fallbackPerUsd` trong `src/lib/currency/currencies.ts` và
+  `STATIC_RATE_DATE` trong `src/lib/currency/rates.ts`, rồi build lại. Không có API hay cron job.
 
 ## Triển khai tĩnh
 
