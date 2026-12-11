@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Banknote,
   CheckCircle2,
-  ChevronDown,
   ClipboardCopy,
   Download,
   Languages,
@@ -14,6 +13,7 @@ import {
 import { AdSlot } from "@/components/ads/AdSlot";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { NumberToWordsTool } from "@/components/tools/NumberToWordsTool";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { WORDS_FAQ } from "@/lib/words/faq";
 import { SITE, absoluteUrl } from "@/lib/site";
 
@@ -247,20 +247,7 @@ export default function NumberToWordsPage() {
             Những thắc mắc phổ biến khi đổi số tiền thành chữ cho chứng từ và bảng tính.
           </p>
 
-          <div className="mt-5 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            {WORDS_FAQ.map((item, index) => (
-              <details key={item.question} className="group" open={index === 0}>
-                <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-slate-900 marker:hidden hover:bg-slate-50">
-                  <span>{item.question}</span>
-                  <ChevronDown
-                    className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-180"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div className="px-5 pb-5 text-sm leading-6 text-slate-600">{item.answer}</div>
-              </details>
-            ))}
-          </div>
+          <FaqAccordion items={WORDS_FAQ} />
         </section>
 
         <section className="mx-auto mt-10 max-w-4xl rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">

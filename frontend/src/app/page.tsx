@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
   FileSpreadsheet,
   Gift,
   ShieldCheck,
@@ -13,6 +12,7 @@ import {
 import { AdSlot } from "@/components/ads/AdSlot";
 import { ToolExplorer } from "@/components/home/ToolExplorer";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { INVOICE_TOOL, TOOLS } from "@/lib/tools";
 import { SITE, absoluteUrl } from "@/lib/site";
 
@@ -310,17 +310,7 @@ export default function HomePage() {
           </p>
 
           <h2>Câu hỏi thường gặp</h2>
-          <div className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white not-prose">
-            {HOME_FAQ.map((item, index) => (
-              <details key={item.question} className="group" open={index === 0}>
-                <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-slate-900 marker:hidden hover:bg-slate-50">
-                  <span>{item.question}</span>
-                  <ChevronDown className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true" />
-                </summary>
-                <div className="px-5 pb-5 text-sm leading-6 text-slate-600">{item.answer}</div>
-              </details>
-            ))}
-          </div>
+          <FaqAccordion items={HOME_FAQ} className="not-prose" />
         </section>
       </div>
     </>

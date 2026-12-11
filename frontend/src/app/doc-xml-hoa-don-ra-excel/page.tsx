@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CheckCircle2,
-  ChevronDown,
   Download,
   FileArchive,
   FileCheck2,
@@ -15,6 +14,7 @@ import {
 import { AdSlot } from "@/components/ads/AdSlot";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { InvoiceTool } from "@/components/tools/InvoiceTool";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { INVOICE_FAQ } from "@/lib/invoice/faq";
 import { SITE, absoluteUrl } from "@/lib/site";
 
@@ -256,20 +256,7 @@ export default function InvoiceXmlToolPage() {
             Những thắc mắc phổ biến của kế toán khi dùng công cụ đọc hóa đơn XML.
           </p>
 
-          <div className="mt-5 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            {INVOICE_FAQ.map((item, index) => (
-              <details key={item.question} className="group" open={index === 0}>
-                <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-slate-900 marker:hidden hover:bg-slate-50">
-                  <span>{item.question}</span>
-                  <ChevronDown
-                    className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-180"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div className="px-5 pb-5 text-sm leading-6 text-slate-600">{item.answer}</div>
-              </details>
-            ))}
-          </div>
+          <FaqAccordion items={INVOICE_FAQ} />
         </section>
 
         <section className="mx-auto mt-10 max-w-4xl rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">

@@ -39,6 +39,11 @@ body {
   .prose-vietnamese ul {
     @apply mb-4 list-disc space-y-2 pl-5 text-slate-600;
   }
+
+  /* Keep FAQ question headings flush inside the prose wrapper. */
+  .faq-accordion h3 {
+    @apply m-0;
+  }
 }
 
 /* Keep native date/time widgets and scrollbars tidy on Windows. */
