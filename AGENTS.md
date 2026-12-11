@@ -27,6 +27,13 @@ binnakit/
     └── docker-compose.yml         # Optimized for 1 vCPU / 2GB RAM VPS
 ```
 
+### Context files for subfolders
+
+When working inside a subfolder, also read its local instructions **before** editing:
+
+- `frontend/AGENTS.md` — file map, tool contracts, SEO page template, UX checklist, build commands.
+- `backend/AGENTS.md` — backend is **not part of MVP**; hard rules forbidding upload endpoints and user-data storage.
+
 ---
 
 ## 2. NON-NEGOTIABLE ARCHITECTURAL RULES

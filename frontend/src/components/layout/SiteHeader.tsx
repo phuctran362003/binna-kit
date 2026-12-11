@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ShieldCheck, Sparkles } from "@/components/icons/HandIcons";
+import { Logo } from "@/components/brand/Logo";
+import { ShieldCheck } from "@/components/icons/HandIcons";
 import { TOOLS } from "@/lib/tools";
 
 export function SiteHeader() {
@@ -8,18 +9,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="focus-ring flex items-center gap-2 rounded-lg"
-          aria-label="BinnaKit – về trang chủ"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="text-lg font-bold tracking-tight text-slate-900">
-            Binna<span className="text-emerald-600">Kit</span>
-          </span>
-        </Link>
+        <Logo showTagline markClassName="h-10 w-10" />
 
         <nav className="flex items-center gap-2 sm:gap-4" aria-label="Điều hướng chính">
           <Link

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles } from "@/components/icons/HandIcons";
+import { Logo } from "@/components/brand/Logo";
 import { SITE } from "@/lib/site";
 import { TOOLS } from "@/lib/tools";
 
@@ -10,14 +10,7 @@ export function SiteFooter() {
     <footer className="mt-16 border-t border-slate-200 bg-white">
       <div className="container-page grid gap-10 py-12 md:grid-cols-3">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="text-base font-bold text-slate-900">
-              Binna<span className="text-emerald-600">Kit</span>
-            </span>
-          </div>
+          <Logo markClassName="h-9 w-9" />
           <p className="mt-3 max-w-sm text-sm leading-6 text-slate-500">
             Bộ công cụ nhỏ gọn dành cho kế toán và nhân viên văn phòng Việt Nam. Mọi dữ liệu được xử
             lý ngay trên trình duyệt của bạn, không lưu lại máy chủ.

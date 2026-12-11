@@ -1,6 +1,6 @@
 export type ToolCategory = "accounting" | "office";
 
-export type ToolIcon = "invoice" | "money" | "sparkles" | "image";
+export type ToolIcon = "invoice" | "money" | "sparkles" | "json" | "image" | "currency";
 
 export type ToolDefinition = {
   slug: string;
@@ -64,6 +64,38 @@ export const TOOLS: ToolDefinition[] = [
     available: true,
     keywords: ["làm sạch excel", "chuẩn hóa dữ liệu", "lỗi font", "ngày tháng", "tcvn3", "vni"],
     badge: "Excel / CSV",
+  },
+  {
+    slug: "cong-cu/json-sang-excel",
+    title: "Chuyển JSON sang Excel",
+    description:
+      "Dán JSON từ API hoặc kéo thả file .json để nhận bảng Excel sạch cột, tự làm phẳng dữ liệu lồng nhau và tách chi tiết món hàng.",
+    category: "office",
+    icon: "json",
+    available: true,
+    keywords: ["json", "api", "json sang excel", "json to excel", "chuyển json", "làm phẳng json", "csv"],
+    badge: "JSON / API",
+  },
+  {
+    slug: "quy-doi-tien-te",
+    title: "Quy đổi tiền tệ",
+    description:
+      "Đổi VNĐ, USD, EUR, JPY, KRW, CNY… ngay trên trình duyệt, tự nhập tỷ giá ngân hàng nếu cần và tải bảng quy đổi ra Excel.",
+    category: "accounting",
+    icon: "currency",
+    available: true,
+    keywords: [
+      "quy đổi tiền tệ",
+      "đổi tiền",
+      "tỷ giá",
+      "đổi usd sang vnd",
+      "đổi vnd sang usd",
+      "ngoại tệ",
+      "euro",
+      "yên nhật",
+      "won hàn quốc",
+    ],
+    badge: "Tỷ giá",
   },
   {
     slug: "nen-anh-nop-ho-so",

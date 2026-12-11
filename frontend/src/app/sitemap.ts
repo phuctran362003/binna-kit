@@ -26,7 +26,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${SITE.url}/quy-doi-tien-te/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
       url: `${SITE.url}/chuan-hoa-du-lieu-excel/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE.url}/cong-cu/json-sang-excel/`,
       lastModified: LAST_MODIFIED,
       changeFrequency: "weekly",
       priority: 0.9,

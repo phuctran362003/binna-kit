@@ -24,6 +24,7 @@ frontend/
 │   │   ├── doc-xml-hoa-don-ra-excel/ # Công cụ 1
 │   │   ├── doi-so-thanh-chu/        # Công cụ 2
 │   │   ├── chuan-hoa-du-lieu-excel/ # Công cụ 3
+│   │   ├── cong-cu/json-sang-excel/ # Công cụ 4
 │   │   ├── sitemap.ts, robots.ts    # SEO kỹ thuật (xuất tĩnh)
 │   │   └── layout.tsx, globals.css
 │   ├── components/
@@ -37,6 +38,8 @@ frontend/
 │       ├── invoice/                 # Parser XML, đọc ZIP, TSV, xuất Excel
 │       ├── clean/                   # Làm sạch bảng, bảng mã TCVN3/VNI, đọc .xlsx
 │       ├── words/                   # Đổi số thành chữ hàng loạt, xuất Excel
+│       ├── json/                    # Dữ liệu mẫu, FAQ và xuất Excel cho công cụ JSON
+│       ├── jsonToTableParser.ts     # Làm phẳng JSON, tách chi tiết, TSV/CSV
 │       ├── number-to-words.ts       # Đọc số tiền tiếng Việt / Anh
 │       ├── format.ts                # Tiền VND, ngày DD/MM/YYYY, parse số/ngày
 │       ├── download.ts              # Tải file, copy clipboard, asset path
@@ -76,6 +79,16 @@ Sao chép `.env.example` thành `.env.local` khi cần đổi domain:
 - Bỏ khoảng trắng thừa, dòng trống; giữ nguyên dòng tiêu đề (chỉ sửa font/khoảng trắng).
 - Tô vàng các ô đã sửa trên màn hình và trong file Excel, kèm sheet “Thay doi” để đối chiếu.
 - Copy TSV hoặc tải `.xlsx` đã làm sạch.
+
+## Công cụ 4 – Chuyển JSON và dữ liệu API sang Excel
+
+- Dán JSON trực tiếp hoặc kéo thả file `.json`; tự tìm danh sách chính trong `data`, `items`,
+  `results`, `records`, `rows`, `orders`, `invoices`, `danh_sach`, `du_lieu`…
+- Hai chế độ: mỗi bản ghi một dòng (trường lồng nhau nối bằng dấu chấm) hoặc tách mảng chi tiết
+  (`line_items`, `items`, `details`) thành nhiều dòng để làm PivotTable.
+- Chọn/bỏ cột và đổi tiêu đề trước khi tải; cột số giữ đúng kiểu số trong Excel.
+- Lỗi cú pháp JSON được báo bằng tiếng Việt kèm dòng, cột và gợi ý sửa.
+- Tải `.xlsx`, tải `.csv` (UTF-8 BOM) hoặc copy TSV dán thẳng vào Excel.
 
 ## Triển khai tĩnh
 

@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowRightLeft,
   Banknote,
+  Braces,
   FileSpreadsheet,
   ImageDown,
   Search,
@@ -20,14 +22,18 @@ const TOOL_ICONS: Record<ToolIcon, HandIcon> = {
   invoice: FileSpreadsheet,
   money: Banknote,
   sparkles: Sparkles,
+  json: Braces,
   image: ImageDown,
+  currency: ArrowRightLeft,
 };
 
 const ICON_STYLES: Record<ToolIcon, string> = {
   invoice: "bg-emerald-50 text-emerald-700 ring-emerald-100",
   money: "bg-amber-50 text-amber-700 ring-amber-100",
   sparkles: "bg-sky-50 text-sky-700 ring-sky-100",
+  json: "bg-indigo-50 text-indigo-700 ring-indigo-100",
   image: "bg-violet-50 text-violet-700 ring-violet-100",
+  currency: "bg-teal-50 text-teal-700 ring-teal-100",
 };
 
 type ToolExplorerProps = {

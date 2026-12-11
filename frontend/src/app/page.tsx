@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   FileSpreadsheet,
   Gift,
   ShieldCheck,
@@ -28,6 +29,29 @@ export const metadata: Metadata = {
     description: SITE.description,
   },
 };
+
+const HOME_FAQ = [
+  {
+    question: "BinnaKit có miễn phí không?",
+    answer:
+      "Có. Tất cả công cụ hiện có đều miễn phí, không giới hạn số file và không cần đăng ký tài khoản.",
+  },
+  {
+    question: "File hóa đơn và dữ liệu của tôi có được gửi lên máy chủ không?",
+    answer:
+      "Không. Mọi file được xử lý bằng JavaScript ngay trong trình duyệt trên máy bạn. Trang không có chức năng tải file lên máy chủ.",
+  },
+  {
+    question: "Dùng BinnaKit có cần cài phần mềm hay quyền quản trị không?",
+    answer:
+      "Không cần. Chỉ cần mở trang bằng Chrome, Edge, Cốc Cốc hoặc Safari là dùng được, kể cả trên máy công ty bị khóa quyền Admin.",
+  },
+  {
+    question: "Có thể gộp hóa đơn XML từ cổng Thuế không?",
+    answer:
+      "Có. Bạn kéo thả file .xml hoặc file .zip tải từ cổng Thuế. BinnaKit đọc từng hóa đơn và xếp thành bảng kê có dòng tổng cộng, tải về file Excel hoặc copy dán vào Excel.",
+  },
+];
 
 const HIGHLIGHTS = [
   {
@@ -64,6 +88,28 @@ export default function HomePage() {
     },
     {
       "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: SITE.name,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      url: SITE.url,
+      description: SITE.description,
+      inLanguage: "vi-VN",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "VND" },
+      publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: HOME_FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "ItemList",
       name: "Bộ công cụ BinnaKit",
       itemListElement: TOOLS.map((tool, index) => ({
@@ -94,7 +140,8 @@ export default function HomePage() {
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
               Gộp hàng loạt hóa đơn XML thành bảng kê Excel, đổi số tiền thành chữ, làm sạch dữ
-              liệu và nén ảnh hồ sơ — tất cả miễn phí, không cần đăng ký, không gửi file lên mạng.
+              liệu, chuyển JSON từ API sang bảng và nén ảnh hồ sơ — tất cả miễn phí, không cần đăng
+              ký, không gửi file lên mạng.
             </p>
 
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -146,8 +193,8 @@ export default function HomePage() {
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
               Gõ đúng việc đang vướng, BinnaKit đưa bạn tới công cụ phù hợp. Hiện có sẵn công cụ gộp
-              hóa đơn XML, đổi số tiền thành chữ và làm sạch dữ liệu Excel; công cụ nén ảnh đang được
-              hoàn thiện.
+              hóa đơn XML, đổi số tiền thành chữ, làm sạch dữ liệu Excel và chuyển JSON sang Excel;
+              công cụ nén ảnh đang được hoàn thiện.
             </p>
           </div>
           <ToolExplorer tools={TOOLS} />
@@ -238,6 +285,15 @@ export default function HomePage() {
             chọn việc cần sửa rồi tải về bảng đã sạch.
           </p>
 
+          <h3>Chuyển JSON và dữ liệu API sang Excel</h3>
+          <p>
+            Công cụ thứ tư dành cho dữ liệu xuất từ API, phần mềm bán hàng hoặc các trang quản lý.
+            Bạn dán đoạn JSON hoặc kéo thả file .json, BinnaKit tự tìm danh sách chính trong các
+            trường như data, items, results, làm phẳng các trường lồng nhau và tách từng món hàng
+            thành dòng riêng nếu cần tính tổng. Bảng kết quả cho phép bỏ cột, đổi tiêu đề rồi tải
+            Excel, tải CSV hoặc copy dán thẳng vào Excel.
+          </p>
+
           <h3>Những công cụ đang được hoàn thiện</h3>
           <p>
             BinnaKit đang xây dựng thêm công cụ nén – cắt ảnh hồ sơ và gộp ảnh thành PDF để nộp dịch
@@ -252,6 +308,19 @@ export default function HomePage() {
             bộ nhớ trình duyệt. Bạn có thể kiểm tra điều này bằng cách ngắt mạng sau khi trang đã
             tải xong — công cụ gộp hóa đơn vẫn hoạt động bình thường.
           </p>
+
+          <h2>Câu hỏi thường gặp</h2>
+          <div className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white not-prose">
+            {HOME_FAQ.map((item, index) => (
+              <details key={item.question} className="group" open={index === 0}>
+                <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-slate-900 marker:hidden hover:bg-slate-50">
+                  <span>{item.question}</span>
+                  <ChevronDown className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="px-5 pb-5 text-sm leading-6 text-slate-600">{item.answer}</div>
+              </details>
+            ))}
+          </div>
         </section>
       </div>
     </>

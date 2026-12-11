@@ -30,7 +30,7 @@ Lấy cảm hứng từ sự tinh gọn, trực quan và thao tác tức thì c�
 
 ## 2. PHẠM VI TÍNH NĂNG MVP (CORE PAIN POINTS)
 
-Giai đoạn MVP tập trung vào **4 nhóm công cụ có lượng tìm kiếm cao nhất và giải quyết trực diện nỗi đau hàng ngày của dân văn phòng Việt Nam**:
+Giai đoạn MVP tập trung vào **5 nhóm công cụ có lượng tìm kiếm cao nhất và giải quyết trực diện nỗi đau hàng ngày của dân văn phòng Việt Nam**:
 
 ### 2.1. Công cụ 1: Đọc & Gộp Hàng Loạt File XML Hóa Đơn Điện Tử ra Excel
 * **Nỗi đau:** Kế toán tải hàng chục/hàng trăm file `.xml` hóa đơn (theo Nghị định 123 / Thông tư 78) từ trang Thuế về, nhưng không thể đọc nhanh bằng mắt thường hoặc phải mở từng file để nhập tay vào bảng kê Excel.
@@ -67,6 +67,17 @@ Giai đoạn MVP tập trung vào **4 nhóm công cụ có lượng tìm kiếm 
     * *Gửi Zalo / Email nhanh (Nén nhẹ ~300KB).*
     * *Cắt ảnh thẻ chuẩn 3x4 cm / 4x6 cm.*
   * **FR-4.2 (Xử lý hàng loạt & Gộp PDF):** Cho phép nén nhiều ảnh cùng lúc và có tùy chọn **"Gộp các ảnh thành 1 file PDF"** (cực kỳ hữu ích khi chụp ảnh CCCD 2 mặt hoặc giấy tờ nhiều trang bằng điện thoại gửi lên máy tính).
+
+### 2.5. Công cụ 5: Chuyển JSON & Dữ Liệu API Sang Excel / CSV
+* **Nỗi đau:** Kế toán, sale admin và nhân viên văn phòng ngày càng nhận dữ liệu từ API, phần mềm bán hàng hoặc trang quản lý dưới dạng file `.json`. Nội dung JSON có các trường lồng nhau và mảng chi tiết nên không thể đọc, cộng hay lọc trực tiếp bằng mắt; mở bằng Excel cũng không ra bảng.
+* **Yêu cầu chức năng:**
+  * **FR-5.1 (Đầu vào đa năng):** Hỗ trợ dán trực tiếp nội dung JSON hoặc kéo thả file `.json`. Tự động nhận diện danh sách chính khi JSON được bọc trong các trường quen thuộc như `data`, `items`, `results`, `records`, `rows`, `orders`, `invoices`, `danh_sach`, `du_lieu`.
+  * **FR-5.2 (Hai chế độ làm phẳng):**
+    * *Mỗi dòng một bản ghi:* Giữ mỗi bản ghi trên một dòng, nối các trường lồng nhau bằng dấu chấm (`customer.name`, `customer.address.city`) và đánh chỉ số cho mảng con (`line_items.0.sku`).
+    * *Tách chi tiết thành nhiều dòng:* Nhân bản thông tin bản ghi cha theo từng phần tử của mảng chi tiết (ví dụ mỗi `line_items` thành một dòng) để tính tổng, đếm số lượng hoặc làm PivotTable.
+  * **FR-5.3 (Chọn cột & đổi tiêu đề):** Hiển thị danh sách cột để người dùng tick/bỏ tick và sửa tiêu đề trước khi tải. Các cột số được giữ đúng kiểu số trong Excel để tính toán.
+  * **FR-5.4 (Xem trước & Xuất dữ liệu):** Bảng xem trước trực tiếp, nút xanh lá **"Tải file Excel (.xlsx)"**, nút **"Tải CSV (.csv)"** có BOM UTF-8 và nút **"Copy bảng dán vào Excel"**.
+  * **FR-5.5 (Lỗi JSON thân thiện):** Không hiển thị lỗi kỹ thuật thô. Khi JSON sai cú pháp, chỉ rõ dòng, cột và gợi ý tiếng Việt (thiếu dấu phẩy, thiếu dấu đóng ngoặc, dùng nháy đơn, dấu phẩy thừa…).
 
 ---
 
@@ -122,7 +133,7 @@ Thiết kế theo cấu trúc **3 vùng chuẩn SEO & Tối ưu hiển thị qu�
   * Tốc độ xử lý 100 file XML hóa đơn điện tử ra bảng xem trước dưới `1.5 giây` trên máy tính văn phòng cấu hình trung bình (Core i3/i5, 8GB RAM).
 * **NFR-2 (Khả năng tương thích):** Hoạt động ổn định trên Google Chrome, Microsoft Edge, Cốc Cốc và Safari (phiên bản 2 năm gần nhất).
 * **NFR-3 (Chuẩn SEO kỹ thuật):**
-  * Mỗi công cụ có URL thuần Việt không dấu, ngắn gọn (ví dụ: `/doc-xml-hoa-don-ra-excel`, `/doi-so-thanh-chu`, `/chuan-hoa-du-lieu-excel`, `/nen-anh-nop-ho-so`).
+  * Mỗi công cụ có URL thuần Việt không dấu, ngắn gọn (ví dụ: `/doc-xml-hoa-don-ra-excel`, `/doi-so-thanh-chu`, `/chuan-hoa-du-lieu-excel`, `/cong-cu/json-sang-excel`, `/nen-anh-nop-ho-so`).
   * Tích hợp đầy đủ thẻ Meta Title, Description, OpenGraph, `sitemap.xml`, `robots.txt` và JSON-LD Schema (`SoftwareApplication`, `FAQPage`).
 
 ---
