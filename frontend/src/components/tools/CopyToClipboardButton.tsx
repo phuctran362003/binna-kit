@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ClipboardCopy } from "@/components/icons/HandIcons";
+import { Check, ClipboardCopy, Loader2 } from "@/components/icons/HandIcons";
 import { cn } from "@/lib/cn";
 import { copyTextToClipboard } from "@/lib/download";
 
@@ -21,7 +21,7 @@ export function CopyToClipboardButton({
   className,
   disabled = false,
 }: CopyToClipboardButtonProps) {
-  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "copying" | "copied" | "error">("idle");
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -37,6 +37,8 @@ export function CopyToClipboardButton({
   }
 
   async function handleCopy() {
+    if (status === "copying") return;
+    setStatus("copying");
     try {
       const text = await getText();
       const copied = await copyTextToClipboard(text);
@@ -46,26 +48,31 @@ export function CopyToClipboardButton({
     }
   }
 
+  const copying = status === "copying";
+
   return (
     <>
       <button
         type="button"
         onClick={handleCopy}
-        disabled={disabled}
+        disabled={disabled || copying}
+        aria-busy={copying}
         className={cn(
-          "focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60",
+          "focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60",
           className,
         )}
       >
         {status === "copied" ? (
           <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+        ) : copying ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : (
           <ClipboardCopy className="h-4 w-4" aria-hidden="true" />
         )}
-        {status === "copied" ? "Đã copy bảng" : label}
+        {copying ? "Đang copy..." : status === "copied" ? "Đã copy bảng" : label}
       </button>
 
-      {status !== "idle" ? (
+      {status === "copied" || status === "error" ? (
         <div
           role="status"
           aria-live="polite"

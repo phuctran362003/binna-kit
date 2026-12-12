@@ -1,5 +1,6 @@
-import JSZip from "jszip";
-import { InvoiceParseError, parseInvoiceXml } from "./parse-invoice-xml";
+// JSZip and fast-xml-parser are loaded on demand so the tool page stays light.
+// Type-only imports are erased at build time and pull no runtime code.
+import type JSZip from "jszip";
 import type { ProcessInvoicesOptions, ProcessInvoicesResult, SkippedFile } from "./types";
 import type { InvoiceRecord } from "./types";
 import { compareInvoiceRows } from "./sort";
@@ -52,7 +53,8 @@ function isIgnoredZipEntry(path: string): boolean {
 }
 
 function friendlyError(error: unknown): string {
-  if (error instanceof InvoiceParseError) return error.message;
+  // InvoiceParseError already carries a friendly Vietnamese message.
+  if (error instanceof Error && error.name === "InvoiceParseError") return error.message;
   return "File này chưa đọc được nên được bỏ qua, các file còn lại vẫn xử lý bình thường.";
 }
 
@@ -90,7 +92,8 @@ export async function processInvoiceFiles(
     if (extension === "zip") {
       let zip: JSZip;
       try {
-        zip = await JSZip.loadAsync(await file.arrayBuffer());
+        const { default: JSZipLoader } = await import("jszip");
+        zip = await JSZipLoader.loadAsync(await file.arrayBuffer());
       } catch {
         skipped.push({
           fileName: file.name,
@@ -131,6 +134,10 @@ export async function processInvoiceFiles(
   const seen = new Map<string, InvoiceRecord>();
   let duplicateCount = 0;
 
+  // Load the XML parser on demand, only when the user actually drops files.
+  const parseInvoiceXml =
+    total > 0 ? (await import("./parse-invoice-xml")).parseInvoiceXml : null;
+
   onProgress?.(0, total);
 
   for (let index = 0; index < pending.length; index += CHUNK_SIZE) {
@@ -138,6 +145,7 @@ export async function processInvoiceFiles(
 
     await Promise.all(
       chunk.map(async (item) => {
+        if (!parseInvoiceXml) return;
         try {
           const xml = await item.load();
           const row = parseInvoiceXml(xml, item.fileName);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import {
   ArrowRight,
   ArrowRightLeft,
@@ -9,6 +9,7 @@ import {
   Braces,
   FileSpreadsheet,
   ImageDown,
+  Loader2,
   Search,
   Sparkles,
   X,
@@ -39,6 +40,32 @@ const ICON_STYLES: Record<ToolIcon, string> = {
 type ToolExplorerProps = {
   tools: ToolDefinition[];
 };
+
+/** Shows instant feedback while Next.js opens the tool page. */
+function LinkPendingHint() {
+  const { pending } = useLinkStatus();
+  return (
+    <span
+      className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700"
+      aria-live="polite"
+    >
+      {pending ? (
+        <>
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          Đang mở...
+        </>
+      ) : (
+        <>
+          Mở công cụ
+          <ArrowRight
+            className="h-4 w-4 transition group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </>
+      )}
+    </span>
+  );
+}
 
 export function ToolExplorer({ tools }: ToolExplorerProps) {
   const [query, setQuery] = useState("");
@@ -143,13 +170,7 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
               <p className="mt-2 text-sm leading-6 text-slate-600">{tool.description}</p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
                 {tool.available ? (
-                  <>
-                    Mở công cụ
-                    <ArrowRight
-                      className="h-4 w-4 transition group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </>
+                  <LinkPendingHint />
                 ) : (
                   <span className="font-medium text-slate-400">Đang được hoàn thiện</span>
                 )}

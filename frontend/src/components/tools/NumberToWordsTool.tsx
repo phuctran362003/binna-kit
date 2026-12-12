@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowRightLeft, CheckCircle2, RotateCcw, Sparkles } from "@/components/icons/HandIcons";
+import { AlertTriangle, ArrowRightLeft, CheckCircle2, Loader2, RotateCcw, Sparkles } from "@/components/icons/HandIcons";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
+import { useClickFeedback } from "@/components/ui/useClickFeedback";
 import { TrustBadge } from "@/components/ui/TrustBadge";
 import { cn } from "@/lib/cn";
 import { formatVnd } from "@/lib/format";
@@ -39,6 +40,7 @@ export function NumberToWordsTool() {
   const [batchText, setBatchText] = useState("");
   const [hasConverted, setHasConverted] = useState(false);
   const singleInputRef = useRef<HTMLInputElement>(null);
+  const { isPending, run } = useClickFeedback<"convert" | "sample">();
 
   const options = useMemo(
     () => ({ language, currency, capitalize, appendEven }),
@@ -304,20 +306,31 @@ export function NumberToWordsTool() {
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
             <button
               type="button"
-              onClick={() => setHasConverted(true)}
-              disabled={!batchText.trim()}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={() => run("convert", () => setHasConverted(true))}
+              disabled={!batchText.trim() || isPending("convert")}
+              aria-busy={isPending("convert")}
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <ArrowRightLeft className="h-4 w-4" aria-hidden="true" />
-              Đổi tất cả
+              {isPending("convert") ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <ArrowRightLeft className="h-4 w-4" aria-hidden="true" />
+              )}
+              {isPending("convert") ? "Đang đổi..." : "Đổi tất cả"}
             </button>
             <button
               type="button"
-              onClick={loadSample}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+              onClick={() => run("sample", loadSample)}
+              disabled={isPending("sample")}
+              aria-busy={isPending("sample")}
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Dùng thử 7 số tiền mẫu
+              {isPending("sample") ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              )}
+              {isPending("sample") ? "Đang nạp số mẫu..." : "Dùng thử 7 số tiền mẫu"}
             </button>
             {batchText ? (
               <button

@@ -6,12 +6,14 @@ import {
   CheckCircle2,
   FileSpreadsheet,
   Info,
+  Loader2,
   RotateCcw,
   Sparkles,
 } from "@/components/icons/HandIcons";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
+import { useClickFeedback } from "@/components/ui/useClickFeedback";
 import { TrustBadge } from "@/components/ui/TrustBadge";
 import { cn } from "@/lib/cn";
 import { cleanTable, cleanTableToTsv } from "@/lib/clean/clean-table";
@@ -75,6 +77,7 @@ export function CleanExcelTool() {
   const [options, setOptions] = useState<CleanOptions>(DEFAULT_CLEAN_OPTIONS);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { isPending, run } = useClickFeedback<"clean" | "sample">();
   const dropzoneRef = useRef<HTMLDivElement>(null);
 
   const result = useMemo(
@@ -206,20 +209,31 @@ export function CleanExcelTool() {
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
             <button
               type="button"
-              onClick={() => applyPastedText(pasteText)}
-              disabled={!pasteText.trim()}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={() => run("clean", () => applyPastedText(pasteText))}
+              disabled={!pasteText.trim() || isPending("clean")}
+              aria-busy={isPending("clean")}
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Làm sạch dữ liệu
+              {isPending("clean") ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              )}
+              {isPending("clean") ? "Đang làm sạch..." : "Làm sạch dữ liệu"}
             </button>
             <button
               type="button"
-              onClick={loadSample}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+              onClick={() => run("sample", loadSample)}
+              disabled={isPending("sample")}
+              aria-busy={isPending("sample")}
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Dùng thử dữ liệu mẫu
+              {isPending("sample") ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              )}
+              {isPending("sample") ? "Đang nạp dữ liệu mẫu..." : "Dùng thử dữ liệu mẫu"}
             </button>
           </div>
           <p className="mt-2 text-xs text-slate-500">
@@ -242,11 +256,17 @@ export function CleanExcelTool() {
           <div className="mt-3 flex flex-col items-center gap-4">
             <button
               type="button"
-              onClick={loadSample}
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50"
+              onClick={() => run("sample", loadSample)}
+              disabled={isPending("sample")}
+              aria-busy={isPending("sample")}
+              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Dùng thử dữ liệu mẫu
+              {isPending("sample") ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              )}
+              {isPending("sample") ? "Đang nạp dữ liệu mẫu..." : "Dùng thử dữ liệu mẫu"}
             </button>
           </div>
         </div>

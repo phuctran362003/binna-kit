@@ -6,12 +6,14 @@ import {
   CheckCircle2,
   Download,
   Info,
+  Loader2,
   RotateCcw,
   Sparkles,
 } from "@/components/icons/HandIcons";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
+import { useClickFeedback } from "@/components/ui/useClickFeedback";
 import { TrustBadge } from "@/components/ui/TrustBadge";
 import { cn } from "@/lib/cn";
 import { downloadBlob } from "@/lib/download";
@@ -73,6 +75,7 @@ export function JsonToExcelTool() {
   const [columns, setColumns] = useState<JsonColumnSelection[]>([]);
   const [busy, setBusy] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
+  const { isPending, run } = useClickFeedback<"csv">();
 
   const deferredText = useDeferredValue(text);
 
@@ -532,12 +535,17 @@ export function JsonToExcelTool() {
             />
             <button
               type="button"
-              onClick={downloadCsv}
-              disabled={!hasData}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-white px-5 py-3 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={() => run("csv", downloadCsv)}
+              disabled={!hasData || isPending("csv")}
+              aria-busy={isPending("csv")}
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-white px-5 py-3 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              Tải CSV (.csv)
+              {isPending("csv") ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
+              {isPending("csv") ? "Đang tạo file CSV..." : "Tải CSV (.csv)"}
             </button>
             <CopyToClipboardButton
               getText={() => buildJsonTsv(result, columns)}

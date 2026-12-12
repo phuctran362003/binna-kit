@@ -50,7 +50,8 @@ export function SampleDataButton({
         type="button"
         onClick={loadSamples}
         disabled={disabled || state === "loading"}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-70"
+        aria-busy={state === "loading"}
+        className="focus-ring inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
       >
         {state === "loading" ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
