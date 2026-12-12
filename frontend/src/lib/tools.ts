@@ -1,6 +1,13 @@
 export type ToolCategory = "accounting" | "office";
 
-export type ToolIcon = "invoice" | "money" | "sparkles" | "json" | "image" | "currency";
+export type ToolIcon =
+  | "invoice"
+  | "money"
+  | "sparkles"
+  | "json"
+  | "image"
+  | "currency"
+  | "finance";
 
 export type ToolDefinition = {
   slug: string;
@@ -75,6 +82,27 @@ export const TOOLS: ToolDefinition[] = [
     available: true,
     keywords: ["json", "api", "json sang excel", "json to excel", "chuyển json", "làm phẳng json", "csv"],
     badge: "JSON / API",
+  },
+  {
+    slug: "cong-cu/du-lieu-tai-chinh-sang-excel",
+    title: "Chuyển dữ liệu tài chính sang Excel",
+    description:
+      "Kéo thả JSON/XML giao dịch ngân hàng hoặc sổ cái, nhận bảng Excel sạch cột, giữ đúng số tiền, số dư và chiều ghi nợ – ghi có.",
+    category: "accounting",
+    icon: "finance",
+    available: true,
+    keywords: [
+      "dữ liệu tài chính",
+      "giao dịch ngân hàng",
+      "sao kê",
+      "json sang excel",
+      "xml sang excel",
+      "camt",
+      "iso 20022",
+      "sổ cái",
+      "đối chiếu giao dịch",
+    ],
+    badge: "JSON / XML",
   },
   {
     slug: "quy-doi-tien-te",

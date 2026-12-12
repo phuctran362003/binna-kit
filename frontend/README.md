@@ -26,6 +26,7 @@ frontend/
 │   │   ├── chuan-hoa-du-lieu-excel/ # Công cụ 3
 │   │   ├── cong-cu/json-sang-excel/ # Công cụ 4
 │   │   ├── quy-doi-tien-te/         # Công cụ 5
+│   │   ├── cong-cu/du-lieu-tai-chinh-sang-excel/ # Công cụ 6
 │   │   ├── sitemap.ts, robots.ts    # SEO kỹ thuật (xuất tĩnh)
 │   │   └── layout.tsx, globals.css
 │   ├── components/
@@ -40,6 +41,7 @@ frontend/
 │       ├── clean/                   # Làm sạch bảng, bảng mã TCVN3/VNI, đọc .xlsx
 │       ├── words/                   # Đổi số thành chữ hàng loạt, xuất Excel
 │       ├── json/                    # Dữ liệu mẫu, FAQ và xuất Excel cho công cụ JSON
+│       ├── finance/                 # Parser JSON/XML giao dịch, làm phẳng, TSV/CSV, xuất Excel
 │       ├── currency/                # Tỷ giá tham khảo, quy đổi, định dạng, xuất Excel
 │       ├── jsonToTableParser.ts     # Làm phẳng JSON, tách chi tiết, TSV/CSV
 │       ├── number-to-words.ts       # Đọc số tiền tiếng Việt / Anh
@@ -91,6 +93,15 @@ Sao chép `.env.example` thành `.env.local` khi cần đổi domain:
 - Chọn/bỏ cột và đổi tiêu đề trước khi tải; cột số giữ đúng kiểu số trong Excel.
 - Lỗi cú pháp JSON được báo bằng tiếng Việt kèm dòng, cột và gợi ý sửa.
 - Tải `.xlsx`, tải `.csv` (UTF-8 BOM) hoặc copy TSV dán thẳng vào Excel.
+
+## Công cụ 6 – Chuyển dữ liệu tài chính & giao dịch sang Excel
+
+- Dán JSON/XML hoặc kéo thả file `.json`, `.xml`, `.txt` xuất từ ngân hàng, phần mềm kế toán.
+- Tự tìm danh sách giao dịch trong `transactions`, `entries`, `payments`, thẻ `Ntry` (CAMT/ISO 20022)
+  và gộp nhiều tài khoản/kỳ sao kê lồng nhau.
+- Hai cách trình bày: mỗi giao dịch một dòng (lặp thông tin tài khoản) hoặc giữ phân cấp tài khoản.
+- Số tiền, số dư được nhận diện thành kiểu số; bút toán `DBIT` trong CAMT được đổi thành số âm.
+- Chọn/bỏ cột, đổi tiêu đề, tải `.xlsx`, tải `.csv` (UTF-8 BOM) hoặc copy TSV dán vào Excel.
 
 ## Công cụ bổ sung – Quy đổi tiền tệ
 

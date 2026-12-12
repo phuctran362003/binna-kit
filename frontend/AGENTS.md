@@ -12,7 +12,7 @@
 - Mỗi công cụ phải có: Dropzone → "Dùng thử dữ liệu mẫu" → bảng xem trước → **Tải Excel (.xlsx)** + **Copy dán vào Excel** → thông báo lỗi thân thiện → trust badge.
 - Trước khi báo xong: chạy `npm run typecheck` và `npm run build` trong `frontend/`.
 
-## 1. Trạng thái 6 công cụ MVP
+## 1. Trạng thái 7 công cụ MVP
 
 | # | Công cụ | Route | Trạng thái |
 |---|---------|-------|-----------|
@@ -21,9 +21,10 @@
 | 3 | Làm sạch dữ liệu Excel (TCVN3/VNI) | `/chuan-hoa-du-lieu-excel/` | ✅ Đã có |
 | 4 | JSON/API sang Excel | `/cong-cu/json-sang-excel/` | ✅ Đã có |
 | 5 | Quy đổi tiền tệ (offline, không API) | `/quy-doi-tien-te/` | ✅ Đã có |
-| 6 | Nén & cắt ảnh hồ sơ + gộp PDF | `/nen-anh-nop-ho-so/` | 🚧 Chưa làm — card đang `available: false` trong `src/lib/tools.ts` |
+| 6 | Dữ liệu tài chính & giao dịch sang Excel | `/cong-cu/du-lieu-tai-chinh-sang-excel/` | ✅ Đã có |
+| 7 | Nén & cắt ảnh hồ sơ + gộp PDF | `/nen-anh-nop-ho-so/` | 🚧 Chưa làm — card đang `available: false` trong `src/lib/tools.ts` |
 
-Khi làm công cụ 6: tạo route mới, đặt `available: true`, thêm vào `src/app/sitemap.ts`, dùng `browser-image-compression` + Canvas + `pdf-lib` (cài thêm dependency), và tuân thủ đúng checklist ở mục 7.
+Khi làm công cụ 7: tạo route mới, đặt `available: true`, thêm vào `src/app/sitemap.ts`, dùng `browser-image-compression` + Canvas + `pdf-lib` (cài thêm dependency), và tuân thủ đúng checklist ở mục 7.
 
 ## 2. Quy tắc bất biến (đừng vi phạm)
 
@@ -70,6 +71,7 @@ frontend/
 │   ├── clean/                      # parse bảng, font TCVN3/VNI, normalize, clean-table, export
 │   ├── words/                      # batch đổi số, export Excel, FAQ, samples
 │   ├── json/                       # samples, FAQ, export Excel
+│   ├── finance/                    # parser JSON/XML giao dịch, làm phẳng, TSV/CSV, export Excel
 │   ├── jsonToTableParser.ts        # làm phẳng JSON, explode mảng, CSV/TSV
 │   ├── number-to-words.ts          # đọc số tiếng Việt/Anh
 │   ├── format.ts                   # tiền VND, ngày DD/MM/YYYY, parse số/ngày, buildTsv

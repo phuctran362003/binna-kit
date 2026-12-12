@@ -1,10 +1,12 @@
 # TÀI LIỆU ĐẶC TẢ YÊU CẦU PHẦN MỀM (SRS)
 **Dự án:** BinnaKit – Trạm Tiện Ích Văn Phòng & Kế Toán Thuần Việt  
-**Phiên bản:** 1.1 (MVP – Minimum Viable Product)  
+**Phiên bản:** 1.2 (MVP – Minimum Viable Product)  
 **Mô hình kinh doanh:** Tối ưu Traffic SEO & Doanh thu Quảng cáo (Google AdSense)  
 **Kiến trúc cốt lõi:** Client-Side First (Xử lý 100% tại trình duyệt) + Static Site Generation (SSG)
 
 > **Cập nhật 1.1:** Bổ sung Công cụ 6 – Quy đổi tiền tệ (offline, không gọi API, không mất phí).
+>
+> **Cập nhật 1.2:** Bổ sung Công cụ 7 – Chuyển dữ liệu tài chính & giao dịch sang Excel (JSON/XML/CAMT).
 
 ---
 
@@ -32,7 +34,7 @@ Lấy cảm hứng từ sự tinh gọn, trực quan và thao tác tức thì c�
 
 ## 2. PHẠM VI TÍNH NĂNG MVP (CORE PAIN POINTS)
 
-Giai đoạn MVP tập trung vào **6 nhóm công cụ có lượng tìm kiếm cao nhất và giải quyết trực diện nỗi đau hàng ngày của dân văn phòng Việt Nam**:
+Giai đoạn MVP tập trung vào **7 nhóm công cụ có lượng tìm kiếm cao nhất và giải quyết trực diện nỗi đau hàng ngày của dân văn phòng Việt Nam**:
 
 ### 2.1. Công cụ 1: Đọc & Gộp Hàng Loạt File XML Hóa Đơn Điện Tử ra Excel
 * **Nỗi đau:** Kế toán tải hàng chục/hàng trăm file `.xml` hóa đơn (theo Nghị định 123 / Thông tư 78) từ trang Thuế về, nhưng không thể đọc nhanh bằng mắt thường hoặc phải mở từng file để nhập tay vào bảng kê Excel.
@@ -90,6 +92,18 @@ Giai đoạn MVP tập trung vào **6 nhóm công cụ có lượng tìm kiếm 
   * **FR-6.4 (Bảng quy đổi & xuất dữ liệu):** Hiển thị bảng quy đổi số tiền đang nhập sang 14 đồng tiền còn lại kèm tỷ giá tương ứng. Hỗ trợ nút **“Copy bảng để dán vào Excel”** (TSV sạch) và **“Tải bảng quy đổi Excel (.xlsx)”** có tiêu đề, kẻ khung, định dạng số, nguồn tỷ giá và ngày cập nhật.
   * **FR-6.5 (Minh bạch & an toàn):** Ghi rõ tỷ giá chỉ mang tính tham khảo và khuyến nghị đối chiếu tỷ giá ngân hàng khi hạch toán. Số tiền người dùng nhập không bao giờ rời khỏi trình duyệt.
 
+### 2.7. Công cụ 7: Chuyển Dữ Liệu Tài Chính & Giao Dịch Sang Excel (JSON/XML)
+* **Nỗi đau:** Sao kê ngân hàng, sổ cái, file giao dịch từ cổng thanh toán hoặc phần mềm kế toán thường được xuất ra JSON/XML. Dữ liệu có thông tin tài khoản ở cấp cha và danh sách giao dịch lồng bên trong, nên kế toán không thể lọc, cộng tổng hay đối chiếu trực tiếp; mở bằng Excel cũng không ra bảng.
+* **Yêu cầu chức năng:**
+  * **FR-7.1 (Đầu vào JSON/XML):** Hỗ trợ dán trực tiếp hoặc kéo thả file `.json`, `.xml`, `.txt` xuất từ ngân hàng, phần mềm kế toán hoặc API giao dịch. Tự nhận diện các danh sách quen thuộc như `transactions`, `entries`, `payments`, `Ntry` (CAMT/ISO 20022) và các tài khoản/kỳ sao kê lồng nhau.
+  * **FR-7.2 (Hai cách trình bày):**
+    * *Mỗi giao dịch một dòng:* Lặp thông tin tài khoản, tiền tệ, kỳ sao kê trên từng dòng để lọc, cộng tổng và làm PivotTable.
+    * *Giữ phân cấp tài khoản:* Ghi thông tin tài khoản một lần ở dòng đầu, liệt kê giao dịch bên dưới như một sao kê; có thể đổi qua lại mà không mất dữ liệu.
+  * **FR-7.3 (Chuẩn hóa số tiền):** Nhận diện các trường số tiền, số dư, số lượng và ghi vào Excel dưới dạng số, căn phải, định dạng hàng nghìn. Số tài khoản, mã giao dịch, mã tham chiếu giữ dạng chữ để bảo toàn số 0 ở đầu.
+  * **FR-7.4 (Chiều ghi nợ – ghi có):** Với XML CAMT, đọc chỉ tiêu `CdtDbtInd` / `CreditDebitIndicator` và đổi bút toán ghi nợ (`DBIT`/`DR`) thành số âm để cột số tiền phản ánh đúng biến động số dư.
+  * **FR-7.5 (Chọn cột & xuất dữ liệu):** Cho phép tick/bỏ cột và đổi tiêu đề trước khi tải. Bảng xem trước trực tiếp, nút xanh lá **"Tải file Excel (.xlsx)"**, nút **"Tải CSV (.csv)"** có BOM UTF-8 và nút **"Copy bảng dán vào Excel"**. File Excel giữ định dạng tiêu đề, kẻ khung, tô dòng phân cấp và ghi chú nguồn.
+  * **FR-7.6 (Lỗi thân thiện):** Không hiển thị lỗi kỹ thuật thô. Khi JSON/XML sai cú pháp, báo bằng tiếng Việt kèm gợi ý kiểm tra dấu phẩy, dấu ngoặc hoặc thẻ đóng; khi không tìm thấy danh sách giao dịch, hiển thị cảnh báo rõ ràng và vẫn xử lý dữ liệu hợp lệ.
+
 ---
 
 ## 3. YÊU CẦU THIẾT KẾ UX/UI CHI TIẾT (NON-TECH OPTIMIZED)
@@ -146,7 +160,7 @@ Thiết kế theo cấu trúc **3 vùng chuẩn SEO & Tối ưu hiển thị qu�
   * Tốc độ xử lý 100 file XML hóa đơn điện tử ra bảng xem trước dưới `1.5 giây` trên máy tính văn phòng cấu hình trung bình (Core i3/i5, 8GB RAM).
 * **NFR-2 (Khả năng tương thích):** Hoạt động ổn định trên Google Chrome, Microsoft Edge, Cốc Cốc và Safari (phiên bản 2 năm gần nhất).
 * **NFR-3 (Chuẩn SEO kỹ thuật):**
-  * Mỗi công cụ có URL thuần Việt không dấu, ngắn gọn (ví dụ: `/doc-xml-hoa-don-ra-excel`, `/doi-so-thanh-chu`, `/quy-doi-tien-te`, `/chuan-hoa-du-lieu-excel`, `/cong-cu/json-sang-excel`, `/nen-anh-nop-ho-so`).
+  * Mỗi công cụ có URL thuần Việt không dấu, ngắn gọn (ví dụ: `/doc-xml-hoa-don-ra-excel`, `/doi-so-thanh-chu`, `/quy-doi-tien-te`, `/chuan-hoa-du-lieu-excel`, `/cong-cu/json-sang-excel`, `/cong-cu/du-lieu-tai-chinh-sang-excel`, `/nen-anh-nop-ho-so`).
   * Tích hợp đầy đủ thẻ Meta Title, Description, OpenGraph, `sitemap.xml`, `robots.txt` và JSON-LD Schema (`SoftwareApplication`, `FAQPage`).
 
 ---
@@ -161,3 +175,5 @@ Thiết kế theo cấu trúc **3 vùng chuẩn SEO & Tối ưu hiển thị qu�
 | **Tuần 4** | Ngày 22–30 | Chia sẻ công cụ lên các hội nhóm Kế toán/Văn phòng & làm video ngắn demo 15s để kéo traffic đầu tiên. Đăng ký Google AdSense. | Đạt những lượt truy cập tự nhiên đầu tiên và hoàn tất phê duyệt tài khoản AdSense. |
 
 > **Bổ sung bản 1.1:** Công cụ Quy đổi tiền tệ được triển khai cùng đợt với nhóm công cụ kế toán. Công cụ không cần backend, không gọi API và không phát sinh chi phí vận hành nên không làm thay đổi kiến trúc hay tiến độ 4 tuần.
+>
+> **Bổ sung bản 1.2:** Công cụ Chuyển dữ liệu tài chính & giao dịch sang Excel dùng `fast-xml-parser` và `exceljs` chạy hoàn toàn phía trình duyệt, không thêm endpoint, không lưu dữ liệu và không thay đổi mô hình triển khai tĩnh.

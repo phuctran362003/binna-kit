@@ -9,6 +9,7 @@ import {
   Braces,
   FileSpreadsheet,
   ImageDown,
+  Landmark,
   Loader2,
   Search,
   Sparkles,
@@ -26,6 +27,7 @@ const TOOL_ICONS: Record<ToolIcon, HandIcon> = {
   json: Braces,
   image: ImageDown,
   currency: ArrowRightLeft,
+  finance: Landmark,
 };
 
 const ICON_STYLES: Record<ToolIcon, string> = {
@@ -35,6 +37,7 @@ const ICON_STYLES: Record<ToolIcon, string> = {
   json: "bg-indigo-50 text-indigo-700 ring-indigo-100",
   image: "bg-violet-50 text-violet-700 ring-violet-100",
   currency: "bg-teal-50 text-teal-700 ring-teal-100",
+  finance: "bg-emerald-50 text-emerald-700 ring-emerald-100",
 };
 
 type ToolExplorerProps = {
