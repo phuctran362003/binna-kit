@@ -258,7 +258,7 @@ export function InvoiceTool() {
           </div>
 
           <div className="mt-4">
-            <InvoiceTable rows={data.rows} />
+            <InvoiceTable rows={data.rows} totals={totals} />
           </div>
 
           <AdSlot variant="in-article" className="mt-6" label="Quảng cáo sau bảng kê" />

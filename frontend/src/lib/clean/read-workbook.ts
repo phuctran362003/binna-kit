@@ -1,11 +1,14 @@
+import { AbortedError, yieldToMain } from "@/lib/async";
 import { formatDateDdMmYyyy } from "@/lib/format";
-import { parsePastedTable, readTextFile } from "./parse-table";
+import { parsePastedTableAsync, readTextFile, type ParseTableOptions } from "./parse-table";
 import type { ParsedTable } from "./types";
 
 export class UnsupportedFileError extends Error {}
 
 const MAX_ROWS = 5000;
 const MAX_COLUMNS = 60;
+/** Rows read per yield when extracting an .xlsx sheet. */
+const ROW_CHUNK = 400;
 
 function toCellText(value: unknown): string {
   if (value === null || value === undefined) return "";
@@ -26,12 +29,17 @@ function toCellText(value: unknown): string {
 }
 
 /** Read the first sheet of an .xlsx workbook (client-side, no upload). */
-export async function readTableFromFile(file: File): Promise<ParsedTable> {
+export async function readTableFromFile(
+  file: File,
+  options: ParseTableOptions = {},
+): Promise<ParsedTable> {
   const name = file.name.toLowerCase();
 
   if (name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".tsv")) {
     const text = await readTextFile(file);
-    return parsePastedTable(text);
+    const table = await parsePastedTableAsync(text, options);
+    // Drop the raw text as soon as it has been parsed.
+    return table;
   }
 
   if (!name.endsWith(".xlsx") && !name.endsWith(".xlsm")) {
@@ -51,13 +59,21 @@ export async function readTableFromFile(file: File): Promise<ParsedTable> {
   const lastColumn = Math.min(sheet.columnCount, MAX_COLUMNS);
 
   for (let rowIndex = 1; rowIndex <= lastRow; rowIndex += 1) {
+    if (options.signal?.aborted) throw new AbortedError();
+
     const row = sheet.getRow(rowIndex);
     const cells: string[] = [];
     for (let colIndex = 1; colIndex <= lastColumn; colIndex += 1) {
       cells.push(toCellText(row.getCell(colIndex).value).trim());
     }
     rows.push(cells);
+
+    if (rowIndex % ROW_CHUNK === 0 && rowIndex < lastRow) {
+      options.onProgress?.(rowIndex, lastRow);
+      await yieldToMain();
+    }
   }
+  options.onProgress?.(lastRow, lastRow);
 
   // Drop empty rows before the header and after the last data row only.
   const isEmpty = (row: string[]) => row.every((cell) => !cell);

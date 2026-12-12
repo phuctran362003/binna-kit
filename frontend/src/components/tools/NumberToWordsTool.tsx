@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowRightLeft, CheckCircle2, Loader2, RotateCcw, Sparkles } from "@/components/icons/HandIcons";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
+import { ShowMoreRows } from "@/components/tools/ShowMoreRows";
 import { useClickFeedback } from "@/components/ui/useClickFeedback";
+import { useDebouncedValue } from "@/components/ui/useDebouncedValue";
 import { TrustBadge } from "@/components/ui/TrustBadge";
+import { AbortedError } from "@/lib/async";
 import { cn } from "@/lib/cn";
 import { formatVnd } from "@/lib/format";
 import {
@@ -15,11 +18,18 @@ import {
   type CurrencyCode,
   type Language,
 } from "@/lib/number-to-words";
-import { buildWordsTsv, convertAmountLines } from "@/lib/words/batch";
+import {
+  buildWordsTsv,
+  convertAmountLinesAsync,
+  type ConvertLinesResult,
+} from "@/lib/words/batch";
 import { exportWordsToExcel } from "@/lib/words/export-excel";
 import { SAMPLE_AMOUNT_TEXT, SAMPLE_AMOUNTS } from "@/lib/words/samples";
 
 type Mode = "single" | "batch";
+
+const PREVIEW_LIMIT = 100;
+const PREVIEW_STEP = 300;
 
 const CURRENCIES: { code: CurrencyCode; label: string }[] = [
   { code: "vnd", label: "VNĐ" },
@@ -39,7 +49,11 @@ export function NumberToWordsTool() {
   const [singleValue, setSingleValue] = useState("");
   const [batchText, setBatchText] = useState("");
   const [hasConverted, setHasConverted] = useState(false);
+  const [batchResult, setBatchResult] = useState<ConvertLinesResult | null>(null);
+  const [converting, setConverting] = useState(false);
+  const [visibleRows, setVisibleRows] = useState(PREVIEW_LIMIT);
   const singleInputRef = useRef<HTMLInputElement>(null);
+  const convertToken = useRef(0);
   const { isPending, run } = useClickFeedback<"convert" | "sample">();
 
   const options = useMemo(
@@ -47,14 +61,45 @@ export function NumberToWordsTool() {
     [language, currency, capitalize, appendEven],
   );
 
-  const singleAmount = parseAmountInput(singleValue);
-  const singleWords =
-    singleAmount === null ? "" : amountToWords(singleAmount, options);
-
-  const batchResult = useMemo(
-    () => (hasConverted ? convertAmountLines(batchText, options) : null),
-    [hasConverted, batchText, options],
+  const singleAmount = useMemo(() => parseAmountInput(singleValue), [singleValue]);
+  const singleWords = useMemo(
+    () => (singleAmount === null ? "" : amountToWords(singleAmount, options)),
+    [singleAmount, options],
   );
+
+  // Batch conversion is deferred + chunked: typing in the textarea stays smooth
+  // even with thousands of pasted lines.
+  const debouncedBatchText = useDebouncedValue(batchText, 180);
+
+  useEffect(() => {
+    const token = convertToken.current + 1;
+    convertToken.current = token;
+
+    if (!hasConverted || !debouncedBatchText.trim()) {
+      setBatchResult(null);
+      setConverting(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setConverting(true);
+
+    convertAmountLinesAsync(debouncedBatchText, options, { signal: controller.signal })
+      .then((value) => {
+        if (convertToken.current !== token) return;
+        setBatchResult(value);
+        setVisibleRows(PREVIEW_LIMIT);
+      })
+      .catch((error) => {
+        if (error instanceof AbortedError) return;
+        if (convertToken.current === token) setBatchResult(null);
+      })
+      .finally(() => {
+        if (convertToken.current === token) setConverting(false);
+      });
+
+    return () => controller.abort();
+  }, [hasConverted, debouncedBatchText, options]);
 
   function handleSingleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget;
@@ -92,6 +137,8 @@ export function NumberToWordsTool() {
       setHasConverted(false);
     }
   }
+
+  const batchPreviewRows = batchResult ? batchResult.rows.slice(0, visibleRows) : [];
 
   return (
     <div>
@@ -352,6 +399,12 @@ export function NumberToWordsTool() {
             “Tiền lương 15.000.000”.
           </p>
 
+          {converting ? (
+            <p className="mt-2 text-sm font-medium text-emerald-700" role="status" aria-live="polite">
+              Đang đổi số tiền, bạn chờ một chút nhé...
+            </p>
+          ) : null}
+
           {batchResult ? (
             <section id="ket-qua" className="mt-6 animate-fade-in-up" aria-labelledby="ket-qua-title">
               <div className="flex flex-wrap items-end justify-between gap-3">
@@ -405,7 +458,7 @@ export function NumberToWordsTool() {
                     </tr>
                   </thead>
                   <tbody>
-                    {batchResult.rows.map((row, index) => (
+                    {batchPreviewRows.map((row, index) => (
                       <tr
                         key={`${row.lineNumber}-${index}`}
                         className={cn(
@@ -434,6 +487,14 @@ export function NumberToWordsTool() {
                   </tbody>
                 </table>
               </div>
+
+              <ShowMoreRows
+                shown={batchPreviewRows.length}
+                total={batchResult.rows.length}
+                step={PREVIEW_STEP}
+                onShowMore={() => setVisibleRows((current) => current + PREVIEW_STEP)}
+                className="mt-2 rounded-2xl border border-slate-200"
+              />
 
               {batchResult.validCount > 0 ? (
                 <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">

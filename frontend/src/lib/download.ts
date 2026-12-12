@@ -5,11 +5,16 @@ export function downloadBlob(blob: Blob, fileName: string): void {
   link.href = url;
   link.download = fileName;
   link.rel = "noopener";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // Give the browser a moment to start the download before revoking.
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+  try {
+    document.body.appendChild(link);
+    link.click();
+  } finally {
+    link.remove();
+    // Give the browser a moment to start the download before freeing the blob,
+    // then always revoke so big exports do not stay in memory.
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
 }
 
 /** Copy plain text, with a fallback for older browsers / non-secure contexts. */

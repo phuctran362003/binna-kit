@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -13,18 +13,20 @@ import {
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
+import { ShowMoreRows } from "@/components/tools/ShowMoreRows";
 import { useClickFeedback } from "@/components/ui/useClickFeedback";
 import { TrustBadge } from "@/components/ui/TrustBadge";
 import { cn } from "@/lib/cn";
-import { cleanTable, cleanTableToTsv } from "@/lib/clean/clean-table";
+import { cleanTableAsync, cleanTableToTsv } from "@/lib/clean/clean-table";
 import { exportCleanTableToExcel } from "@/lib/clean/export-excel";
-import { parsePastedTable } from "@/lib/clean/parse-table";
+import { parsePastedTableAsync } from "@/lib/clean/parse-table";
 import { readTableFromFile } from "@/lib/clean/read-workbook";
 import { SAMPLE_CLEAN_TSV } from "@/lib/clean/samples";
 import {
   DEFAULT_CLEAN_OPTIONS,
   type CleanOptions,
   type CleanTableInput,
+  type CleanTableResult,
 } from "@/lib/clean/types";
 
 type Mode = "paste" | "file";
@@ -68,6 +70,7 @@ const OPTION_ITEMS: { key: keyof CleanOptions; label: string; hint: string }[] =
 ];
 
 const PREVIEW_LIMIT = 200;
+const PREVIEW_STEP = 400;
 
 export function CleanExcelTool() {
   const [mode, setMode] = useState<Mode>("paste");
@@ -75,15 +78,46 @@ export function CleanExcelTool() {
   const [sourceTable, setSourceTable] = useState<CleanTableInput | null>(null);
   const [sourceLabel, setSourceLabel] = useState<string | null>(null);
   const [options, setOptions] = useState<CleanOptions>(DEFAULT_CLEAN_OPTIONS);
+  const [result, setResult] = useState<CleanTableResult | null>(null);
+  const [cleaning, setCleaning] = useState(false);
+  const [visibleRows, setVisibleRows] = useState(PREVIEW_LIMIT);
+  const [readPercent, setReadPercent] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { isPending, run } = useClickFeedback<"clean" | "sample">();
   const dropzoneRef = useRef<HTMLDivElement>(null);
+  const cleanToken = useRef(0);
 
-  const result = useMemo(
-    () => (sourceTable ? cleanTable(sourceTable, options) : null),
-    [sourceTable, options],
-  );
+  // Cleaning runs off the render path and in chunks so big sheets never freeze
+  // the page. A newer source/option change cancels the previous run.
+  useEffect(() => {
+    const token = cleanToken.current + 1;
+    cleanToken.current = token;
+
+    if (!sourceTable) {
+      setResult(null);
+      setCleaning(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setCleaning(true);
+
+    cleanTableAsync(sourceTable, options, { signal: controller.signal })
+      .then((value) => {
+        if (cleanToken.current !== token) return;
+        setResult(value);
+        setVisibleRows(PREVIEW_LIMIT);
+      })
+      .catch(() => {
+        // Cancelled by a newer run: keep the previous result on screen.
+      })
+      .finally(() => {
+        if (cleanToken.current === token) setCleaning(false);
+      });
+
+    return () => controller.abort();
+  }, [sourceTable, options]);
 
   const changedCells = useMemo(() => {
     const map = new Map<string, string>();
@@ -94,14 +128,15 @@ export function CleanExcelTool() {
     return map;
   }, [result]);
 
-  function applyPastedText(text: string) {
-    const parsed = parsePastedTable(text);
+  async function applyPastedText(text: string) {
+    const parsed = await parsePastedTableAsync(text);
     if (!parsed.headers.length) {
       setSourceTable(null);
       setError("Chưa thấy dữ liệu trong khung dán. Bạn copy lại bảng từ Excel rồi dán vào nhé.");
       return;
     }
     setError(null);
+    setResult(null);
     setSourceTable({ headers: parsed.headers, rows: parsed.rows });
     setSourceLabel("Dữ liệu dán từ Excel");
   }
@@ -111,9 +146,12 @@ export function CleanExcelTool() {
     const file = files[0];
     setBusy(true);
     setError(null);
+    setReadPercent(null);
 
     try {
-      const parsed = await readTableFromFile(file);
+      const parsed = await readTableFromFile(file, {
+        onProgress: (done, total) => setReadPercent(total > 0 ? Math.round((done / total) * 100) : null),
+      });
       if (!parsed.headers.length) {
         setSourceTable(null);
         setError(
@@ -121,6 +159,7 @@ export function CleanExcelTool() {
         );
         return;
       }
+      setResult(null);
       setSourceTable({ headers: parsed.headers, rows: parsed.rows });
       setSourceLabel(`${file.name} · ${parsed.rows.length} dòng · ${parsed.headers.length} cột`);
     } catch {
@@ -130,14 +169,16 @@ export function CleanExcelTool() {
       );
     } finally {
       setBusy(false);
+      setReadPercent(null);
     }
   }
 
-  function loadSample() {
+  async function loadSample() {
     setMode("paste");
     setPasteText(SAMPLE_CLEAN_TSV);
     setError(null);
-    const parsed = parsePastedTable(SAMPLE_CLEAN_TSV);
+    const parsed = await parsePastedTableAsync(SAMPLE_CLEAN_TSV);
+    setResult(null);
     setSourceTable({ headers: parsed.headers, rows: parsed.rows });
     setSourceLabel("Dữ liệu mẫu: bảng nhân sự bị lỗi font TCVN3");
   }
@@ -153,7 +194,7 @@ export function CleanExcelTool() {
     setOptions((previous) => ({ ...previous, [key]: !previous[key] }));
   }
 
-  const previewRows = result ? result.rows.slice(0, PREVIEW_LIMIT) : [];
+  const previewRows = result ? result.rows.slice(0, visibleRows) : [];
 
   return (
     <div>
@@ -304,12 +345,20 @@ export function CleanExcelTool() {
       ) : null}
 
       {busy ? (
-        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">
-          Đang đọc file và làm sạch dữ liệu, bạn chờ một chút nhé...
+        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900" role="status" aria-live="polite">
+          {readPercent !== null
+            ? `Đang đọc file (${readPercent}%), bạn chờ một chút nhé...`
+            : "Đang đọc file và làm sạch dữ liệu, bạn chờ một chút nhé..."}
         </div>
       ) : null}
 
-      {!result && !busy ? (
+      {cleaning && !result ? (
+        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900" role="status" aria-live="polite">
+          Đang làm sạch dữ liệu, bạn chờ một chút nhé...
+        </div>
+      ) : null}
+
+      {!result && !busy && !cleaning ? (
         <div className="mt-6 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
           <div>
@@ -401,9 +450,10 @@ export function CleanExcelTool() {
             <span>{result.changedCellCount} ô thay đổi</span>
             {result.rows.length > PREVIEW_LIMIT ? (
               <span>
-                Đang xem {PREVIEW_LIMIT}/{result.rows.length} dòng đầu, file tải về có đủ dữ liệu.
+                Đang xem {previewRows.length}/{result.rows.length} dòng đầu, file tải về có đủ dữ liệu.
               </span>
             ) : null}
+            {cleaning ? <span className="text-emerald-600">Đang cập nhật kết quả…</span> : null}
           </div>
 
           <div className="mt-2 max-h-[460px] overflow-auto rounded-2xl border border-slate-200 bg-white">
@@ -455,6 +505,14 @@ export function CleanExcelTool() {
               </tbody>
             </table>
           </div>
+
+          <ShowMoreRows
+            shown={previewRows.length}
+            total={result.rows.length}
+            step={PREVIEW_STEP}
+            onShowMore={() => setVisibleRows((current) => current + PREVIEW_STEP)}
+            className="mt-2 rounded-2xl border border-slate-200"
+          />
 
           {result.changedCellCount === 0 ? (
             <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">

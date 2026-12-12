@@ -8,7 +8,7 @@
  * CAMT-style XML with repeated `Ntry` elements.
  */
 
-import { XMLParser, XMLValidator } from "fast-xml-parser";
+import { forEachInChunks, type ChunkOptions } from "@/lib/async";
 import { buildTsv, parseMoneyValue } from "@/lib/format";
 
 export type FinanceFormat = "json" | "xml";
@@ -152,7 +152,7 @@ const EXCLUDED_CONTEXT_TOKENS = new Set([
   "signature",
 ]);
 
-const XML_PARSER = new XMLParser({
+const XML_PARSER_OPTIONS = {
   ignoreAttributes: false,
   attributeNamePrefix: "@_",
   textNodeName: "#text",
@@ -164,7 +164,28 @@ const XML_PARSER = new XMLParser({
   ignorePiTags: true,
   processEntities: true,
   htmlEntities: true,
-});
+};
+
+type XmlTools = {
+  parser: { parse: (xml: string) => unknown };
+  validate: (xml: string) => true | { err?: { msg?: string } };
+};
+
+let xmlToolsPromise: Promise<XmlTools> | null = null;
+
+/**
+ * fast-xml-parser is heavy, so it is only downloaded when the user actually
+ * opens an XML file. JSON exports never pay for it.
+ */
+function loadXmlTools(): Promise<XmlTools> {
+  if (!xmlToolsPromise) {
+    xmlToolsPromise = import("fast-xml-parser").then((module) => ({
+      parser: new module.XMLParser(XML_PARSER_OPTIONS),
+      validate: (xml: string) => module.XMLValidator.validate(xml),
+    }));
+  }
+  return xmlToolsPromise;
+}
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -486,8 +507,12 @@ export function detectFinanceFormat(text: string): FinanceFormat {
 /**
  * Parse JSON or XML text. JSON syntax errors keep the friendly message from the
  * JSON tool; XML errors are translated into plain Vietnamese.
+ *
+ * Async because the XML parser is loaded on demand (only for .xml input).
  */
-export function parseFinanceText(text: string): { value: unknown; format: FinanceFormat } {
+export async function parseFinanceText(
+  text: string,
+): Promise<{ value: unknown; format: FinanceFormat }> {
   const cleaned = text.replace(/^\uFEFF/, "");
   if (!cleaned.trim()) {
     throw new FinanceParseError(
@@ -518,13 +543,14 @@ export function parseFinanceText(text: string): { value: unknown; format: Financ
     }
   }
 
-  const validation = XMLValidator.validate(cleaned);
+  const { parser, validate } = await loadXmlTools();
+  const validation = validate(cleaned);
   if (validation !== true) {
     throw friendlyXmlError(cleaned, validation.err?.msg);
   }
 
   try {
-    const parsed = XML_PARSER.parse(cleaned) as unknown;
+    const parsed = parser.parse(cleaned);
     return { value: normalizeSingletonArrays(parsed), format };
   } catch {
     throw friendlyXmlError(cleaned);
@@ -610,30 +636,17 @@ function orderedKeys(rows: FinanceRow[]): string[] {
   return keys;
 }
 
-/** Turn parsed JSON/XML into groups, rows and columns. */
-export function buildFinanceTable(
-  value: unknown,
-  format: FinanceFormat,
-): FinanceTableResult {
-  const { candidates, warnings } = pickCandidates(value);
+type FinanceShaping = {
+  contextKeys: string[];
+  transactionKeys: string[];
+  transactionKeyMap: Map<string, string>;
+};
 
-  if (!candidates.length) {
-    warnings.push(
-      "Không tìm thấy dữ liệu giao dịch nào trong file. Bạn kiểm tra lại nội dung xuất từ ngân hàng hoặc phần mềm nhé.",
-    );
-    return {
-      format,
-      columns: [],
-      groups: [],
-      flatRows: [],
-      contextKeys: [],
-      transactionKeys: [],
-      transactionPath: "",
-      sourceRecordCount: 0,
-      warnings,
-    };
-  }
-
+/** Column names are derived from a representative flat row per candidate. */
+function prepareShaping(
+  candidates: Candidate[],
+  flattenedByCandidate: FinanceRow[][],
+): FinanceShaping {
   const contextKeys = orderedKeys(
     candidates.map((candidate) => {
       const context: FinanceRow = {};
@@ -646,36 +659,43 @@ export function buildFinanceTable(
 
   const contextKeySet = new Set(contextKeys);
   const usedTransactionKeys = new Set(contextKeys);
-  const rawTransactionKeys = orderedKeys(
-    candidates.flatMap((candidate) => candidate.items.map((item) => flattenRecord(item))),
-  );
+  const rawTransactionKeys = orderedKeys(flattenedByCandidate.flat());
   const transactionKeyMap = new Map<string, string>();
+
   for (const key of rawTransactionKeys) {
-    const target = contextKeySet.has(key) ? uniqueKey(`tx.${key}`, usedTransactionKeys) : uniqueKey(key, usedTransactionKeys);
+    const target = contextKeySet.has(key)
+      ? uniqueKey(`tx.${key}`, usedTransactionKeys)
+      : uniqueKey(key, usedTransactionKeys);
     usedTransactionKeys.add(target);
     transactionKeyMap.set(key, target);
   }
 
-  const groups: FinanceGroup[] = candidates.map((candidate, index) => {
-    const context: FinanceRow = {};
-    for (const [key, child] of Object.entries(candidate.context)) {
-      context[key] = toCell(child, key);
-    }
+  return {
+    contextKeys,
+    transactionKeys: rawTransactionKeys.map((key) => transactionKeyMap.get(key) ?? key),
+    transactionKeyMap,
+  };
+}
 
-    const records = candidate.items.map((item) =>
-      renameKeys(flattenRecord(item), transactionKeyMap),
-    );
+function candidateContext(candidate: Candidate): FinanceRow {
+  const context: FinanceRow = {};
+  for (const [key, child] of Object.entries(candidate.context)) {
+    context[key] = toCell(child, key);
+  }
+  return context;
+}
 
-    return {
-      id: `${candidate.path || "root"}#${index}`,
-      context,
-      records,
-    };
-  });
-
-  const transactionKeys = rawTransactionKeys.map(
-    (key) => transactionKeyMap.get(key) ?? key,
-  );
+/** Assemble the final result from already-flattened rows. */
+function finalizeFinanceTable(params: {
+  format: FinanceFormat;
+  candidates: Candidate[];
+  contextKeys: string[];
+  transactionKeys: string[];
+  groups: FinanceGroup[];
+  flatRows: FinanceRow[];
+  warnings: string[];
+}): FinanceTableResult {
+  const { format, candidates, contextKeys, transactionKeys, groups, flatRows, warnings } = params;
 
   const columns: FinanceColumn[] = [
     ...contextKeys.map((key) => ({ key, header: key, group: "context" as const })),
@@ -685,13 +705,6 @@ export function buildFinanceTable(
       group: "transaction" as const,
     })),
   ];
-
-  const flatRows: FinanceRow[] = [];
-  for (const group of groups) {
-    for (const record of group.records) {
-      flatRows.push({ ...group.context, ...record });
-    }
-  }
 
   if (!flatRows.length) {
     warnings.push(
@@ -719,6 +732,131 @@ export function buildFinanceTable(
     sourceRecordCount: flatRows.length,
     warnings,
   };
+}
+
+function emptyFinanceTable(format: FinanceFormat, warnings: string[]): FinanceTableResult {
+  return {
+    format,
+    columns: [],
+    groups: [],
+    flatRows: [],
+    contextKeys: [],
+    transactionKeys: [],
+    transactionPath: "",
+    sourceRecordCount: 0,
+    warnings,
+  };
+}
+
+/** Turn parsed JSON/XML into groups, rows and columns. */
+export function buildFinanceTable(
+  value: unknown,
+  format: FinanceFormat,
+): FinanceTableResult {
+  const { candidates, warnings } = pickCandidates(value);
+
+  if (!candidates.length) {
+    warnings.push(
+      "Không tìm thấy dữ liệu giao dịch nào trong file. Bạn kiểm tra lại nội dung xuất từ ngân hàng hoặc phần mềm nhé.",
+    );
+    return emptyFinanceTable(format, warnings);
+  }
+
+  const flattenedByCandidate = candidates.map((candidate) =>
+    candidate.items.map((item) => flattenRecord(item)),
+  );
+  const shaping = prepareShaping(candidates, flattenedByCandidate);
+
+  const groups: FinanceGroup[] = candidates.map((candidate, index) => ({
+    id: `${candidate.path || "root"}#${index}`,
+    context: candidateContext(candidate),
+    records: flattenedByCandidate[index].map((row) =>
+      renameKeys(row, shaping.transactionKeyMap),
+    ),
+  }));
+
+  const flatRows: FinanceRow[] = [];
+  for (const group of groups) {
+    for (const record of group.records) {
+      flatRows.push({ ...group.context, ...record });
+    }
+  }
+
+  return finalizeFinanceTable({
+    format,
+    candidates,
+    contextKeys: shaping.contextKeys,
+    transactionKeys: shaping.transactionKeys,
+    groups,
+    flatRows,
+    warnings,
+  });
+}
+
+/**
+ * Same output as `buildFinanceTable`, but flattens records in yielding chunks so
+ * a statement with thousands of transactions does not freeze the page.
+ */
+export async function buildFinanceTableAsync(
+  value: unknown,
+  format: FinanceFormat,
+  options: ChunkOptions = {},
+): Promise<FinanceTableResult> {
+  const { candidates, warnings } = pickCandidates(value);
+
+  if (!candidates.length) {
+    warnings.push(
+      "Không tìm thấy dữ liệu giao dịch nào trong file. Bạn kiểm tra lại nội dung xuất từ ngân hàng hoặc phần mềm nhé.",
+    );
+    return emptyFinanceTable(format, warnings);
+  }
+
+  const flattenedByCandidate: FinanceRow[][] = new Array(candidates.length);
+  await forEachInChunks(
+    candidates,
+    (candidate, index) => {
+      flattenedByCandidate[index] = candidate.items.map((item) => flattenRecord(item));
+    },
+    { chunkSize: 150, ...options },
+  );
+
+  const shaping = prepareShaping(candidates, flattenedByCandidate);
+
+  const groups: FinanceGroup[] = new Array(candidates.length);
+  await forEachInChunks(
+    candidates,
+    (candidate, index) => {
+      groups[index] = {
+        id: `${candidate.path || "root"}#${index}`,
+        context: candidateContext(candidate),
+        records: flattenedByCandidate[index].map((row) =>
+          renameKeys(row, shaping.transactionKeyMap),
+        ),
+      };
+    },
+    { chunkSize: 150, ...options },
+  );
+
+  const flatRows: FinanceRow[] = [];
+  await forEachInChunks(
+    groups,
+    (group) => {
+      for (const record of group.records) {
+        flatRows.push({ ...group.context, ...record });
+      }
+    },
+    { chunkSize: 100, ...options },
+  );
+
+  return finalizeFinanceTable({
+    format,
+    candidates,
+    contextKeys: shaping.contextKeys,
+    transactionKeys: shaping.transactionKeys,
+    groups,
+    flatRows,
+    warnings,
+  });
 }
 
 function chosenColumns(
@@ -761,11 +899,21 @@ export function buildFinanceTableData(
   const contextActive = columns.filter((column) => column.group === "context");
   const transactionActive = columns.filter((column) => column.group === "transaction");
 
+  // Guard against a selection containing only columns from the other group.
+  if (!contextActive.length && !transactionActive.length) {
+    return { headers: [], rows: [], columns: [], rowKinds: [] };
+  }
+
   const rows: FinanceCell[][] = [];
   const rowKinds: Array<"group" | "record"> = [];
+  // Stop building as soon as the preview limit is reached instead of creating
+  // the full matrix and slicing it afterwards.
+  const limit = maxRows === undefined ? Number.POSITIVE_INFINITY : Math.max(0, maxRows);
 
   if (layout === "nested") {
     for (const group of result.groups) {
+      if (rows.length >= limit) break;
+
       const hasContext = contextActive.some(
         (column) => group.context[column.key] !== undefined && group.context[column.key] !== "",
       );
@@ -778,6 +926,7 @@ export function buildFinanceTableData(
         rowKinds.push("group");
       }
       for (const record of group.records) {
+        if (rows.length >= limit) break;
         rows.push(
           columns.map((column) =>
             column.group === "transaction" ? record[column.key] ?? null : null,
@@ -788,23 +937,17 @@ export function buildFinanceTableData(
     }
   } else {
     for (const row of result.flatRows) {
+      if (rows.length >= limit) break;
       rows.push(columns.map((column) => row[column.key] ?? null));
       rowKinds.push("record");
     }
   }
 
-  const sourceRows = maxRows === undefined ? rows : rows.slice(0, maxRows);
-
-  // Guard against a selection containing only columns from the other group.
-  if (!contextActive.length && !transactionActive.length) {
-    return { headers: [], rows: [], columns: [], rowKinds: [] };
-  }
-
   return {
     headers,
-    rows: sourceRows,
+    rows,
     columns,
-    rowKinds: maxRows === undefined ? rowKinds : rowKinds.slice(0, maxRows),
+    rowKinds,
   };
 }
 

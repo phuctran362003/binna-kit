@@ -1,3 +1,4 @@
+import { forEachInChunks, type ChunkOptions } from "@/lib/async";
 import {
   convertLegacyText,
   hasUnicodeVietnamese,
@@ -69,88 +70,142 @@ const KIND_LABEL: Record<Exclude<ChangeKind, "font" | "spaces">, ChangeKind> = {
   date: "date",
 };
 
+type CleanContext = {
+  options: CleanOptions;
+  charset: "tcvn3" | "vni" | null;
+  headers: string[];
+  kinds: ColumnKind[];
+  changes: CellChange[];
+};
+
+function convertCellText(
+  value: string,
+  charset: "tcvn3" | "vni" | null,
+  options: CleanOptions,
+): { text: string; kind: ChangeKind | null } {
+  const original = String(value ?? "");
+  let text = original;
+
+  if (charset && !hasUnicodeVietnamese(text)) {
+    text = convertLegacyText(text, charset);
+  }
+  if (options.trimSpaces) {
+    text = collapseSpaces(text);
+  }
+
+  if (text === original) return { text, kind: null };
+  const kind: ChangeKind = charset && !hasUnicodeVietnamese(original) ? "font" : "spaces";
+  return { text, kind };
+}
+
+/** Header + column kinds + charset detection, shared by sync and async cleaning. */
+function createContext(input: CleanTableInput, options: CleanOptions): CleanContext {
+  const charset = options.convertFont ? detectTableCharset(input) : null;
+
+  // 1. Font + spaces on the header row.
+  const headers = input.headers.map(
+    (header) => convertCellText(header, charset, options).text,
+  );
+
+  // 2. Column kinds come from the converted headers.
+  const kinds = headers.map((header) => detectColumnKind(header));
+
+  return { options, charset, headers, kinds, changes: [] };
+}
+
+/** Clean one row; pushes any cell changes into `ctx.changes`. */
+function cleanRow(row: string[], rowIndex: number, ctx: CleanContext): string[] {
+  const width = Math.max(ctx.headers.length, row.length);
+  const nextRow: string[] = [];
+
+  for (let col = 0; col < width; col += 1) {
+    const original = String(row[col] ?? "");
+    const step = convertCellText(original, ctx.charset, ctx.options);
+    let next = step.text;
+    let kind = step.kind;
+    const columnKind = ctx.kinds[col] ?? "text";
+
+    if (next.trim()) {
+      const normalized = normalizeColumnValue(next, columnKind);
+      if (normalized !== next) {
+        next = normalized;
+        kind = KIND_LABEL[columnKind as Exclude<ChangeKind, "font" | "spaces">] ?? kind;
+      }
+    }
+
+    if (next !== original && kind) {
+      ctx.changes.push({ row: rowIndex, col, before: original, after: next, kind });
+    }
+    nextRow.push(next);
+  }
+
+  // Keep every row the same width as the header.
+  if (nextRow.length > ctx.headers.length) nextRow.length = ctx.headers.length;
+  while (nextRow.length < ctx.headers.length) nextRow.push("");
+
+  return nextRow;
+}
+
+function buildResult(ctx: CleanContext, rows: string[][], removedRows: number): CleanTableResult {
+  const changedRows = new Set(ctx.changes.map((change) => change.row));
+
+  return {
+    headers: ctx.headers,
+    rows,
+    changes: ctx.changes,
+    charset: ctx.charset,
+    removedRows,
+    changedCellCount: ctx.changes.length,
+    changedRowCount: changedRows.size,
+  };
+}
+
+function dataRowsFor(input: CleanTableInput, options: CleanOptions): {
+  rows: string[][];
+  removedRows: number;
+} {
+  const rows = options.removeEmptyRows
+    ? input.rows.filter((row) => !isRowEmpty(row))
+    : input.rows;
+  return { rows, removedRows: input.rows.length - rows.length };
+}
+
 /**
  * Clean a simple table (header row + data rows) in one pass.
  * Headers keep their meaning: they are font-converted and trimmed, but never
  * name/phone/tax/date normalised.
  */
 export function cleanTable(input: CleanTableInput, options: CleanOptions): CleanTableResult {
-  const originalRows = options.removeEmptyRows
-    ? input.rows.filter((row) => !isRowEmpty(row))
-    : input.rows;
-  const removedRows = input.rows.length - originalRows.length;
+  const { rows: originalRows, removedRows } = dataRowsFor(input, options);
+  const ctx = createContext(input, options);
+  const rows = originalRows.map((row, rowIndex) => cleanRow(row, rowIndex, ctx));
+  return buildResult(ctx, rows, removedRows);
+}
 
-  const charset = options.convertFont ? detectTableCharset(input) : null;
-  const changes: CellChange[] = [];
+export type CleanTableAsyncOptions = ChunkOptions;
 
-  const convertText = (value: string): { text: string; kind: ChangeKind | null } => {
-    const original = String(value ?? "");
-    let text = original;
+/**
+ * Same result as `cleanTable`, but it yields between chunks so cleaning a large
+ * pasted sheet keeps the page responsive (and lets the caller cancel it).
+ */
+export async function cleanTableAsync(
+  input: CleanTableInput,
+  options: CleanOptions,
+  asyncOptions: CleanTableAsyncOptions = {},
+): Promise<CleanTableResult> {
+  const { rows: originalRows, removedRows } = dataRowsFor(input, options);
+  const ctx = createContext(input, options);
+  const rows: string[][] = new Array(originalRows.length);
 
-    if (charset && !hasUnicodeVietnamese(text)) {
-      text = convertLegacyText(text, charset);
-    }
-    if (options.trimSpaces) {
-      text = collapseSpaces(text);
-    }
+  await forEachInChunks(
+    originalRows,
+    (row, rowIndex) => {
+      rows[rowIndex] = cleanRow(row, rowIndex, ctx);
+    },
+    { chunkSize: 250, ...asyncOptions },
+  );
 
-    if (text === original) return { text, kind: null };
-    const kind: ChangeKind = charset && !hasUnicodeVietnamese(original) ? "font" : "spaces";
-    return { text, kind };
-  };
-
-  // 1. Font + spaces on the header row.
-  const headers = input.headers.map((header) => convertText(header).text);
-
-  // 2. Column kinds come from the converted headers.
-  const kinds = headers.map((header) => detectColumnKind(header));
-
-  const rows = originalRows.map((row, rowIndex) => {
-    const width = Math.max(headers.length, row.length);
-    const nextRow: string[] = [];
-
-    for (let col = 0; col < width; col += 1) {
-      const original = String(row[col] ?? "");
-      const step = convertText(original);
-      let next = step.text;
-      let kind = step.kind;
-      const columnKind = kinds[col] ?? "text";
-
-      if (next.trim()) {
-        const normalized = normalizeColumnValue(next, columnKind);
-        if (normalized !== next) {
-          next = normalized;
-          kind = KIND_LABEL[columnKind as Exclude<ChangeKind, "font" | "spaces">] ?? kind;
-        }
-      }
-
-      if (next !== original && kind) {
-        changes.push({ row: rowIndex, col, before: original, after: next, kind });
-      }
-      nextRow.push(next);
-    }
-
-    return nextRow;
-  });
-
-  // Keep every row the same width as the header.
-  const normalizedRows = rows.map((row) => {
-    const copy = row.slice(0, headers.length);
-    while (copy.length < headers.length) copy.push("");
-    return copy;
-  });
-
-  const changedRows = new Set(changes.map((change) => change.row));
-
-  return {
-    headers,
-    rows: normalizedRows,
-    changes,
-    charset,
-    removedRows,
-    changedCellCount: changes.length,
-    changedRowCount: changedRows.size,
-  };
+  return buildResult(ctx, rows, removedRows);
 }
 
 /** Build TSV (header + cleaned rows) for one-click paste into Excel. */

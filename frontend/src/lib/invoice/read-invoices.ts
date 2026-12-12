@@ -1,6 +1,7 @@
 // JSZip and fast-xml-parser are loaded on demand so the tool page stays light.
 // Type-only imports are erased at build time and pull no runtime code.
 import type JSZip from "jszip";
+import { yieldToMain } from "@/lib/async";
 import type { ProcessInvoicesOptions, ProcessInvoicesResult, SkippedFile } from "./types";
 import type { InvoiceRecord } from "./types";
 import { compareInvoiceRows } from "./sort";
@@ -164,9 +165,13 @@ export async function processInvoiceFiles(
     const done = Math.min(index + CHUNK_SIZE, total);
     onProgress?.(done, total);
 
-    if (chunkDelayMs > 0 || index + CHUNK_SIZE < pending.length) {
+    if (index + CHUNK_SIZE < pending.length) {
       // Yield to the browser so the interface stays responsive with big batches.
-      await new Promise((resolve) => setTimeout(resolve, chunkDelayMs));
+      if (chunkDelayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, chunkDelayMs));
+      } else {
+        await yieldToMain();
+      }
     }
   }
 

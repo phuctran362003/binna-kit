@@ -6,6 +6,7 @@
  * file and everything below runs locally.
  */
 
+import { forEachInChunks, type ChunkOptions } from "@/lib/async";
 import { buildTsv } from "@/lib/format";
 
 export type JsonFlattenMode = "flat" | "explode";
@@ -505,7 +506,11 @@ function collectChildArrays(
 function detectExplodePath(records: unknown[]): string | null {
   const scores = new Map<string, number>();
 
-  for (const record of records) {
+  // A representative sample is enough; scanning every record on a huge export
+  // would block the main thread for no extra accuracy.
+  const sample = records.length > 200 ? records.slice(0, 200) : records;
+
+  for (const record of sample) {
     const candidates: ChildArrayCandidate[] = [];
     collectChildArrays(record, "", 0, candidates);
     for (const candidate of candidates) {
@@ -560,6 +565,58 @@ function collectColumnKeys(rows: JsonRow[]): string[] {
 
 /** Turn any parsed JSON value into rows + columns for the preview table. */
 export function buildJsonTable(value: unknown, mode: JsonFlattenMode = "flat"): JsonTableResult {
+  const plan = planJsonTable(value, mode);
+  const rows: JsonRow[] = [];
+  for (const record of plan.records) {
+    if (plan.explodePath) {
+      rows.push(...explodeRecord(record, plan.explodePath));
+    } else {
+      rows.push(flattenRecord(record));
+    }
+  }
+  return finishJsonTable(plan, rows);
+}
+
+export type JsonTableAsyncOptions = ChunkOptions;
+
+/**
+ * Same output as `buildJsonTable`, but the flatten loop yields between chunks so
+ * a few thousand records do not block typing in the textarea.
+ */
+export async function buildJsonTableAsync(
+  value: unknown,
+  mode: JsonFlattenMode = "flat",
+  options: JsonTableAsyncOptions = {},
+): Promise<JsonTableResult> {
+  const plan = planJsonTable(value, mode);
+  const rows: JsonRow[] = [];
+
+  await forEachInChunks(
+    plan.records,
+    (record) => {
+      if (plan.explodePath) {
+        rows.push(...explodeRecord(record, plan.explodePath));
+      } else {
+        rows.push(flattenRecord(record));
+      }
+    },
+    { chunkSize: 150, ...options },
+  );
+
+  return finishJsonTable(plan, rows);
+}
+
+type JsonTablePlan = {
+  records: unknown[];
+  rootKey: string | null;
+  explodePath: string | null;
+  mode: JsonFlattenMode;
+  warnings: string[];
+  sourceRecordCount: number;
+};
+
+/** Shared record selection + explode detection for the sync and async builders. */
+function planJsonTable(value: unknown, mode: JsonFlattenMode): JsonTablePlan {
   const warnings: string[] = [];
   const mainArray = findMainArray(value);
 
@@ -592,19 +649,21 @@ export function buildJsonTable(value: unknown, mode: JsonFlattenMode = "flat"): 
     }
   }
 
-  const rows: JsonRow[] = [];
-  for (const record of records) {
-    if (mode === "explode" && explodePath) {
-      rows.push(...explodeRecord(record, explodePath));
-    } else {
-      rows.push(flattenRecord(record));
-    }
-  }
+  return {
+    records,
+    rootKey,
+    explodePath,
+    mode,
+    warnings,
+    sourceRecordCount: records.length,
+  };
+}
 
+function finishJsonTable(plan: JsonTablePlan, rows: JsonRow[]): JsonTableResult {
   const columns = collectColumnKeys(rows).map((key) => ({ key, header: key }));
 
   if (!columns.length) {
-    warnings.push(
+    plan.warnings.push(
       "Không tìm thấy cột dữ liệu nào. Có thể JSON chỉ gồm danh sách rỗng hoặc các trường đều không có giá trị.",
     );
   }
@@ -612,11 +671,11 @@ export function buildJsonTable(value: unknown, mode: JsonFlattenMode = "flat"): 
   return {
     columns,
     rows,
-    mode,
-    rootKey,
-    sourceRecordCount: records.length,
-    explodePath,
-    warnings,
+    mode: plan.mode,
+    rootKey: plan.rootKey,
+    sourceRecordCount: plan.sourceRecordCount,
+    explodePath: plan.explodePath,
+    warnings: plan.warnings,
   };
 }
 

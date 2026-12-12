@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -13,15 +13,18 @@ import {
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
+import { ShowMoreRows } from "@/components/tools/ShowMoreRows";
 import { useClickFeedback } from "@/components/ui/useClickFeedback";
+import { useDebouncedValue } from "@/components/ui/useDebouncedValue";
 import { TrustBadge } from "@/components/ui/TrustBadge";
+import { AbortedError } from "@/lib/async";
 import { cn } from "@/lib/cn";
 import { downloadBlob } from "@/lib/download";
 import { exportJsonTableToExcel } from "@/lib/json/export-excel";
 import { SAMPLE_ORDER_JSON, SAMPLE_ORDER_LABEL } from "@/lib/json/samples";
 import {
   buildJsonCsv,
-  buildJsonTable,
+  buildJsonTableAsync,
   buildJsonTableData,
   buildJsonTsv,
   jsonCellToText,
@@ -35,6 +38,7 @@ import {
 type InputMode = "paste" | "file";
 
 const PREVIEW_LIMIT = 50;
+const PREVIEW_STEP = 200;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 const PRIVACY_MESSAGE =
@@ -70,36 +74,112 @@ function fileStamp(): string {
 export function JsonToExcelTool() {
   const [inputMode, setInputMode] = useState<InputMode>("paste");
   const [text, setText] = useState("");
+  /** Parsed JSON only — the raw pasted/downloaded body is never kept in state. */
+  const [source, setSource] = useState<{ value: unknown } | null>(null);
   const [sourceLabel, setSourceLabel] = useState<string | null>(null);
   const [mode, setMode] = useState<JsonFlattenMode>("flat");
   const [columns, setColumns] = useState<JsonColumnSelection[]>([]);
+  const [parsed, setParsed] = useState<{ result: JsonTableResult | null; error: string | null }>({
+    result: null,
+    error: null,
+  });
+  const [parsing, setParsing] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [visibleRows, setVisibleRows] = useState(PREVIEW_LIMIT);
   const [busy, setBusy] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const { isPending, run } = useClickFeedback<"csv">();
+  const parseToken = useRef(0);
+  const buildToken = useRef(0);
 
-  const deferredText = useDeferredValue(text);
+  const debouncedText = useDebouncedValue(text, 200);
 
-  const parsed = useMemo<{ result: JsonTableResult | null; error: string | null }>(() => {
-    if (!deferredText.trim()) return { result: null, error: null };
+  // Typing / pasting: after a short debounce the JSON is parsed once, then the
+  // raw text is no longer needed (the textarea keeps its own copy).
+  useEffect(() => {
+    if (inputMode !== "paste") return;
 
-    try {
-      const value = parseJsonText(deferredText);
-      return { result: buildJsonTable(value, mode), error: null };
-    } catch (error) {
-      if (error instanceof JsonParseError) {
-        return { result: null, error: error.message };
-      }
-      return {
-        result: null,
-        error:
-          "Chưa đọc được nội dung JSON này. Bạn kiểm tra lại cú pháp rồi dán lại nhé.",
-      };
+    const token = parseToken.current + 1;
+    parseToken.current = token;
+
+    if (!debouncedText.trim()) {
+      setSource(null);
+      setParsed({ result: null, error: null });
+      setParsing(false);
+      return;
     }
-  }, [deferredText, mode]);
+
+    setParsing(true);
+
+    // Yield one frame so the “đang cập nhật” hint paints before JSON.parse.
+    const timer = window.setTimeout(() => {
+      if (parseToken.current !== token) return;
+      try {
+        const value = parseJsonText(debouncedText);
+        if (parseToken.current === token) {
+          setSource({ value });
+          setParsed((previous) =>
+            previous.error ? { result: previous.result, error: null } : previous,
+          );
+        }
+      } catch (error) {
+        if (parseToken.current !== token) return;
+        setSource(null);
+        setParsed({
+          result: null,
+          error:
+            error instanceof JsonParseError
+              ? error.message
+              : "Chưa đọc được nội dung JSON này. Bạn kiểm tra lại cú pháp rồi dán lại nhé.",
+        });
+      } finally {
+        if (parseToken.current === token) setParsing(false);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [debouncedText, inputMode]);
+
+  // Flattening runs outside render and yields between chunks, so a large JSON
+  // body never freezes the textarea.
+  useEffect(() => {
+    const token = buildToken.current + 1;
+    buildToken.current = token;
+
+    if (!source) {
+      setParsed((previous) => (previous.error ? previous : { result: null, error: null }));
+      setParsing(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setParsing(true);
+
+    buildJsonTableAsync(source.value, mode, { signal: controller.signal })
+      .then((result) => {
+        if (buildToken.current !== token) return;
+        setParsed({ result, error: null });
+      })
+      .catch((error) => {
+        if (buildToken.current !== token || error instanceof AbortedError) return;
+        setParsed({
+          result: null,
+          error: "Chưa đọc được nội dung JSON này. Bạn kiểm tra lại cú pháp rồi dán lại nhé.",
+        });
+      })
+      .finally(() => {
+        if (buildToken.current === token) setParsing(false);
+      });
+
+    return () => controller.abort();
+  }, [source, mode]);
 
   const result = parsed.result;
   const parseError = parsed.error;
-  const isUpdating = text !== deferredText;
+  const isUpdating =
+    parsing ||
+    reading ||
+    (inputMode === "paste" && text !== debouncedText);
 
   useEffect(() => {
     if (!result) {
@@ -113,6 +193,7 @@ export function JsonToExcelTool() {
         selected: true,
       })),
     );
+    setVisibleRows(PREVIEW_LIMIT);
   }, [result]);
 
   const activeColumns = useMemo(
@@ -121,8 +202,8 @@ export function JsonToExcelTool() {
   );
 
   const preview = useMemo(
-    () => (result ? buildJsonTableData(result, columns, PREVIEW_LIMIT) : null),
-    [result, columns],
+    () => (result ? buildJsonTableData(result, columns, visibleRows) : null),
+    [result, columns, visibleRows],
   );
 
   const hasData = Boolean(result && result.rows.length > 0 && activeColumns.length > 0);
@@ -157,18 +238,31 @@ export function JsonToExcelTool() {
     }
 
     setBusy(true);
+    setReading(true);
     setFileError(null);
     try {
-      const content = await file.text();
-      setText(content);
-      setSourceLabel(`${file.name} · ${formatFileSize(file.size)}`);
+      const raw = await file.text();
+      // Parse right away, then drop the raw body: only the parsed value stays.
+      const value = parseJsonText(raw);
+      parseToken.current += 1;
       setInputMode("file");
-    } catch {
-      setFileError(
-        "Chưa đọc được file này. Bạn thử mở file bằng Notepad rồi copy nội dung dán vào khung bên cạnh nhé.",
-      );
+      setText("");
+      setSource({ value });
+      setSourceLabel(`${file.name} · ${formatFileSize(file.size)}`);
+    } catch (error) {
+      setSource(null);
+      setInputMode("file");
+      setText("");
+      if (error instanceof JsonParseError) {
+        setFileError(error.message);
+      } else {
+        setFileError(
+          "Chưa đọc được file này. Bạn thử mở file bằng Notepad rồi copy nội dung dán vào khung bên cạnh nhé.",
+        );
+      }
     } finally {
       setBusy(false);
+      setReading(false);
     }
   }
 
@@ -180,7 +274,11 @@ export function JsonToExcelTool() {
   }
 
   function resetAll() {
+    parseToken.current += 1;
+    buildToken.current += 1;
     setText("");
+    setSource(null);
+    setParsed({ result: null, error: null });
     setSourceLabel(null);
     setFileError(null);
     setMode("flat");
@@ -197,11 +295,11 @@ export function JsonToExcelTool() {
     setColumns((previous) => previous.map((column) => ({ ...column, selected })));
   }
 
-  function downloadCsv() {
+  const downloadCsv = useCallback(() => {
     if (!result || !hasData) return;
     const csv = buildJsonCsv(result, columns);
     downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), `json-sang-excel_${fileStamp()}.csv`);
-  }
+  }, [result, hasData, columns]);
 
   const previewRows = preview ? preview.rows : [];
 
@@ -320,7 +418,7 @@ export function JsonToExcelTool() {
         </div>
       ) : null}
 
-      {isUpdating && text.trim() ? (
+      {isUpdating && (text.trim() || inputMode === "file") ? (
         <p className="mt-4 flex items-center gap-2 text-sm font-medium text-emerald-700" role="status">
           <Sparkles className="h-4 w-4 animate-pulse" aria-hidden="true" />
           Đang cập nhật bảng xem trước...
@@ -340,7 +438,7 @@ export function JsonToExcelTool() {
         </div>
       ) : null}
 
-      {!text.trim() && !busy ? (
+      {!text.trim() && !source && !fileError && !parseError && !busy ? (
         <div className="mt-6 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
           <div>
@@ -573,7 +671,7 @@ export function JsonToExcelTool() {
                 </span>
                 {result.rows.length > PREVIEW_LIMIT ? (
                   <span>
-                    Đang xem {PREVIEW_LIMIT}/{result.rows.length} dòng đầu, file tải về có đủ dữ liệu.
+                    Đang xem {previewRows.length}/{result.rows.length} dòng đầu, file tải về có đủ dữ liệu.
                   </span>
                 ) : null}
               </div>
@@ -626,6 +724,14 @@ export function JsonToExcelTool() {
                   </tbody>
                 </table>
               </div>
+
+              <ShowMoreRows
+                shown={previewRows.length}
+                total={result.rows.length}
+                step={PREVIEW_STEP}
+                onShowMore={() => setVisibleRows((current) => current + PREVIEW_STEP)}
+                className="mt-2 rounded-2xl border border-slate-200"
+              />
             </>
           ) : null}
         </section>
