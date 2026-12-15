@@ -9,14 +9,16 @@ type ExcelExportButtonProps = {
   label?: string;
   className?: string;
   disabled?: boolean;
+  size?: "sm" | "md";
 };
 
-/** Primary download action, always in Excel green. */
+/** Primary download action, always in the BinnaKit logo green. */
 export function ExcelExportButton({
   onExport,
-  label = "Tải file Excel (.xlsx)",
+  label = "Tải Excel (.xlsx)",
   className,
   disabled = false,
+  size = "md",
 }: ExcelExportButtonProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -35,20 +37,24 @@ export function ExcelExportButton({
   }
 
   return (
-    <div className={cn("flex flex-col items-center gap-1", className)}>
+    <div className={cn("flex flex-col items-start gap-1", className)}>
       <button
         type="button"
         onClick={handleClick}
         disabled={disabled || busy}
         aria-busy={busy}
-        className="focus-ring inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+        title="Tải file Excel (.xlsx) về máy"
+        className={cn(
+          "btn-primary w-full sm:w-auto",
+          size === "sm" ? "px-3.5 py-2 text-xs" : "px-4 py-2.5 text-sm",
+        )}
       >
         {busy ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : (
           <Download className="h-4 w-4" aria-hidden="true" />
         )}
-        {busy ? "Đang tạo file Excel..." : label}
+        {busy ? "Đang tạo file..." : label}
       </button>
       {error ? (
         <span className="text-xs text-rose-600" role="alert">

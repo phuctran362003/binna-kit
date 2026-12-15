@@ -41,6 +41,7 @@ When working inside a subfolder, also read its local instructions **before** edi
 1. **Client-Side First (Privacy & Zero Server Cost):**
    * All MVP tools (XML invoice parsing, `.zip` extraction, number-to-words conversion, Excel data cleaning, image compression/PDF merging) **MUST execute 100% in the browser** using JavaScript/WebAssembly.
    * **NEVER** create backend upload endpoints for MVP tools. User files must never leave their device.
+   * **Allowed exception — public reference data:** the currency converter may `fetch()` a **public, free, key-less exchange-rate table** (e.g. `cdn.jsdelivr.net/npm/@fawazahmed0/currency-api`, fallback `open.er-api.com`). Only the rate table may be requested; never send the user's amount, files, or any other input. A bundled fallback table MUST exist so the tool still works offline or when the network is blocked, and the UI must show the provider's update date.
    * Keep `frontend/` compatible with Next.js Static Export (`output: 'export'`) so Nginx serves static HTML/JS/CSS directly with minimal RAM (<80MB).
 2. **No Authentication / No Database for MVP:**
    * Do not implement login, user accounts, or persistent storage. Every tool must be immediately usable upon page load.
@@ -99,7 +100,7 @@ Target users are Vietnamese accountants, HR, and office staff (non-tech, >85% on
 
 Before marking any task complete, verify:
 - [ ] Does `npm run build` succeed cleanly with static export (`output: 'export'`)?
-- [ ] Does the tool work offline / without any backend API calls?
+- [ ] Does the tool work offline / without any backend API calls? (The only allowed outbound call is the public exchange-rate table for the currency converter; every computation must still run in the browser and fall back to bundled data.)
 - [ ] Is there a working `"Dùng thử dữ liệu mẫu"` button?
 - [ ] Does `"Copy để dán vào Excel"` produce clean tab-separated columns when pasted into Excel/Google Sheets?
 - [ ] Are all user-facing strings in natural Vietnamese with zero technical jargon?

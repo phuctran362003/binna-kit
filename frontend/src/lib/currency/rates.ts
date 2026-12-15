@@ -6,12 +6,12 @@ import {
 } from "./currencies";
 
 /**
- * Currency conversion math and formatting — 100% client-side, no network.
+ * Currency conversion math and formatting — 100% client-side.
  *
- * The converter ships with a reference rate table (units per 1 USD) and lets
- * users type the bank rate they must use. BinnaKit never calls an exchange
- * rate API, so the tool is free, private and works offline; the reference
- * table is a fallback, not a live feed.
+ * The converter ships with a bundled reference table (units per 1 USD) so it
+ * always works offline, and `live-rates.ts` refreshes that table from free,
+ * key-less providers. The bundled table stays the fallback; the user's amount
+ * is never sent anywhere.
  */
 
 export type RatesPerUsd = Record<CurrencyCode, number>;

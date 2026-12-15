@@ -7,7 +7,7 @@
 
 - Stack: **Next.js 15 (App Router)** + **React 19** + **TypeScript strict** + **Tailwind CSS 3**. Alias `@/*` → `src/*`.
 - Toàn bộ app **static export** (`output: "export"`, `trailingSlash: true`). Nginx phục vụ thư mục `out/`.
-- **Không fetch, không API route, không server action, không upload.** Mọi file do người dùng chọn chỉ được đọc bằng `File.arrayBuffer()` / `File.text()` trong trình duyệt.
+- **Không fetch, không API route, không server action, không upload.** Mọi file do người dùng chọn chỉ được đọc bằng `File.arrayBuffer()` / `File.text()` trong trình duyệt. **Ngoại lệ duy nhất:** công cụ quy đổi tiền tệ được `fetch()` bảng tỷ giá công khai, miễn phí, không cần key (chỉ tải tỷ giá — không gửi số tiền, file hay bất kỳ dữ liệu người dùng nào) và phải có bảng tỷ giá dự phòng đi kèm.
 - Người dùng là kế toán/văn phòng **non-tech**. UI tiếng Việt tự nhiên, không lộ thuật ngữ và không lộ lỗi thô.
 - Mỗi công cụ phải có: Dropzone → "Dùng thử dữ liệu mẫu" → bảng xem trước → **Tải Excel (.xlsx)** + **Copy dán vào Excel** → thông báo lỗi thân thiện → trust badge.
 - Trước khi báo xong: chạy `npm run typecheck` và `npm run build` trong `frontend/`.
@@ -20,7 +20,7 @@
 | 2 | Đổi số tiền thành chữ (Việt–Anh) | `/doi-so-thanh-chu/` | ✅ Đã có |
 | 3 | Làm sạch dữ liệu Excel (TCVN3/VNI) | `/chuan-hoa-du-lieu-excel/` | ✅ Đã có |
 | 4 | JSON/API sang Excel | `/cong-cu/json-sang-excel/` | ✅ Đã có |
-| 5 | Quy đổi tiền tệ (offline, không API) | `/quy-doi-tien-te/` | ✅ Đã có |
+| 5 | Quy đổi tiền tệ (tỷ giá tự động từ nguồn công khai + bảng dự phòng) | `/quy-doi-tien-te/` | ✅ Đã có |
 | 6 | Dữ liệu tài chính & giao dịch sang Excel | `/cong-cu/du-lieu-tai-chinh-sang-excel/` | ✅ Đã có |
 | 7 | Nén & cắt ảnh hồ sơ + gộp PDF | `/nen-anh-nop-ho-so/` | 🚧 Chưa làm — card đang `available: false` trong `src/lib/tools.ts` |
 
@@ -72,6 +72,7 @@ frontend/
 │   ├── words/                      # batch đổi số, export Excel, FAQ, samples
 │   ├── json/                       # samples, FAQ, export Excel
 │   ├── finance/                    # parser JSON/XML giao dịch, làm phẳng, TSV/CSV, export Excel
+│   ├── currency/                   # currencies, rates (toán quy đổi), live-rates (fetch tỷ giá công khai), export Excel
 │   ├── jsonToTableParser.ts        # làm phẳng JSON, explode mảng, CSV/TSV
 │   ├── number-to-words.ts          # đọc số tiếng Việt/Anh
 │   ├── format.ts                   # tiền VND, ngày DD/MM/YYYY, parse số/ngày, buildTsv
@@ -79,7 +80,7 @@ frontend/
 │   ├── site.ts, tools.ts, cn.ts
 ```
 
-\* Ngoại lệ có chủ đích: `download.ts` và `read-invoices.ts` dùng `Blob`/`File`/`TextDecoder`. Phần còn lại phải thuần để dễ test.
+\* Ngoại lệ có chủ đích: `download.ts`, `read-invoices.ts` và `currency/live-rates.ts` dùng `Blob`/`File`/`TextDecoder`/`fetch`. Phần còn lại phải thuần để dễ test.
 
 ### Luồng dữ liệu chuẩn của một công cụ
 
@@ -104,6 +105,7 @@ File / paste / sample
 - `buildJsonTable(value, mode)` / `buildJsonTableData(...)` — `flat` (mỗi bản ghi 1 dòng, key lồng nối bằng dấu chấm, mảng đánh index) hoặc `explode` (mảng chi tiết thành nhiều dòng). Cột số phải giữ kiểu number.
 - `parseJsonText(text)` — lỗi trả về thông tin dòng/cột + gợi ý tiếng Việt, không ném `JSON.parse` thô ra UI.
 - `format.ts`: `normalizeKey` (bỏ dấu, lowercase, bỏ separator), `parseMoneyValue` (hiểu `1.100.000` và `1,100,000.50`), `parseDateValue` (ISO, `YYYYMMDD`, `DD/MM/YYYY`), `buildTsv`.
+- `currency/live-rates.ts`: `fetchLiveRates(force?)` — gọi lần lượt `currency-api` (jsDelivr) rồi `open.er-api.com`, timeout 8 giây/nguồn, cache RAM 30 phút, **không bao giờ ném lỗi**: trả `LiveRateTable | null`. Khi `null`, UI dùng `STATIC_RATES` và hiện cảnh báo nhẹ. Dòng "Tỷ giá cập nhật" lấy `updatedLabel` từ chính nguồn đó (dd/mm/yyyy); chỉ fallback về `STATIC_RATE_DATE` khi không có mạng.
 
 ## 4. Quy ước code
 
@@ -150,7 +152,7 @@ FAQ dùng chung một nguồn cho cả UI và JSON-LD — không viết nội du
 - [ ] Nút tải Excel màu xanh lá, nhãn rõ "Tải file Excel (.xlsx)".
 - [ ] Copy xuất TSV sạch (không tab/xuống dòng trong ô), toast đúng câu hướng dẫn.
 - [ ] File lỗi/không liên quan bị bỏ qua, vẫn xử lý file hợp lệ, hiện tên file + lý do tiếng Việt.
-- [ ] Không có lời gọi mạng nào (kiểm tra Network tab khi chạy `npm run dev`).
+- [ ] Không có lời gọi mạng nào (kiểm tra Network tab khi chạy `npm run dev`), trừ bảng tỷ giá công khai của công cụ quy đổi tiền tệ.
 - [ ] `AdSlot` có `min-height`, cách nút ≥ 24px.
 - [ ] `npm run typecheck` và `npm run build` sạch; `out/` được tạo.
 

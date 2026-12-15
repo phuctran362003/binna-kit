@@ -19,7 +19,7 @@ type SampleDataButtonProps = {
  */
 export function SampleDataButton({
   onFiles,
-  label = "Dùng thử với 3 hóa đơn mẫu",
+  label = "Dùng thử dữ liệu mẫu",
   className,
   disabled = false,
 }: SampleDataButtonProps) {
@@ -51,20 +51,21 @@ export function SampleDataButton({
         onClick={loadSamples}
         disabled={disabled || state === "loading"}
         aria-busy={state === "loading"}
-        className="focus-ring inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+        title="Nạp 3 hóa đơn XML mẫu của doanh nghiệp Việt"
+        className="btn-soft px-3.5 py-2 text-xs"
       >
         {state === "loading" ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
         ) : (
-          <Wand2 className="h-4 w-4" aria-hidden="true" />
+          <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
         )}
-        {state === "loading" ? "Đang nạp hóa đơn mẫu..." : label}
+        {state === "loading" ? "Đang nạp mẫu..." : label}
       </button>
-      <span className="text-xs text-slate-400" aria-live="polite">
-        {state === "error"
-          ? "Chưa tải được dữ liệu mẫu. Bạn thử lại hoặc chọn file từ máy nhé."
-          : "3 hóa đơn mẫu của doanh nghiệp Việt, không cần chuẩn bị file."}
-      </span>
+      {state === "error" ? (
+        <span className="text-xs text-rose-600" role="alert">
+          Chưa tải được dữ liệu mẫu. Bạn thử lại nhé.
+        </span>
+      ) : null}
     </div>
   );
 }

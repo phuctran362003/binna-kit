@@ -18,9 +18,9 @@ import { CURRENCY_FAQ } from "@/lib/currency/faq";
 import { SITE, absoluteUrl } from "@/lib/site";
 
 const PAGE_PATH = "/quy-doi-tien-te";
-const PAGE_TITLE = "Quy đổi tiền tệ – Miễn phí, không cần API, không cần đăng ký";
+const PAGE_TITLE = "Quy đổi tiền tệ – Tỷ giá cập nhật tự động, miễn phí";
 const PAGE_DESCRIPTION =
-  "Quy đổi VNĐ, USD, EUR, JPY, KRW, CNY và nhiều đồng tiền khác bằng bảng tỷ giá tham khảo đi kèm. Nhập tỷ giá ngân hàng nếu cần, xem bảng quy đổi và tải Excel. Miễn phí, không gọi API, xử lý 100% tại trình duyệt.";
+  "Quy đổi VNĐ, USD, EUR, JPY, KRW, CNY và nhiều đồng tiền khác theo tỷ giá cập nhật tự động từ nguồn công khai. Nhập tỷ giá ngân hàng nếu cần, xem bảng quy đổi và tải Excel. Miễn phí, không cần đăng ký.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -86,7 +86,7 @@ export default function CurrencyConverterPage() {
       offers: { "@type": "Offer", price: "0", priceCurrency: "VND" },
       featureList: [
         "Quy đổi 15 đồng tiền phổ biến, gồm VNĐ, USD, EUR, JPY, KRW, CNY",
-        "Bảng tỷ giá tham khảo đi kèm, không gọi API và không cần mạng",
+        "Bảng tỷ giá cập nhật tự động từ nguồn công khai, có ghi ngày cập nhật",
         "Tùy chọn nhập tỷ giá ngân hàng của riêng bạn",
         "Bảng quy đổi nhanh sang mọi đồng tiền và xuất Excel",
         "Số tiền không bao giờ rời khỏi trình duyệt",
@@ -210,11 +210,12 @@ export default function CurrencyConverterPage() {
 
             <h3>Tỷ giá tham khảo và tỷ giá ngân hàng khác nhau thế nào?</h3>
             <p>
-              Bảng tỷ giá trên trang được cập nhật sẵn trong công cụ, ghi rõ ngày cập nhật ngay phía
-              trên ô nhập tiền. Đây là tỷ giá tham khảo để tính nhanh, không phải tỷ giá giao dịch
-              trực tuyến. Khi hạch toán, mỗi ngân hàng và mỗi doanh nghiệp lại dùng tỷ giá mua/bán,
-              tỷ giá ghi sổ hoặc tỷ giá xuất quỹ khác nhau, cộng thêm phí chuyển đổi. Vì vậy con số
-              trên ứng dụng ngân hàng có thể lệch vài đồng so với kết quả ở đây.
+              Bảng tỷ giá trên trang được lấy tự động từ nguồn dữ liệu công khai mỗi khi bạn mở công
+              cụ, kèm ngày cập nhật hiển thị ngay phía trên ô nhập tiền. Đây là tỷ giá tham khảo để
+              tính nhanh, không phải tỷ giá giao dịch trực tuyến. Khi hạch toán, mỗi ngân hàng và mỗi
+              doanh nghiệp lại dùng tỷ giá mua/bán, tỷ giá ghi sổ hoặc tỷ giá xuất quỹ khác nhau, cộng
+              thêm phí chuyển đổi. Vì vậy con số trên ứng dụng ngân hàng có thể lệch vài đồng so với
+              kết quả ở đây.
             </p>
             <p>
               Để xử lý chuyện này, công cụ có ô <strong>“Dùng tỷ giá tự nhập”</strong>. Bạn chỉ cần
@@ -223,13 +224,13 @@ export default function CurrencyConverterPage() {
               nên bạn có thể dùng tỷ giá trên bảng điện tử của ngân hàng mà không phải tính tay.
             </p>
 
-            <h3>Không gọi API, dùng được khi mất mạng</h3>
+            <h3>Tỷ giá cập nhật tự động, vẫn dùng được khi mất mạng</h3>
             <p>
-              Trang được xuất tĩnh và xử lý phép tính ngay trong trình duyệt. Công cụ không gọi dịch
-              vụ tỷ giá nào, không cần tài khoản và không phát sinh chi phí. Bảng tỷ giá tham khảo
-              nằm sẵn trong trang nên công cụ vẫn quy đổi được khi không có kết nối mạng hoặc khi máy
-              công ty chặn truy cập dịch vụ bên ngoài. Khi cần số mới, bạn chỉ việc bật tỷ giá tự
-              nhập và gõ tỷ giá đang áp dụng.
+              Khi mở trang, công cụ tự tải bảng tỷ giá mới nhất từ nguồn dữ liệu công khai, miễn phí.
+              Chỉ bảng tỷ giá được tải về, còn số tiền, bảng quy đổi và file Excel đều được tính ngay
+              trong trình duyệt — không có dữ liệu nào của bạn được gửi đi. Nếu mạng công ty chặn
+              nguồn tỷ giá, công cụ tự chuyển sang bảng dự phòng đi kèm và vẫn quy đổi bình thường; khi
+              cần số mới, bạn bấm “Làm mới tỷ giá” hoặc bật tỷ giá tự nhập để gõ tỷ giá đang áp dụng.
             </p>
 
             <h3>Quy đổi hàng loạt và lưu lại để đối chiếu</h3>

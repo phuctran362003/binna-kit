@@ -1,5 +1,5 @@
 import { forEachInChunks, type ChunkOptions } from "@/lib/async";
-import { amountToWords, formatAmountInput, parseAmountInput } from "@/lib/number-to-words";
+import { amountToWords, formatAmountValue, parseAmountInput } from "@/lib/number-to-words";
 import type { ReadAmountOptions } from "@/lib/number-to-words";
 import { buildTsv } from "@/lib/format";
 
@@ -106,7 +106,7 @@ export function buildWordsTsv(rows: WordRow[]): string {
   const header = ["STT", "Số tiền", "Bằng chữ"];
   const body = rows.map((row, index) => [
     String(index + 1),
-    row.amount === null ? row.raw : formatAmountInput(String(row.amount)),
+    row.amount === null ? row.raw : formatAmountValue(row.amount),
     row.amount === null ? "Chưa hiểu số tiền này" : row.words,
   ]);
   return buildTsv([header, ...body]);

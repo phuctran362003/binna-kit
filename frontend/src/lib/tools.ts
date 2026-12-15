@@ -108,7 +108,7 @@ export const TOOLS: ToolDefinition[] = [
     slug: "quy-doi-tien-te",
     title: "Quy đổi tiền tệ",
     description:
-      "Đổi VNĐ, USD, EUR, JPY, KRW, CNY… ngay trên trình duyệt, tự nhập tỷ giá ngân hàng nếu cần và tải bảng quy đổi ra Excel.",
+      "Đổi VNĐ, USD, EUR, JPY, KRW, CNY… theo tỷ giá cập nhật tự động, tự nhập tỷ giá ngân hàng nếu cần và tải bảng quy đổi ra Excel.",
     category: "accounting",
     icon: "currency",
     available: true,

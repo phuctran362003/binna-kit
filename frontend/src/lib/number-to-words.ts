@@ -286,6 +286,57 @@ export function amountToWords(amount: number, options: ReadAmountOptions): strin
 /* ------------------------------------------------------------------ */
 
 /**
+ * Split a half-typed/half-pasted amount into integer and decimal digits.
+ *
+ * Rules (Vietnamese money input, so "." groups thousands and "," starts the
+ * decimals):
+ * - "1.234.567" / "1.234.567,50" -> thousands groups, optional comma decimals.
+ * - A dot is a decimal separator only when 1–2 digits follow it; with 3+ digits
+ *   the user is still typing the integer part, so "1.000" + "0" becomes
+ *   "10.000" instead of turning into a decimal part.
+ * - A trailing separator is remembered so the user can keep typing decimals.
+ */
+function splitAmountInput(cleaned: string): {
+  integerDigits: string;
+  decimalDigits: string;
+  trailingSeparator: boolean;
+} {
+  // "1.234.567" or US-style "1,234,567": one separator type used purely for groups.
+  const groupedOnly =
+    /^\d{1,3}(?:\.\d{3})+$/.test(cleaned) || /^\d{1,3}(?:,\d{3})+$/.test(cleaned);
+  if (groupedOnly) {
+    return { integerDigits: cleaned, decimalDigits: "", trailingSeparator: false };
+  }
+
+  const lastComma = cleaned.lastIndexOf(",");
+  const lastDot = cleaned.lastIndexOf(".");
+  const lastSeparator = Math.max(lastComma, lastDot);
+  if (lastSeparator === -1) {
+    return { integerDigits: cleaned, decimalDigits: "", trailingSeparator: false };
+  }
+
+  const after = cleaned.slice(lastSeparator + 1);
+  if (!after) {
+    return {
+      integerDigits: cleaned.slice(0, lastSeparator),
+      decimalDigits: "",
+      trailingSeparator: true,
+    };
+  }
+
+  const isDecimal = lastComma > lastDot || after.length <= 2;
+  if (!isDecimal) {
+    return { integerDigits: cleaned, decimalDigits: "", trailingSeparator: false };
+  }
+
+  return {
+    integerDigits: cleaned.slice(0, lastSeparator),
+    decimalDigits: after,
+    trailingSeparator: false,
+  };
+}
+
+/**
  * Format a numeric string with Vietnamese thousand separators while keeping an
  * optional decimal part: "1234567,5" -> "1.234.567,5".
  * Returns an empty string for input without digits.
@@ -298,37 +349,28 @@ export function formatAmountInput(raw: string): string {
   const cleaned = trimmed.replace(/[^\d.,]/g, "");
   if (!cleaned) return "";
 
-  // "1.100.000" / "1,100,000" -> every separator is a thousands separator.
-  const groupedOnly = /^\d{1,3}(?:[.,]\d{3})+$/.test(cleaned);
+  const { integerDigits, decimalDigits, trailingSeparator } = splitAmountInput(cleaned);
 
-  // Decide which separator is the decimal one (the last one wins).
-  const lastComma = cleaned.lastIndexOf(",");
-  const lastDot = cleaned.lastIndexOf(".");
-  let integerDigits = cleaned;
-  let decimalDigits = "";
-
-  if (!groupedOnly) {
-    if (lastComma > lastDot) {
-      integerDigits = cleaned.slice(0, lastComma);
-      decimalDigits = cleaned.slice(lastComma + 1);
-    } else if (lastDot > lastComma) {
-      const afterDot = cleaned.slice(lastDot + 1);
-      // "1.234" is a thousands group; "1.5" is a decimal part.
-      if (afterDot.length === 3 && !/[.,]/.test(cleaned.slice(0, lastDot))) {
-        integerDigits = cleaned;
-      } else {
-        integerDigits = cleaned.slice(0, lastDot);
-        decimalDigits = afterDot;
-      }
-    }
-  }
-
-  integerDigits = integerDigits.replace(/[.,]/g, "").replace(/^0+(?=\d)/, "");
-  decimalDigits = decimalDigits.replace(/[.,]/g, "").slice(0, 4);
-
-  const grouped = integerDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const digits = integerDigits.replace(/[.,]/g, "").replace(/^0+(?=\d)/, "");
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   const sign = negative ? "-" : "";
-  return decimalDigits ? `${sign}${grouped},${decimalDigits}` : `${sign}${grouped}`;
+
+  if (decimalDigits) return `${sign}${grouped},${decimalDigits.slice(0, 4)}`;
+  if (trailingSeparator && digits) return `${sign}${grouped},`;
+  return `${sign}${grouped}`;
+}
+
+/** Format a real number (already parsed) without guessing separators. */
+export function formatAmountValue(value: number): string {
+  if (!Number.isFinite(value)) return "";
+  const negative = value < 0;
+  const fixed = Math.abs(value)
+    .toFixed(4)
+    .replace(/0+$/, "")
+    .replace(/\.$/, "");
+  const [integerPart, decimalPart] = fixed.split(".");
+  const grouped = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${negative ? "-" : ""}${decimalPart ? `${grouped},${decimalPart}` : grouped}`;
 }
 
 /** Parse a formatted amount back into a number. */
@@ -340,27 +382,9 @@ export function parseAmountInput(raw: string): number | null {
   const cleaned = trimmed.replace(/[^\d.,]/g, "");
   if (!cleaned) return null;
 
-  const groupedOnly = /^\d{1,3}(?:[.,]\d{3})+$/.test(cleaned);
-  let normalized: string;
-
-  if (groupedOnly) {
-    normalized = cleaned.replace(/[.,]/g, "");
-  } else {
-    const lastComma = cleaned.lastIndexOf(",");
-    const lastDot = cleaned.lastIndexOf(".");
-    if (lastComma > lastDot) {
-      normalized = cleaned.replace(/\./g, "").replace(",", ".");
-    } else if (lastDot > lastComma) {
-      const afterDot = cleaned.slice(lastDot + 1);
-      if (afterDot.length === 3 && !cleaned.slice(0, lastDot).match(/[.,]/)) {
-        normalized = cleaned.replace(/\./g, "");
-      } else {
-        normalized = cleaned.replace(/,/g, "");
-      }
-    } else {
-      normalized = cleaned;
-    }
-  }
+  const { integerDigits, decimalDigits } = splitAmountInput(cleaned);
+  const digits = integerDigits.replace(/[.,]/g, "");
+  const normalized = decimalDigits ? `${digits || "0"}.${decimalDigits}` : digits;
 
   const value = Number(normalized);
   if (!Number.isFinite(value)) return null;

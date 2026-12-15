@@ -4,7 +4,7 @@
 **Mô hình kinh doanh:** Tối ưu Traffic SEO & Doanh thu Quảng cáo (Google AdSense)  
 **Kiến trúc cốt lõi:** Client-Side First (Xử lý 100% tại trình duyệt) + Static Site Generation (SSG)
 
-> **Cập nhật 1.1:** Bổ sung Công cụ 6 – Quy đổi tiền tệ (offline, không gọi API, không mất phí).
+> **Cập nhật 1.1:** Bổ sung Công cụ 6 – Quy đổi tiền tệ (tỷ giá cập nhật tự động từ nguồn công khai, miễn phí, có bảng dự phòng).
 >
 > **Cập nhật 1.2:** Bổ sung Công cụ 7 – Chuyển dữ liệu tài chính & giao dịch sang Excel (JSON/XML/CAMT).
 
@@ -142,7 +142,7 @@ Thiết kế theo cấu trúc **3 vùng chuẩn SEO & Tối ưu hiển thị qu�
   * Đọc & Xuất Excel có định dạng: `exceljs` hoặc `xlsx` (SheetJS).
   * Nén ảnh & Cắt ảnh: `browser-image-compression` + HTML5 Canvas API.
   * Tạo PDF từ ảnh: `pdf-lib`.
-  * Quy đổi tiền tệ: bảng tỷ giá tham khảo đi kèm + phép chia tỷ giá thuần TypeScript (không cần thư viện, không gọi API tỷ giá).
+  * Quy đổi tiền tệ: bảng tỷ giá dự phòng đi kèm + `fetch` bảng tỷ giá công khai, miễn phí, không cần key (currency-api qua jsDelivr, dự phòng open.er-api.com) và phép chia tỷ giá thuần TypeScript. Chỉ tải tỷ giá, không gửi dữ liệu người dùng.
 * **Phân tích & Quảng cáo:** Google Analytics 4 (GA4), Google Search Console, Google AdSense (khai báo trước khung `min-height` cho thẻ chứa Ads để chỉ số CLS = `0`).
 
 ### 4.2. Hạ tầng Server & Chi phí vận hành (Minimum Spec)
@@ -174,6 +174,6 @@ Thiết kế theo cấu trúc **3 vùng chuẩn SEO & Tối ưu hiển thị qu�
 | **Tuần 3** | Ngày 15–21 | Viết nội dung SEO (500–800 từ/công cụ), gắn Schema FAQ, tối ưu tốc độ PageSpeed > 95 điểm. Deploy lên VPS + Cloudflare. | Web chạy ổn định trên domain chính thức, submit Sitemap lên Google Search Console. |
 | **Tuần 4** | Ngày 22–30 | Chia sẻ công cụ lên các hội nhóm Kế toán/Văn phòng & làm video ngắn demo 15s để kéo traffic đầu tiên. Đăng ký Google AdSense. | Đạt những lượt truy cập tự nhiên đầu tiên và hoàn tất phê duyệt tài khoản AdSense. |
 
-> **Bổ sung bản 1.1:** Công cụ Quy đổi tiền tệ được triển khai cùng đợt với nhóm công cụ kế toán. Công cụ không cần backend, không gọi API và không phát sinh chi phí vận hành nên không làm thay đổi kiến trúc hay tiến độ 4 tuần.
+> **Bổ sung bản 1.1:** Công cụ Quy đổi tiền tệ được triển khai cùng đợt với nhóm công cụ kế toán. Công cụ không cần backend và không phát sinh chi phí vận hành; từ bản 1.3 tỷ giá được lấy tự động từ nguồn công khai, miễn phí (có bảng dự phòng đi kèm) nên vẫn không làm thay đổi kiến trúc tĩnh hay tiến độ 4 tuần.
 >
 > **Bổ sung bản 1.2:** Công cụ Chuyển dữ liệu tài chính & giao dịch sang Excel dùng `fast-xml-parser` và `exceljs` chạy hoàn toàn phía trình duyệt, không thêm endpoint, không lưu dữ liệu và không thay đổi mô hình triển khai tĩnh.

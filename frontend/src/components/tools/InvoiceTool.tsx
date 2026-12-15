@@ -168,19 +168,20 @@ export function InvoiceTool() {
       ) : null}
 
       {hasProcessed && data.rows.length > 0 ? (
-        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-semibold">
-              Đã đọc xong {data.rows.length} hóa đơn. Bảng kê của bạn đã sẵn sàng!
-            </p>
-            {data.duplicateCount > 0 ? (
-              <p className="mt-1 text-emerald-700">
-                Đã tự động bỏ {data.duplicateCount} hóa đơn bị trùng (cùng số, cùng ngày và cùng
-                người bán) để bảng kê không bị lặp.
-              </p>
-            ) : null}
-          </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Đọc xong {data.rows.length} hóa đơn
+          </span>
+          {data.duplicateCount > 0 ? (
+            <span
+              className="chip border-amber-200 bg-amber-50 text-amber-700"
+              title="Cùng số hóa đơn, cùng ngày và cùng người bán"
+            >
+              <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+              Đã bỏ {data.duplicateCount} hóa đơn trùng
+            </span>
+          ) : null}
         </div>
       ) : null}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRightLeft,
   CheckCircle2,
@@ -29,6 +29,7 @@ import {
   parseRateInput,
   unitsPer,
 } from "@/lib/currency/rates";
+import { fetchLiveRates, type LiveRateTable } from "@/lib/currency/live-rates";
 import { CURRENCY_SAMPLES } from "@/lib/currency/samples";
 import {
   exportCurrencyToExcel,
@@ -41,6 +42,8 @@ function rawNumber(value: number, decimals: number): string {
   return String(Number(value.toFixed(decimals)));
 }
 
+type RateStatus = "loading" | "live" | "fallback";
+
 export function CurrencyConverterTool() {
   const [amountText, setAmountText] = useState("1.000");
   const [from, setFrom] = useState<CurrencyCode>(DEFAULT_FROM);
@@ -48,16 +51,36 @@ export function CurrencyConverterTool() {
   const [manualEnabled, setManualEnabled] = useState(false);
   const [manualRateText, setManualRateText] = useState("");
 
+  const [rateTable, setRateTable] = useState<LiveRateTable | null>(null);
+  const [rateStatus, setRateStatus] = useState<RateStatus>("loading");
+  const [refreshing, setRefreshing] = useState(false);
+
+  const loadRates = useCallback(async (force = false) => {
+    if (force) setRefreshing(true);
+    const table = await fetchLiveRates(force);
+    setRateTable(table);
+    setRateStatus(table ? "live" : "fallback");
+    if (force) setRefreshing(false);
+  }, []);
+
+  useEffect(() => {
+    void loadRates();
+  }, [loadRates]);
+
+  // Live table when the providers answer, bundled table otherwise.
+  const baseRates = rateTable?.rates ?? STATIC_RATES;
+  const updatedLabel = rateTable?.updatedLabel || STATIC_RATE_DATE;
+
   const amount = parseAmountInput(amountText);
   const manualRate = parseRateInput(manualRateText);
-  const marketRate = unitsPer(from, to, STATIC_RATES);
+  const marketRate = unitsPer(from, to, baseRates);
 
   // A manual bank rate overrides the whole pair, keeping every cross-rate
   // consistent with "1 from = manualRate to".
   const effectiveRates = useMemo(() => {
-    if (!manualEnabled || manualRate === null) return STATIC_RATES;
-    return { ...STATIC_RATES, [to]: manualRate * STATIC_RATES[from] };
-  }, [manualEnabled, manualRate, from, to]);
+    if (!manualEnabled || manualRate === null) return baseRates;
+    return { ...baseRates, [to]: manualRate * baseRates[from] };
+  }, [baseRates, manualEnabled, manualRate, from, to]);
 
   const effectiveRate = unitsPer(from, to, effectiveRates);
   const result = amount === null ? null : convertAmount(amount, from, to, effectiveRates);
@@ -92,7 +115,7 @@ export function CurrencyConverterTool() {
 
   function resetManualRate(nextFrom: CurrencyCode, nextTo: CurrencyCode) {
     if (!manualEnabled) return;
-    const nextMarketRate = unitsPer(nextFrom, nextTo, STATIC_RATES);
+    const nextMarketRate = unitsPer(nextFrom, nextTo, baseRates);
     setManualRateText(Number.isFinite(nextMarketRate) ? formatRate(nextMarketRate) : "");
   }
 
@@ -132,12 +155,25 @@ export function CurrencyConverterTool() {
   const resultText =
     result === null ? "" : `${formatMoney(result, to)} ${to}`.replace(/\s+/g, " ").trim();
 
+  const rateStatusText =
+    rateStatus === "loading"
+      ? "Đang kết nối nguồn tỷ giá công khai. Trong lúc chờ, công cụ dùng bảng tỷ giá dự phòng đi kèm."
+      : rateStatus === "live"
+        ? `Tỷ giá tham khảo cập nhật tự động từ nguồn công khai (${rateTable?.sourceName ?? "currency-api"}), ngày ${updatedLabel}.${
+            manualEnabled
+              ? " Đang tính theo tỷ giá bạn tự nhập."
+              : " Bật “Dùng tỷ giá tự nhập” để dùng đúng tỷ giá ngân hàng của bạn."
+          }`
+        : `Chưa kết nối được nguồn tỷ giá nên đang dùng bảng dự phòng đi kèm BinnaKit (cập nhật ${STATIC_RATE_DATE}).${
+            manualEnabled ? " Đang tính theo tỷ giá bạn tự nhập." : ""
+          }`;
+
   return (
     <div>
       <div className="flex justify-center">
         <TrustBadge
           className="mb-4"
-          message="Không gọi API – Toàn bộ phép tính chạy trên máy bạn"
+          message="Số tiền không rời khỏi máy bạn – chỉ bảng tỷ giá được tải từ nguồn công khai"
         />
       </div>
 
@@ -145,24 +181,49 @@ export function CurrencyConverterTool() {
       <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <span
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-200 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700"
-            title="Bảng tỷ giá tham khảo đi kèm BinnaKit, được rà soát và cập nhật định kỳ."
+            className={cn(
+              "inline-flex shrink-0 items-center gap-2 rounded-full border bg-white px-2.5 py-1 text-xs font-semibold",
+              rateStatus === "fallback"
+                ? "border-amber-200 text-amber-700"
+                : "border-emerald-200 text-emerald-700",
+            )}
+            title={
+              rateStatus === "live"
+                ? `Tỷ giá tham khảo lấy tự động từ ${rateTable?.sourceName ?? "nguồn công khai"}.`
+                : "Bảng tỷ giá tham khảo đi kèm BinnaKit, dùng khi chưa kết nối được nguồn tỷ giá."
+            }
           >
             <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping motion-reduce:hidden" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              <span
+                className={cn(
+                  "absolute inline-flex h-full w-full rounded-full opacity-75 motion-safe:animate-ping motion-reduce:hidden",
+                  rateStatus === "fallback" ? "bg-amber-400" : "bg-emerald-400",
+                )}
+              />
+              <span
+                className={cn(
+                  "relative inline-flex h-2.5 w-2.5 rounded-full",
+                  rateStatus === "fallback" ? "bg-amber-500" : "bg-emerald-500",
+                )}
+              />
             </span>
-            Tỷ giá cập nhật {STATIC_RATE_DATE}
+            {rateStatus === "loading" ? "Đang lấy tỷ giá mới…" : `Tỷ giá cập nhật ${updatedLabel}`}
           </span>
-          <p className="inline-flex min-w-0 flex-1 items-start gap-2 text-xs leading-5 text-slate-600">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-            <span>
-              Tỷ giá tham khảo đi kèm, đã ghi rõ ngày cập nhật.
-              {manualEnabled
-                ? " Đang tính theo tỷ giá bạn tự nhập."
-                : " Bật “Dùng tỷ giá tự nhập” để dùng đúng tỷ giá ngân hàng của bạn."}
-            </span>
-          </p>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="inline-flex min-w-0 flex-1 items-start gap-2 text-xs leading-5 text-slate-600">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+              <span>{rateStatusText}</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => void loadRates(true)}
+              disabled={refreshing}
+              aria-busy={refreshing}
+              className="focus-ring shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {refreshing ? "Đang làm mới…" : "Làm mới tỷ giá"}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -354,8 +415,10 @@ export function CurrencyConverterTool() {
                   to,
                   sourceLabel: manualEnabled
                     ? `Tỷ giá tự nhập: 1 ${from} = ${formatRate(effectiveRate)} ${to}`
-                    : "Tỷ giá tham khảo đi kèm BinnaKit",
-                  updatedLabel: manualEnabled ? "" : `Bảng cập nhật ${STATIC_RATE_DATE}`,
+                    : rateStatus === "live"
+                      ? `Tỷ giá tham khảo cập nhật tự động (${rateTable?.sourceName ?? "currency-api"})`
+                      : "Tỷ giá tham khảo dự phòng đi kèm BinnaKit",
+                  updatedLabel: manualEnabled ? "" : `Bảng cập nhật ${updatedLabel}`,
                 })
               }
               label="Tải bảng quy đổi Excel (.xlsx)"

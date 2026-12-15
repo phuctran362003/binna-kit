@@ -54,7 +54,7 @@ const HOME_FAQ = [
   {
     question: "Quy đổi tiền tệ có cần API hay trả phí không?",
     answer:
-      "Không. Công cụ dùng bảng tỷ giá tham khảo đi kèm và cho bạn tự nhập tỷ giá ngân hàng, nên không gọi API, không cần đăng ký và không mất phí. Mọi phép tính chạy ngay trên trình duyệt.",
+      "Không mất phí và không cần đăng ký. Tỷ giá được cập nhật tự động từ nguồn dữ liệu công khai, miễn phí; bạn vẫn có thể tự nhập tỷ giá ngân hàng. Số tiền và phép tính chạy ngay trên trình duyệt, không gửi lên máy chủ nào.",
   },
 ];
 
@@ -286,10 +286,11 @@ export default function HomePage() {
           <p>
             Công cụ dành cho người thường xuyên nhận báo giá, hóa đơn nước ngoài hoặc làm hợp đồng
             thanh toán bằng ngoại tệ: nhập số tiền là ra ngay kết quả VNĐ, USD, EUR, JPY, KRW, CNY và
-            nhiều đồng tiền khác. Bảng tỷ giá tham khảo nằm sẵn trong trang nên không cần gọi API,
-            không cần mạng và không mất phí. Khi cần khớp tỷ giá ngân hàng, bạn bật “Dùng tỷ giá tự
-            nhập” và gõ đúng con số đang áp dụng; kết quả và bảng quy đổi tải Excel sẽ tính theo tỷ
-            giá đó.
+            nhiều đồng tiền khác. Tỷ giá được cập nhật tự động từ nguồn công khai, miễn phí và có ghi
+            ngày cập nhật, nên bạn không phải mở thêm trang tỷ giá nào. Nếu mạng chặn nguồn ngoài,
+            công cụ tự dùng bảng dự phòng và vẫn chạy bình thường. Khi cần khớp tỷ giá ngân hàng, bạn
+            bật “Dùng tỷ giá tự nhập” và gõ đúng con số đang áp dụng; kết quả và bảng quy đổi tải
+            Excel sẽ tính theo tỷ giá đó.
           </p>
 
           <h3>Làm sạch dữ liệu Excel</h3>

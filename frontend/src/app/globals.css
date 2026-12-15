@@ -16,7 +16,7 @@ body {
 }
 
 ::selection {
-  @apply bg-emerald-200 text-emerald-950;
+  @apply bg-brand-200 text-brand-950;
 }
 
 @layer utilities {
@@ -25,7 +25,7 @@ body {
   }
 
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
   }
 
   .prose-vietnamese p {
@@ -43,6 +43,40 @@ body {
   /* Keep FAQ question headings flush inside the prose wrapper. */
   .faq-accordion h3 {
     @apply m-0;
+  }
+}
+
+/**
+ * Small design-system layer so every tool looks the same: logo-emerald
+ * actions, icon-first controls and quiet helper text.
+ */
+@layer components {
+  .btn {
+    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl text-sm font-semibold transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-sm transition hover:border-brand-300 hover:text-brand-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-soft {
+    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50/70 text-sm font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100/70 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .icon-tile {
+    @apply flex shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100;
+  }
+
+  .surface {
+    @apply rounded-2xl border border-slate-200 bg-white;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600;
   }
 }
 

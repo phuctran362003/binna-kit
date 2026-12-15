@@ -5,18 +5,28 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        /**
+         * Brand scale — sampled from the BinnaKit logo mark (#34d399 → #10b981
+         * → #047857). Use `brand-*` for every primary action, focus ring and
+         * accent so the UI stays identical to the logo.
+         */
         brand: {
-          50: "#eef6ff",
-          100: "#d9eaff",
-          200: "#bcdaff",
-          300: "#8ec3ff",
-          400: "#59a2ff",
-          500: "#2f7fff",
-          600: "#175fe0",
-          700: "#134bb4",
-          800: "#154191",
-          900: "#173a76",
+          50: "#ecfdf5",
+          100: "#d1fae5",
+          200: "#a7f3d0",
+          300: "#6ee7b7",
+          400: "#34d399",
+          500: "#10b981",
+          600: "#059669",
+          700: "#047857",
+          800: "#065f46",
+          900: "#064e3b",
+          950: "#022c22",
         },
+      },
+      backgroundImage: {
+        "brand-sheen": "linear-gradient(135deg, #34d399 0%, #10b981 55%, #047857 100%)",
+        "brand-soft": "linear-gradient(135deg, #ecfdf5 0%, #ffffff 60%, #ecfdf5 100%)",
       },
       fontFamily: {
         sans: [

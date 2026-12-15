@@ -1,7 +1,8 @@
 # BinnaKit – Frontend
 
 Next.js (App Router) + TypeScript + Tailwind CSS, xuất tĩnh hoàn toàn (`output: "export"`).
-Toàn bộ công cụ chạy 100% trong trình duyệt, không có API/backend call.
+Toàn bộ công cụ chạy 100% trong trình duyệt, không có API/backend call. Ngoại lệ duy nhất: công cụ quy
+đổi tiền tệ tải bảng tỷ giá từ nguồn công khai (không gửi dữ liệu người dùng, có bảng dự phòng).
 
 ## Lệnh thường dùng
 
@@ -107,14 +108,17 @@ Sao chép `.env.example` thành `.env.local` khi cần đổi domain:
 
 - Hỗ trợ 15 đồng tiền: VNĐ, USD, EUR, JPY, KRW, CNY, GBP, AUD, SGD, THB, TWD, HKD, CAD, MYR, CHF;
   mọi cặp tiền quy đổi trực tiếp, không cần đổi trung gian qua USD.
-- **Không gọi API tỷ giá, không mất phí**: bảng tỷ giá tham khảo đóng gói sẵn trong
-  `src/lib/currency/currencies.ts` (ghi rõ ngày cập nhật ở UI), phép tính chạy bằng TypeScript.
+- **Tỷ giá cập nhật tự động, miễn phí**: khi mở trang, công cụ tải bảng tỷ giá công khai, không cần key
+  (`src/lib/currency/live-rates.ts`: currency-api qua jsDelivr, dự phòng `open.er-api.com`), cache RAM 30 phút.
+  Dòng “Tỷ giá cập nhật” lấy đúng ngày công bố của nguồn, kèm nút “Làm mới tỷ giá”.
+- Bảng tỷ giá **dự phòng** đóng gói sẵn trong `src/lib/currency/currencies.ts`, dùng khi mất mạng hoặc
+  nguồn ngoài bị chặn — mọi phép tính vẫn chạy bằng TypeScript trong trình duyệt.
 - Bật “Dùng tỷ giá tự nhập” để dùng đúng tỷ giá mua/bán hoặc tỷ giá ghi sổ của ngân hàng/công ty;
   tỷ giá tự nhập áp cho cả bảng quy đổi chéo.
 - Bảng quy đổi nhanh sang 14 đồng tiền còn lại, có nút copy TSV và tải `.xlsx` kèm nguồn tỷ giá.
-- Chạy được khi mất mạng hoặc máy công ty chặn dịch vụ ngoài.
-- Khi cần làm mới số liệu, cập nhật `fallbackPerUsd` trong `src/lib/currency/currencies.ts` và
-  `STATIC_RATE_DATE` trong `src/lib/currency/rates.ts`, rồi build lại. Không có API hay cron job.
+- Chỉ bảng tỷ giá được tải về; số tiền, kết quả và file Excel không bao giờ rời khỏi trình duyệt.
+- Bảng dự phòng chỉ cần cập nhật khi muốn số liệu khởi điểm mới: sửa `fallbackPerUsd` trong
+  `src/lib/currency/currencies.ts` và `STATIC_RATE_DATE` trong `src/lib/currency/rates.ts`, rồi build lại.
 
 ## Triển khai tĩnh
 

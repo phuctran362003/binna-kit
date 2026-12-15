@@ -10,6 +10,7 @@ type CopyToClipboardButtonProps = {
   label?: string;
   className?: string;
   disabled?: boolean;
+  size?: "sm" | "md";
 };
 
 const SUCCESS_MESSAGE = "Đã copy! Mở Excel và bấm Ctrl + V để dán";
@@ -17,9 +18,10 @@ const ERROR_MESSAGE = "Chưa copy được. Bạn thử bôi đen bảng rồi n
 
 export function CopyToClipboardButton({
   getText,
-  label = "Copy bảng để dán vào Excel",
+  label = "Copy để dán vào Excel",
   className,
   disabled = false,
+  size = "md",
 }: CopyToClipboardButtonProps) {
   const [status, setStatus] = useState<"idle" | "copying" | "copied" | "error">("idle");
   const timerRef = useRef<number | null>(null);
@@ -58,18 +60,19 @@ export function CopyToClipboardButton({
         disabled={disabled || copying}
         aria-busy={copying}
         className={cn(
-          "focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60",
+          "btn-secondary",
+          size === "sm" ? "px-3.5 py-2 text-xs" : "px-4 py-2.5 text-sm",
           className,
         )}
       >
         {status === "copied" ? (
-          <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+          <Check className="h-4 w-4 text-brand-600" aria-hidden="true" />
         ) : copying ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : (
           <ClipboardCopy className="h-4 w-4" aria-hidden="true" />
         )}
-        {copying ? "Đang copy..." : status === "copied" ? "Đã copy bảng" : label}
+        {copying ? "Đang copy..." : status === "copied" ? "Đã copy" : label}
       </button>
 
       {status === "copied" || status === "error" ? (
@@ -82,7 +85,7 @@ export function CopyToClipboardButton({
           )}
         >
           {status === "copied" ? (
-            <Check className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+            <Check className="h-4 w-4 shrink-0 text-brand-400" aria-hidden="true" />
           ) : null}
           {status === "copied" ? SUCCESS_MESSAGE : ERROR_MESSAGE}
         </div>
