@@ -3,13 +3,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
+  Braces,
   CheckCircle2,
+  ClipboardCopy,
   Download,
+  FileSpreadsheet,
+  FileText,
   Info,
   Loader2,
   RotateCcw,
   Sparkles,
+  UploadCloud,
 } from "@/components/icons/HandIcons";
+import { EmptyHint } from "@/components/ui/EmptyHint";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { SummaryStats } from "@/components/ui/SummaryStats";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
@@ -310,39 +318,16 @@ export function JsonToExcelTool() {
       </div>
 
       {/* Input mode tabs */}
-      <div
-        className="mx-auto flex max-w-md rounded-2xl border border-slate-200 bg-slate-50 p-1"
-        role="tablist"
-        aria-label="Cách nhập JSON"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={inputMode === "paste"}
-          onClick={() => setInputMode("paste")}
-          className={cn(
-            "focus-ring flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition",
-            inputMode === "paste"
-              ? "bg-white text-slate-900 shadow-sm"
-              : "text-slate-500 hover:text-slate-800",
-          )}
-        >
-          Dán JSON
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={inputMode === "file"}
-          onClick={() => setInputMode("file")}
-          className={cn(
-            "focus-ring flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition",
-            inputMode === "file"
-              ? "bg-white text-slate-900 shadow-sm"
-              : "text-slate-500 hover:text-slate-800",
-          )}
-        >
-          Tải file .json
-        </button>
+      <div className="flex justify-center">
+        <SegmentedControl
+          label="Cách nhập JSON"
+          value={inputMode}
+          onChange={setInputMode}
+          items={[
+            { value: "paste", label: "Dán JSON", icon: ClipboardCopy },
+            { value: "file", label: "Tải file .json", icon: UploadCloud },
+          ]}
+        />
       </div>
 
       {inputMode === "paste" ? (
@@ -369,19 +354,20 @@ export function JsonToExcelTool() {
             <button
               type="button"
               onClick={loadSample}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50"
+              className="btn-soft px-3.5 py-2 text-xs"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Dùng thử dữ liệu đơn hàng mẫu
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Dùng thử dữ liệu mẫu
             </button>
             {text ? (
               <button
                 type="button"
                 onClick={resetAll}
-                className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                title="Xóa nội dung đã nhập"
+                className="focus-ring inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
               >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                Xóa nội dung
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Xóa
               </button>
             ) : null}
           </div>
@@ -392,20 +378,20 @@ export function JsonToExcelTool() {
             onFiles={handleFiles}
             busy={busy}
             title="Kéo thả file JSON vào đây"
-            subtitle="Hoặc bấm vào khung để chọn file từ máy tính"
+            subtitle="hoặc bấm để chọn file từ máy"
             accept=".json,.txt,application/json,text/plain"
             formats={[".JSON"]}
-            hint="File xuất từ API, phần mềm bán hàng hoặc Google Sheets đều dùng được"
-            busyLabel="Đang đọc file JSON, bạn chờ một chút nhé..."
+            hint="File xuất từ API, phần mềm bán hàng…"
+            busyLabel="Đang đọc file JSON..."
           />
           <div className="mt-3 flex flex-col items-center gap-4">
             <button
               type="button"
               onClick={loadSample}
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50"
+              className="btn-soft px-3.5 py-2 text-xs"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Dùng thử dữ liệu đơn hàng mẫu
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Dùng thử dữ liệu mẫu
             </button>
           </div>
         </div>
@@ -419,7 +405,7 @@ export function JsonToExcelTool() {
       ) : null}
 
       {isUpdating && (text.trim() || inputMode === "file") ? (
-        <p className="mt-4 flex items-center gap-2 text-sm font-medium text-emerald-700" role="status">
+        <p className="mt-4 flex items-center gap-2 text-sm font-medium text-brand-700" role="status">
           <Sparkles className="h-4 w-4 animate-pulse" aria-hidden="true" />
           Đang cập nhật bảng xem trước...
         </p>
@@ -439,75 +425,58 @@ export function JsonToExcelTool() {
       ) : null}
 
       {!text.trim() && !source && !fileError && !parseError && !busy ? (
-        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
-          <Info className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
-          <div>
-            <p className="font-semibold text-slate-900">Bảng xem trước sẽ hiện ở đây</p>
-            <p className="mt-1 leading-6">
-              Bạn dán JSON hoặc kéo thả file .json. Muốn xem ngay cách hoạt động, bấm “Dùng thử dữ
-              liệu đơn hàng mẫu” — bảng sẽ tách được cả khách hàng lẫn từng món hàng.
-            </p>
-          </div>
-        </div>
+        <EmptyHint
+          className="mt-4"
+          icon={Braces}
+          title="Bảng xem trước sẽ hiện ở đây"
+          text="Dán JSON hoặc chọn file .json, hoặc bấm “Dùng thử dữ liệu mẫu”."
+        />
       ) : null}
 
       {result ? (
-        <section id="ket-qua-json" className="mt-8 animate-fade-in-up" aria-labelledby="ket-qua-json-title">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="ket-qua-json-title" className="text-xl font-bold text-slate-900">
-                Bảng dữ liệu từ JSON
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                {sourceLabel ?? "Kết quả chuyển đổi"}
-                {result.rootKey ? ` · Danh sách chính: ${result.rootKey}` : ""}
-              </p>
-            </div>
+        <section id="ket-qua-json" className="mt-6 animate-fade-in-up" aria-labelledby="ket-qua-json-title">
+          <div className="flex items-center justify-between gap-3">
+            <h2
+              id="ket-qua-json-title"
+              className="flex items-center gap-2 text-lg font-bold text-slate-900"
+            >
+              <FileSpreadsheet className="h-5 w-5 text-brand-600" aria-hidden="true" />
+              Bảng dữ liệu từ JSON
+            </h2>
             <button
               type="button"
               onClick={resetAll}
-              className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+              title="Xóa kết quả và làm lại từ đầu"
+              className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-700"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Làm lại từ đầu
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Làm lại
             </button>
           </div>
+          <p className="mt-1 text-xs text-slate-500">
+            {sourceLabel ?? "Kết quả chuyển đổi"}
+            {result.rootKey ? ` · Danh sách chính: ${result.rootKey}` : ""}
+          </p>
 
-          <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Bản ghi gốc
-              </dt>
-              <dd className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
-                {result.sourceRecordCount}
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Dòng sau chuyển
-              </dt>
-              <dd className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
-                {result.rows.length}
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Cột đang chọn
-              </dt>
-              <dd className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
-                {activeColumns.length}
-                <span className="text-base font-medium text-slate-400">/{result.columns.length}</span>
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-emerald-700">
-                Cách chuyển
-              </dt>
-              <dd className="mt-1 text-base font-bold leading-tight text-emerald-900">
-                {mode === "explode" ? "Tách chi tiết" : "Mỗi bản ghi một dòng"}
-              </dd>
-            </div>
-          </dl>
+          <SummaryStats
+            className="mt-3"
+            stats={[
+              { label: "Bản ghi gốc", value: result.sourceRecordCount, icon: Braces },
+              { label: "Dòng sau chuyển", value: result.rows.length, icon: FileText },
+              {
+                label: "Cột đang chọn",
+                value: `${activeColumns.length}/${result.columns.length}`,
+                icon: FileSpreadsheet,
+                hint: "Số cột được chọn / tổng số cột tìm thấy",
+              },
+              {
+                label: "Cách chuyển",
+                value: mode === "explode" ? "Tách chi tiết" : "Mỗi bản ghi",
+                icon: Sparkles,
+                tone: "brand",
+              },
+            ]}
+          />
 
           {result.warnings.length ? (
             <ul className="mt-3 space-y-1 text-sm text-amber-800">
@@ -521,39 +490,21 @@ export function JsonToExcelTool() {
           ) : null}
 
           {/* Flatten mode */}
-          <div className="mt-5">
-            <p className="text-sm font-semibold text-slate-700">Chọn cách chuyển dữ liệu</p>
-            <div
-              className="mt-2 grid gap-2 sm:grid-cols-2"
-              role="tablist"
-              aria-label="Cách chuyển JSON thành bảng"
-            >
-              {MODE_ITEMS.map((item) => {
-                const active = mode === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setMode(item.id)}
-                    className={cn(
-                      "focus-ring rounded-2xl border p-3.5 text-left transition",
-                      active
-                        ? "border-emerald-300 bg-emerald-50 ring-1 ring-inset ring-emerald-200"
-                        : "border-slate-200 bg-white hover:border-slate-300",
-                    )}
-                  >
-                    <span className={cn("block text-sm font-bold", active ? "text-emerald-900" : "text-slate-800")}>
-                      {item.title}
-                    </span>
-                    <span className={cn("mt-1 block text-xs leading-5", active ? "text-emerald-800" : "text-slate-500")}>
-                      {item.hint}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Cách chuyển
+            </span>
+            <SegmentedControl
+              label="Cách chuyển JSON thành bảng"
+              value={mode}
+              onChange={setMode}
+              items={MODE_ITEMS.map((item) => ({
+                value: item.id,
+                label: item.id === "explode" ? "Tách chi tiết" : "Mỗi bản ghi",
+                hint: item.hint,
+                icon: item.id === "explode" ? Sparkles : FileText,
+              }))}
+            />
           </div>
 
           {/* Column picker */}
@@ -587,7 +538,7 @@ export function JsonToExcelTool() {
                   className={cn(
                     "flex items-start gap-2.5 rounded-xl border p-2.5 transition",
                     column.selected
-                      ? "border-emerald-200 bg-white"
+                      ? "border-brand-200 bg-white"
                       : "border-slate-200 bg-slate-50/60 opacity-70",
                   )}
                 >
@@ -596,7 +547,7 @@ export function JsonToExcelTool() {
                     type="checkbox"
                     checked={column.selected}
                     onChange={(event) => updateColumn(column.key, { selected: event.target.checked })}
-                    className="focus-ring mt-2 h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600"
+                    className="focus-ring mt-2 h-4 w-4 shrink-0 rounded border-slate-300 text-brand-600"
                   />
                   <div className="min-w-0 flex-1">
                     <label htmlFor={`json-column-${index}`} className="sr-only">
@@ -636,7 +587,7 @@ export function JsonToExcelTool() {
               onClick={() => run("csv", downloadCsv)}
               disabled={!hasData || isPending("csv")}
               aria-busy={isPending("csv")}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-white px-5 py-3 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-300 bg-white px-5 py-3 text-sm font-semibold text-brand-700 shadow-sm transition hover:border-brand-400 hover:bg-brand-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending("csv") ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -666,7 +617,7 @@ export function JsonToExcelTool() {
             <>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 text-brand-600" aria-hidden="true" />
                   Ô số được giữ đúng kiểu số để tính toán trong Excel
                 </span>
                 {result.rows.length > PREVIEW_LIMIT ? (

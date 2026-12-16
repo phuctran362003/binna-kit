@@ -78,7 +78,7 @@ export function InvoiceTable({ rows, totals }: InvoiceTableProps) {
           </thead>
           <tbody>
             {previewRows.map((row, index) => (
-              <tr key={row.id} className="even:bg-slate-50/60 hover:bg-emerald-50/40">
+              <tr key={row.id} className="even:bg-slate-50/60 hover:bg-brand-50/40">
                 {INVOICE_COLUMNS.map((column) => {
                   const value = displayValue(row, column, index);
                   const isMoney = column.kind === "money";
@@ -103,21 +103,21 @@ export function InvoiceTable({ rows, totals }: InvoiceTableProps) {
               </tr>
             ))}
           </tbody>
-          <tfoot className="sticky bottom-0 bg-emerald-50">
+          <tfoot className="sticky bottom-0 bg-brand-50">
             <tr>
-              <td colSpan={7} className="border-t-2 border-emerald-200 px-3 py-3 text-right font-bold text-emerald-900">
+              <td colSpan={7} className="border-t-2 border-brand-200 px-3 py-3 text-right font-bold text-brand-900">
                 TỔNG CỘNG ({rows.length} hóa đơn)
               </td>
-              <td className="border-t-2 border-emerald-200 px-3 py-3 text-right font-bold tabular-nums text-emerald-900">
+              <td className="border-t-2 border-brand-200 px-3 py-3 text-right font-bold tabular-nums text-brand-900">
                 {formatVnd(computedTotals.amountBeforeTax)}
               </td>
-              <td className="border-t-2 border-emerald-200 px-3 py-3 text-right font-bold tabular-nums text-emerald-900">
+              <td className="border-t-2 border-brand-200 px-3 py-3 text-right font-bold tabular-nums text-brand-900">
                 {formatVnd(computedTotals.taxAmount)}
               </td>
-              <td className="border-t-2 border-emerald-200 px-3 py-3 text-right font-bold tabular-nums text-emerald-900">
+              <td className="border-t-2 border-brand-200 px-3 py-3 text-right font-bold tabular-nums text-brand-900">
                 {formatVnd(computedTotals.totalPayment)}
               </td>
-              <td className="border-t-2 border-emerald-200 px-3 py-3" />
+              <td className="border-t-2 border-brand-200 px-3 py-3" />
             </tr>
           </tfoot>
         </table>

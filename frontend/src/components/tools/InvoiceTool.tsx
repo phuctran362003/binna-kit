@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Info, RotateCcw } from "@/components/icons/HandIcons";
+import { AlertTriangle, Banknote, CheckCircle2, FileSpreadsheet, FileText, Info, Landmark, RotateCcw } from "@/components/icons/HandIcons";
+import { EmptyHint } from "@/components/ui/EmptyHint";
+import { SummaryStats } from "@/components/ui/SummaryStats";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
@@ -136,11 +138,11 @@ export function InvoiceTool() {
 
       {busy ? (
         <div
-          className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"
+          className="mt-5 rounded-2xl border border-brand-200 bg-brand-50 p-4"
           role="status"
           aria-live="polite"
         >
-          <div className="flex items-center justify-between gap-3 text-sm font-medium text-emerald-900">
+          <div className="flex items-center justify-between gap-3 text-sm font-medium text-brand-900">
             <span>
               {progress.total > 0
                 ? `Đang đọc hóa đơn (${progress.done}/${progress.total} file)...`
@@ -148,10 +150,10 @@ export function InvoiceTool() {
             </span>
             {progress.total > 0 ? <span className="tabular-nums">{percent}%</span> : null}
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-emerald-100">
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-100">
             <div
               className={cn(
-                "h-full rounded-full bg-emerald-600 transition-all duration-200",
+                "h-full rounded-full bg-brand-600 transition-all duration-200",
                 progress.total === 0 && "w-1/3 animate-pulse",
               )}
               style={progress.total > 0 ? { width: `${percent}%` } : undefined}
@@ -188,72 +190,64 @@ export function InvoiceTool() {
       <SkippedNotice skipped={data.skipped} />
 
       {hasProcessed && !busy && data.rows.length === 0 ? (
-        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
-          <Info className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
-          <div>
-            <p className="font-semibold text-slate-900">Chưa tìm thấy hóa đơn hợp lệ nào</p>
-            <p className="mt-1 leading-6">
-              Có thể file bạn chọn không phải hóa đơn điện tử XML. Bạn thử bấm{" "}
-              <span className="font-medium">“Dùng thử với 3 hóa đơn mẫu”</span> để xem ví dụ, hoặc
-              tải lại file XML/ZIP từ cổng Thuế nhé.
-            </p>
-          </div>
-        </div>
+        <EmptyHint
+          className="mt-4"
+          icon={Info}
+          title="Chưa tìm thấy hóa đơn hợp lệ"
+          text="Thử “Dùng thử dữ liệu mẫu”, hoặc chọn lại file XML/ZIP tải từ cổng Thuế."
+        />
       ) : null}
 
       {data.rows.length > 0 ? (
-        <section id="ket-qua" className="mt-8 animate-fade-in-up" aria-labelledby="ket-qua-title">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="ket-qua-title" className="text-xl font-bold text-slate-900">
-                Bảng kê hóa đơn
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Kiểm tra lại số liệu, sau đó tải Excel hoặc copy dán thẳng vào bảng kê của bạn.
-              </p>
-            </div>
+        <section id="ket-qua" className="mt-6 animate-fade-in-up" aria-labelledby="ket-qua-title">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="ket-qua-title" className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <FileSpreadsheet className="h-5 w-5 text-brand-600" aria-hidden="true" />
+              Bảng kê hóa đơn
+            </h2>
             <button
               type="button"
               onClick={resetAll}
-              className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+              title="Xóa kết quả và làm lại từ đầu"
+              className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-700"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Làm lại từ đầu
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Làm lại
             </button>
           </div>
 
-          <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Số hóa đơn</dt>
-              <dd className="mt-1 text-2xl font-bold text-slate-900">{data.rows.length}</dd>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Tiền hàng chưa thuế
-              </dt>
-              <dd className="mt-1 text-base font-bold leading-tight tabular-nums text-slate-900 sm:text-lg">
-                {formatVnd(totals.amountBeforeTax)} <span className="text-sm font-medium text-slate-500">đ</span>
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Tiền thuế GTGT
-              </dt>
-              <dd className="mt-1 text-base font-bold leading-tight tabular-nums text-slate-900 sm:text-lg">
-                {formatVnd(totals.taxAmount)} <span className="text-sm font-medium text-slate-500">đ</span>
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-emerald-700">
-                Tổng thanh toán
-              </dt>
-              <dd className="mt-1 text-base font-bold leading-tight tabular-nums text-emerald-900 sm:text-lg">
-                {formatVnd(totals.totalPayment)} <span className="text-sm font-medium text-emerald-700">đ</span>
-              </dd>
-            </div>
-          </dl>
+          <SummaryStats
+            className="mt-3"
+            stats={[
+              {
+                label: "Hóa đơn",
+                value: data.rows.length,
+                icon: FileText,
+              },
+              {
+                label: "Chưa thuế",
+                value: formatVnd(totals.amountBeforeTax),
+                suffix: "đ",
+                icon: Banknote,
+                hint: "Tổng tiền hàng chưa thuế GTGT",
+              },
+              {
+                label: "Thuế GTGT",
+                value: formatVnd(totals.taxAmount),
+                suffix: "đ",
+                icon: Landmark,
+              },
+              {
+                label: "Tổng thanh toán",
+                value: formatVnd(totals.totalPayment),
+                suffix: "đ",
+                icon: CheckCircle2,
+                tone: "brand",
+              },
+            ]}
+          />
 
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
             <ExcelExportButton onExport={() => exportInvoicesToExcel(data.rows)} />
             <CopyToClipboardButton getText={() => buildInvoiceTsv(data.rows)} />
           </div>

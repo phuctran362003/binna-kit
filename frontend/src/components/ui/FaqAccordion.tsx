@@ -45,7 +45,7 @@ export function FaqAccordion({ items, defaultOpenIndex = 0, className }: FaqAcco
         return (
           <div
             key={item.question}
-            className={cn(index > 0 && "border-t border-slate-200", isOpen && "bg-emerald-50/40")}
+            className={cn(index > 0 && "border-t border-slate-200", isOpen && "bg-brand-50/40")}
           >
             <h3 className="m-0">
               <button
@@ -56,7 +56,7 @@ export function FaqAccordion({ items, defaultOpenIndex = 0, className }: FaqAcco
                 onClick={() => setOpenIndex(isOpen ? null : index)}
                 className={cn(
                   "focus-ring flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition sm:px-6",
-                  isOpen ? "bg-emerald-50/60" : "hover:bg-slate-50",
+                  isOpen ? "bg-brand-50/60" : "hover:bg-slate-50",
                 )}
               >
                 <span className="text-[15px] font-semibold leading-6 text-slate-900 sm:text-base">
@@ -66,7 +66,7 @@ export function FaqAccordion({ items, defaultOpenIndex = 0, className }: FaqAcco
                   className={cn(
                     "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition duration-300",
                     isOpen
-                      ? "rotate-180 border-emerald-200 bg-white text-emerald-700"
+                      ? "rotate-180 border-brand-200 bg-white text-brand-700"
                       : "border-slate-200 bg-white text-slate-500",
                   )}
                   aria-hidden="true"

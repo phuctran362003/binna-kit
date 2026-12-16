@@ -38,13 +38,7 @@ When working inside a subfolder, also read its local instructions **before** edi
 
 ## 2. NON-NEGOTIABLE ARCHITECTURAL RULES
 
-1. **Client-Side First (Privacy & Zero Server Cost):**
-   * All MVP tools (XML invoice parsing, `.zip` extraction, number-to-words conversion, Excel data cleaning, image compression/PDF merging) **MUST execute 100% in the browser** using JavaScript/WebAssembly.
-   * **NEVER** create backend upload endpoints for MVP tools. User files must never leave their device.
-   * **Allowed exception — public reference data:** the currency converter may `fetch()` a **public, free, key-less exchange-rate table** (e.g. `cdn.jsdelivr.net/npm/@fawazahmed0/currency-api`, fallback `open.er-api.com`). Only the rate table may be requested; never send the user's amount, files, or any other input. A bundled fallback table MUST exist so the tool still works offline or when the network is blocked, and the UI must show the provider's update date.
-   * Keep `frontend/` compatible with Next.js Static Export (`output: 'export'`) so Nginx serves static HTML/JS/CSS directly with minimal RAM (<80MB).
-2. **No Authentication / No Database for MVP:**
-   * Do not implement login, user accounts, or persistent storage. Every tool must be immediately usable upon page load.
+
 3. **Heavy Batch Processing Protection:**
    * When parsing large batches of files (e.g., 100+ XML invoices or multiple high-res images), offload processing to Web Workers or chunked async loops so the browser UI never freezes.
 

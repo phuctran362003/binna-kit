@@ -25,7 +25,7 @@ export function SiteFooter() {
                 {tool.available ? (
                   <Link
                     href={`/${tool.slug}`}
-                    className="focus-ring rounded text-slate-600 hover:text-emerald-700"
+                    className="focus-ring rounded text-slate-600 hover:text-brand-700"
                   >
                     {tool.title}
                   </Link>
@@ -49,7 +49,7 @@ export function SiteFooter() {
               Góp ý:{" "}
               <a
                 href={`mailto:${SITE.email}`}
-                className="focus-ring rounded font-medium text-emerald-700 hover:underline"
+                className="focus-ring rounded font-medium text-brand-700 hover:underline"
               >
                 {SITE.email}
               </a>

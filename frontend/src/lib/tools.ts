@@ -22,11 +22,24 @@ export type ToolDefinition = {
   badge: string;
 };
 
-export const TOOL_CATEGORIES: { id: "all" | ToolCategory; label: string }[] = [
-  { id: "all", label: "Tất cả" },
-  { id: "accounting", label: "Kế toán – Hóa đơn" },
-  { id: "office", label: "Văn phòng – Giấy tờ" },
+export type ToolCategoryInfo = {
+  id: "all" | ToolCategory;
+  /** Full label, used in filters and page copy. */
+  label: string;
+  /** Compact label for the navigation bar. */
+  shortLabel: string;
+};
+
+export const TOOL_CATEGORIES: ToolCategoryInfo[] = [
+  { id: "all", label: "Tất cả", shortLabel: "Tất cả" },
+  { id: "accounting", label: "Kế toán – Hóa đơn", shortLabel: "Kế toán" },
+  { id: "office", label: "Văn phòng – Giấy tờ", shortLabel: "Văn phòng" },
 ];
+
+/** Categories shown in the site navigation (everything except "Tất cả"). */
+export const NAV_CATEGORIES = TOOL_CATEGORIES.filter(
+  (category): category is ToolCategoryInfo & { id: ToolCategory } => category.id !== "all",
+);
 
 export const TOOLS: ToolDefinition[] = [
   {
@@ -142,4 +155,8 @@ export const INVOICE_TOOL = TOOLS[0];
 
 export function getToolBySlug(slug: string): ToolDefinition | undefined {
   return TOOLS.find((tool) => tool.slug === slug);
+}
+
+export function getToolsByCategory(category: ToolCategory): ToolDefinition[] {
+  return TOOLS.filter((tool) => tool.category === category);
 }

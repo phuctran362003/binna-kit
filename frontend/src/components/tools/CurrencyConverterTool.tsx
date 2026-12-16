@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRightLeft,
+  Banknote,
   CheckCircle2,
   Info,
+  RotateCcw,
   Sparkles,
 } from "@/components/icons/HandIcons";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
@@ -157,23 +159,19 @@ export function CurrencyConverterTool() {
 
   const rateStatusText =
     rateStatus === "loading"
-      ? "Đang kết nối nguồn tỷ giá công khai. Trong lúc chờ, công cụ dùng bảng tỷ giá dự phòng đi kèm."
-      : rateStatus === "live"
-        ? `Tỷ giá tham khảo cập nhật tự động từ nguồn công khai (${rateTable?.sourceName ?? "currency-api"}), ngày ${updatedLabel}.${
-            manualEnabled
-              ? " Đang tính theo tỷ giá bạn tự nhập."
-              : " Bật “Dùng tỷ giá tự nhập” để dùng đúng tỷ giá ngân hàng của bạn."
-          }`
-        : `Chưa kết nối được nguồn tỷ giá nên đang dùng bảng dự phòng đi kèm BinnaKit (cập nhật ${STATIC_RATE_DATE}).${
-            manualEnabled ? " Đang tính theo tỷ giá bạn tự nhập." : ""
-          }`;
+      ? "Đang lấy tỷ giá, tạm dùng bảng dự phòng."
+      : manualEnabled
+        ? "Đang tính theo tỷ giá bạn tự nhập."
+        : rateStatus === "live"
+          ? `Tự động từ ${rateTable?.sourceName ?? "nguồn công khai"} · ${updatedLabel}`
+          : `Mất kết nối – dùng bảng dự phòng (${STATIC_RATE_DATE})`;
 
   return (
     <div>
       <div className="flex justify-center">
         <TrustBadge
           className="mb-4"
-          message="Số tiền không rời khỏi máy bạn – chỉ bảng tỷ giá được tải từ nguồn công khai"
+          message="Số tiền ở lại máy bạn – chỉ bảng tỷ giá được tải"
         />
       </div>
 
@@ -185,7 +183,7 @@ export function CurrencyConverterTool() {
               "inline-flex shrink-0 items-center gap-2 rounded-full border bg-white px-2.5 py-1 text-xs font-semibold",
               rateStatus === "fallback"
                 ? "border-amber-200 text-amber-700"
-                : "border-emerald-200 text-emerald-700",
+                : "border-brand-200 text-brand-700",
             )}
             title={
               rateStatus === "live"
@@ -197,13 +195,13 @@ export function CurrencyConverterTool() {
               <span
                 className={cn(
                   "absolute inline-flex h-full w-full rounded-full opacity-75 motion-safe:animate-ping motion-reduce:hidden",
-                  rateStatus === "fallback" ? "bg-amber-400" : "bg-emerald-400",
+                  rateStatus === "fallback" ? "bg-amber-400" : "bg-brand-400",
                 )}
               />
               <span
                 className={cn(
                   "relative inline-flex h-2.5 w-2.5 rounded-full",
-                  rateStatus === "fallback" ? "bg-amber-500" : "bg-emerald-500",
+                  rateStatus === "fallback" ? "bg-amber-500" : "bg-brand-500",
                 )}
               />
             </span>
@@ -219,9 +217,14 @@ export function CurrencyConverterTool() {
               onClick={() => void loadRates(true)}
               disabled={refreshing}
               aria-busy={refreshing}
-              className="focus-ring shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+              title="Lấy lại tỷ giá mới nhất"
+              className="focus-ring inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 hover:border-brand-300 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {refreshing ? "Đang làm mới…" : "Làm mới tỷ giá"}
+              <RotateCcw
+                className={cn("h-3.5 w-3.5", refreshing && "animate-spin")}
+                aria-hidden="true"
+              />
+              {refreshing ? "Đang làm mới…" : "Làm mới"}
             </button>
           </div>
         </div>
@@ -230,9 +233,9 @@ export function CurrencyConverterTool() {
       {/* Converter */}
       <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         <label htmlFor="currency-amount" className="text-sm font-semibold text-slate-700">
-          Số tiền cần quy đổi
+          Số tiền
         </label>
-        <div className="mt-1.5 flex items-stretch overflow-hidden rounded-2xl border border-slate-300 bg-white focus-within:border-emerald-500">
+        <div className="mt-1.5 flex items-stretch overflow-hidden rounded-2xl border border-slate-300 bg-white focus-within:border-brand-500">
           <input
             id="currency-amount"
             type="text"
@@ -250,7 +253,7 @@ export function CurrencyConverterTool() {
 
         <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
           <label className="block">
-            <span className="text-sm font-semibold text-slate-700">Từ đơn vị tiền</span>
+            <span className="text-sm font-semibold text-slate-700">Từ</span>
             <select
               value={from}
               onChange={(event) => handleFromChange(event.target.value as CurrencyCode)}
@@ -269,13 +272,13 @@ export function CurrencyConverterTool() {
             onClick={swapCurrencies}
             aria-label="Đổi chiều quy đổi"
             title="Đổi chiều quy đổi"
-            className="focus-ring mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 shadow-sm hover:border-emerald-300 hover:text-emerald-700"
+            className="focus-ring mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 shadow-sm hover:border-brand-300 hover:text-brand-700"
           >
             <ArrowRightLeft className="h-5 w-5" aria-hidden="true" />
           </button>
 
           <label className="block">
-            <span className="text-sm font-semibold text-slate-700">Sang đơn vị tiền</span>
+            <span className="text-sm font-semibold text-slate-700">Sang</span>
             <select
               value={to}
               onChange={(event) => handleToChange(event.target.value as CurrencyCode)}
@@ -294,7 +297,7 @@ export function CurrencyConverterTool() {
         <div
           className={cn(
             "mt-4 rounded-2xl border p-4 transition sm:p-5",
-            result === null ? "border-slate-200 bg-slate-50" : "border-emerald-200 bg-emerald-50",
+            result === null ? "border-slate-200 bg-slate-50" : "border-brand-200 bg-brand-50",
           )}
           aria-live="polite"
         >
@@ -305,30 +308,30 @@ export function CurrencyConverterTool() {
           ) : (
             <>
               <div className="flex items-start justify-between gap-3">
-                <span className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                <span className="text-xs font-semibold uppercase tracking-wide text-brand-700">
                   Kết quả quy đổi
                 </span>
                 <CopyToClipboardButton
                   getText={() => resultText}
                   label="Copy kết quả"
-                  className="border-emerald-300 px-3 py-1.5 text-xs"
+                  className="border-brand-300 px-3 py-1.5 text-xs"
                 />
               </div>
-              <p className="mt-1.5 break-words text-3xl font-extrabold tabular-nums leading-tight text-emerald-950 sm:text-4xl">
+              <p className="mt-1.5 break-words text-3xl font-extrabold tabular-nums leading-tight text-brand-950 sm:text-4xl">
                 {formatMoney(result, to)}{" "}
-                <span className="text-xl font-bold text-emerald-700 sm:text-2xl">{to}</span>
+                <span className="text-xl font-bold text-brand-700 sm:text-2xl">{to}</span>
               </p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-emerald-800">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-brand-800">
                 <span>
                   1 {from} = <strong className="tabular-nums">{formatRate(effectiveRate)}</strong> {to}
                 </span>
-                <span className="text-emerald-700/80">
+                <span className="text-brand-700/80">
                   1 {to} = <strong className="tabular-nums">{formatRate(1 / effectiveRate)}</strong>{" "}
                   {from}
                 </span>
               </div>
               {manualEnabled && Number.isFinite(marketRate) ? (
-                <p className="mt-1 text-xs text-emerald-700/80">
+                <p className="mt-1 text-xs text-brand-700/80">
                   Tỷ giá tham khảo đang là 1 {from} = {formatRate(marketRate)} {to}.
                 </p>
               ) : null}
@@ -337,15 +340,16 @@ export function CurrencyConverterTool() {
         </div>
 
         {/* Manual rate */}
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
             <input
               type="checkbox"
               checked={manualEnabled}
               onChange={(event) => toggleManual(event.target.checked)}
-              className="focus-ring h-4 w-4 rounded border-slate-300 text-emerald-600"
+              className="focus-ring h-4 w-4 rounded border-slate-300 text-brand-600"
             />
-            Dùng tỷ giá tự nhập (theo ngân hàng của bạn)
+            <Banknote className="h-4 w-4 text-brand-600" aria-hidden="true" />
+            Tự nhập tỷ giá ngân hàng
           </label>
           {manualEnabled ? (
             <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm">
@@ -355,9 +359,9 @@ export function CurrencyConverterTool() {
                 inputMode="decimal"
                 value={manualRateText}
                 onChange={(event) => setManualRateText(event.target.value)}
-                placeholder="Ví dụ: 26.350"
+                placeholder="26.350"
                 aria-label={`Tỷ giá 1 ${from} bằng bao nhiêu ${to}`}
-                className="focus-ring h-10 w-40 rounded-lg border border-slate-300 bg-white px-3 text-right font-semibold tabular-nums text-slate-900"
+                className="focus-ring h-9 w-36 rounded-lg border border-slate-300 bg-white px-3 text-right font-semibold tabular-nums text-slate-900"
               />
               <span className="font-semibold text-slate-700">{to}</span>
               {manualRate === null && manualRateText.trim() ? (
@@ -366,25 +370,21 @@ export function CurrencyConverterTool() {
                 </span>
               ) : null}
             </div>
-          ) : (
-            <p className="mt-1 text-xs text-slate-500">
-              Khi hạch toán, bạn có thể nhập đúng tỷ giá mua/bán mà ngân hàng hoặc công ty quy định.
-            </p>
-          )}
+          ) : null}
         </div>
 
         {/* Samples */}
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          <span className="inline-flex items-center gap-1 font-medium text-slate-600">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-            Dùng thử:
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+          <span className="inline-flex items-center gap-1 font-medium text-slate-500">
+            <Sparkles className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+            Thử:
           </span>
           {CURRENCY_SAMPLES.map((sample, index) => (
             <button
               key={sample.label}
               type="button"
               onClick={() => applySample(index)}
-              className="focus-ring rounded-full border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+              className="chip hover:border-brand-300 hover:text-brand-700"
             >
               {sample.label}
             </button>
@@ -395,15 +395,17 @@ export function CurrencyConverterTool() {
       {/* Quick table */}
       {amount !== null ? (
         <section id="bang-quy-doi" className="mt-6" aria-labelledby="bang-quy-doi-title">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="bang-quy-doi-title" className="text-lg font-bold text-slate-900">
-                Bảng quy đổi nhanh
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                {formatMoney(amount, from)} {from} tương đương các đơn vị tiền sau.
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <h2
+              id="bang-quy-doi-title"
+              className="flex items-center gap-2 text-lg font-bold text-slate-900"
+            >
+              <ArrowRightLeft className="h-5 w-5 text-brand-600" aria-hidden="true" />
+              Bảng quy đổi nhanh
+            </h2>
+            <span className="text-xs text-slate-500">
+              {formatMoney(amount, from)} {from} →
+            </span>
           </div>
 
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -421,7 +423,7 @@ export function CurrencyConverterTool() {
                   updatedLabel: manualEnabled ? "" : `Bảng cập nhật ${updatedLabel}`,
                 })
               }
-              label="Tải bảng quy đổi Excel (.xlsx)"
+              label="Tải Excel (.xlsx)"
             />
             <CopyToClipboardButton getText={buildTableTsv} />
           </div>
@@ -453,7 +455,7 @@ export function CurrencyConverterTool() {
                     key={row.code}
                     className={cn(
                       "border-b border-slate-100 last:border-b-0",
-                      row.code === to ? "bg-emerald-50" : "odd:bg-white even:bg-slate-50/60",
+                      row.code === to ? "bg-brand-50" : "odd:bg-white even:bg-slate-50/60",
                     )}
                   >
                     <td className="px-3 py-2.5 text-center tabular-nums text-slate-500">
@@ -463,7 +465,7 @@ export function CurrencyConverterTool() {
                     <td className="px-3 py-2.5 text-slate-600">
                       {row.name}
                       {row.code === to ? (
-                        <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        <span className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
                           đang chọn
                         </span>
                       ) : null}
@@ -480,7 +482,7 @@ export function CurrencyConverterTool() {
             </table>
           </div>
 
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <p>
               Bấm “Copy bảng để dán vào Excel” rồi mở Excel nhấn Ctrl + V là có ngay bảng quy đổi.

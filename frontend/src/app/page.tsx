@@ -132,16 +132,16 @@ export default function HomePage() {
       <JsonLd data={structuredData} />
 
       {/* Hero */}
-      <section className="border-b border-slate-200 bg-gradient-to-b from-white via-emerald-50/40 to-slate-50">
+      <section className="border-b border-slate-200 bg-gradient-to-b from-white via-brand-50/40 to-slate-50">
         <div className="container-page py-12 sm:py-16">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-sm">
               <Timer className="h-4 w-4" aria-hidden="true" />
               Dành cho kế toán &amp; dân văn phòng
             </span>
             <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl md:text-[2.75rem]">
               Công cụ văn phòng &amp; kế toán
-              <span className="block text-emerald-700">chạy ngay trên trình duyệt</span>
+              <span className="block text-brand-700">chạy ngay trên trình duyệt</span>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
               Gộp hàng loạt hóa đơn XML thành bảng kê Excel, đổi số tiền thành chữ, quy đổi tiền tệ,
@@ -152,7 +152,7 @@ export default function HomePage() {
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href={`/${INVOICE_TOOL.slug}`}
-                className="focus-ring inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 sm:w-auto"
+                className="focus-ring inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 sm:w-auto"
               >
                 <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
                 Gộp hóa đơn XML ra Excel
@@ -166,7 +166,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <p className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-emerald-700">
+            <p className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-brand-700">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               100% xử lý tại trình duyệt – Không gửi dữ liệu lên mạng
             </p>
@@ -181,7 +181,7 @@ export default function HomePage() {
         <section aria-label="Ưu điểm của BinnaKit" className="grid gap-4 sm:grid-cols-3">
           {HIGHLIGHTS.map((item) => (
             <div key={item.title} className="rounded-2xl border border-slate-200 bg-white p-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                 <item.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <h2 className="mt-3 text-base font-bold text-slate-900">{item.title}</h2>
@@ -213,7 +213,7 @@ export default function HomePage() {
           <div className="mt-5 grid gap-5 md:grid-cols-3">
             <article>
               <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 text-brand-600" aria-hidden="true" />
                 Không sợ lộ dữ liệu công ty
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -224,7 +224,7 @@ export default function HomePage() {
             </article>
             <article>
               <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 text-brand-600" aria-hidden="true" />
                 Máy công ty bị khóa Admin vẫn dùng được
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -234,7 +234,7 @@ export default function HomePage() {
             </article>
             <article>
               <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 text-brand-600" aria-hidden="true" />
                 Nói tiếng Việt, làm theo thói quen Excel
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">

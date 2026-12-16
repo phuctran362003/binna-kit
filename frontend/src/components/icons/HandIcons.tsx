@@ -146,6 +146,12 @@ export const Languages = makeIcon([
 
 export const Loader2 = makeIcon(["M12 3.6 C16.8 3.4 20.4 7.2 20.4 12.2"]);
 
+export const Menu = makeIcon([
+  "M4.4 7.2 C9.4 7.1 14.6 7.1 19.6 7.2",
+  "M4.4 12 C9.4 11.9 14.6 11.9 19.6 12",
+  "M4.4 16.8 C9.4 16.7 14.6 16.7 19.6 16.8",
+]);
+
 export const RotateCcw = makeIcon([
   "M19.4 12.4 C19.2 16.8 15.8 20 11.8 19.8 C7.8 19.6 4.6 16.4 4.8 12.2 C5 8 8.2 4.6 12.4 4.6 C15.4 4.6 17.8 6.4 18.8 8.8",
   "M18.8 4.6 L18.8 9 L14.4 8.8",

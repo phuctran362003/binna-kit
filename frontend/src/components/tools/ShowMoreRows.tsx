@@ -34,7 +34,7 @@ export function ShowMoreRows({ shown, total, onShowMore, step = 200, className }
       <button
         type="button"
         onClick={onShowMore}
-        className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+        className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-white px-4 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
       >
         <ChevronDown className="h-4 w-4" aria-hidden="true" />
         Xem thêm {next} dòng

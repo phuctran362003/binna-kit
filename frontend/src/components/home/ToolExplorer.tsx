@@ -31,13 +31,13 @@ const TOOL_ICONS: Record<ToolIcon, HandIcon> = {
 };
 
 const ICON_STYLES: Record<ToolIcon, string> = {
-  invoice: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  invoice: "bg-brand-50 text-brand-700 ring-brand-100",
   money: "bg-amber-50 text-amber-700 ring-amber-100",
   sparkles: "bg-sky-50 text-sky-700 ring-sky-100",
   json: "bg-indigo-50 text-indigo-700 ring-indigo-100",
   image: "bg-violet-50 text-violet-700 ring-violet-100",
   currency: "bg-teal-50 text-teal-700 ring-teal-100",
-  finance: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  finance: "bg-brand-50 text-brand-700 ring-brand-100",
 };
 
 type ToolExplorerProps = {
@@ -49,7 +49,7 @@ function LinkPendingHint() {
   const { pending } = useLinkStatus();
   return (
     <span
-      className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700"
+      className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700"
       aria-live="polite"
     >
       {pending ? (
@@ -162,7 +162,7 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
                   className={cn(
                     "rounded-full px-2.5 py-1 text-xs font-semibold",
                     tool.available
-                      ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
+                      ? "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200"
                       : "bg-slate-100 text-slate-500",
                   )}
                 >
@@ -171,7 +171,7 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
               </div>
               <h3 className="mt-4 text-lg font-bold text-slate-900">{tool.title}</h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">{tool.description}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
                 {tool.available ? (
                   <LinkPendingHint />
                 ) : (
@@ -185,7 +185,7 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
             <Link
               key={tool.slug}
               href={`/${tool.slug}`}
-              className="focus-ring group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg"
+              className="focus-ring group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg"
             >
               {cardBody}
             </Link>

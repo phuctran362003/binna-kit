@@ -4,12 +4,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  ClipboardCopy,
   FileSpreadsheet,
   Info,
   Loader2,
   RotateCcw,
   Sparkles,
+  UploadCloud,
 } from "@/components/icons/HandIcons";
+import { EmptyHint } from "@/components/ui/EmptyHint";
+import { OptionChip } from "@/components/ui/OptionChip";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { SummaryStats } from "@/components/ui/SummaryStats";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
@@ -203,35 +209,16 @@ export function CleanExcelTool() {
       </div>
 
       {/* Mode tabs */}
-      <div
-        className="mx-auto flex max-w-md rounded-2xl border border-slate-200 bg-slate-50 p-1"
-        role="tablist"
-        aria-label="Cách nhập dữ liệu"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "paste"}
-          onClick={() => setMode("paste")}
-          className={cn(
-            "focus-ring flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition",
-            mode === "paste" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800",
-          )}
-        >
-          Dán từ Excel
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "file"}
-          onClick={() => setMode("file")}
-          className={cn(
-            "focus-ring flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition",
-            mode === "file" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800",
-          )}
-        >
-          Tải file .xlsx / .csv
-        </button>
+      <div className="flex justify-center">
+        <SegmentedControl
+          label="Cách nhập dữ liệu"
+          value={mode}
+          onChange={setMode}
+          items={[
+            { value: "paste", label: "Dán từ Excel", icon: ClipboardCopy },
+            { value: "file", label: "Tải file .xlsx / .csv", icon: UploadCloud },
+          ]}
+        />
       </div>
 
       {mode === "paste" ? (
@@ -253,7 +240,7 @@ export function CleanExcelTool() {
               onClick={() => run("clean", () => applyPastedText(pasteText))}
               disabled={!pasteText.trim() || isPending("clean")}
               aria-busy={isPending("clean")}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending("clean") ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -267,14 +254,14 @@ export function CleanExcelTool() {
               onClick={() => run("sample", loadSample)}
               disabled={isPending("sample")}
               aria-busy={isPending("sample")}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-white px-4 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending("sample") ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
               )}
-              {isPending("sample") ? "Đang nạp dữ liệu mẫu..." : "Dùng thử dữ liệu mẫu"}
+              {isPending("sample") ? "Đang nạp..." : "Dùng thử dữ liệu mẫu"}
             </button>
           </div>
           <p className="mt-2 text-xs text-slate-500">
@@ -300,39 +287,34 @@ export function CleanExcelTool() {
               onClick={() => run("sample", loadSample)}
               disabled={isPending("sample")}
               aria-busy={isPending("sample")}
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 shadow-sm transition hover:border-brand-300 hover:bg-brand-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending("sample") ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
               )}
-              {isPending("sample") ? "Đang nạp dữ liệu mẫu..." : "Dùng thử dữ liệu mẫu"}
+              {isPending("sample") ? "Đang nạp..." : "Dùng thử dữ liệu mẫu"}
             </button>
           </div>
         </div>
       )}
 
       {/* Options */}
-      <fieldset className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-        <legend className="px-1 text-sm font-semibold text-slate-700">Chọn việc cần làm sạch</legend>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+      <fieldset className="mt-4">
+        <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Việc cần làm sạch
+        </legend>
+        <div className="mt-2 flex flex-wrap gap-1.5">
           {OPTION_ITEMS.map((item) => (
-            <label
+            <OptionChip
               key={item.key}
-              className="flex cursor-pointer items-start gap-2.5 rounded-xl bg-white/70 p-2.5 ring-1 ring-inset ring-slate-100 hover:bg-white"
-            >
-              <input
-                type="checkbox"
-                checked={options[item.key]}
-                onChange={() => toggleOption(item.key)}
-                className="focus-ring mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600"
-              />
-              <span>
-                <span className="block text-sm font-semibold text-slate-700">{item.label}</span>
-                <span className="mt-0.5 block text-xs leading-5 text-slate-500">{item.hint}</span>
-              </span>
-            </label>
+              icon={item.key === "convertFont" ? Sparkles : CheckCircle2}
+              label={item.label}
+              hint={item.hint}
+              checked={options[item.key]}
+              onChange={() => toggleOption(item.key)}
+            />
           ))}
         </div>
       </fieldset>
@@ -345,7 +327,7 @@ export function CleanExcelTool() {
       ) : null}
 
       {busy ? (
-        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900" role="status" aria-live="polite">
+        <div className="mt-5 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm font-medium text-brand-900" role="status" aria-live="polite">
           {readPercent !== null
             ? `Đang đọc file (${readPercent}%), bạn chờ một chút nhé...`
             : "Đang đọc file và làm sạch dữ liệu, bạn chờ một chút nhé..."}
@@ -353,83 +335,60 @@ export function CleanExcelTool() {
       ) : null}
 
       {cleaning && !result ? (
-        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900" role="status" aria-live="polite">
+        <div className="mt-5 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm font-medium text-brand-900" role="status" aria-live="polite">
           Đang làm sạch dữ liệu, bạn chờ một chút nhé...
         </div>
       ) : null}
 
       {!result && !busy && !cleaning ? (
-        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
-          <Info className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
-          <div>
-            <p className="font-semibold text-slate-900">Kết quả sẽ hiện ở đây</p>
-            <p className="mt-1 leading-6">
-              Bạn dán bảng từ Excel hoặc tải file .xlsx, sau đó bấm “Làm sạch dữ liệu”. Muốn xem
-              trước, bấm “Dùng thử dữ liệu mẫu” để thấy một bảng bị lỗi font TCVN3 được sửa như thế
-              nào.
-            </p>
-          </div>
-        </div>
+        <EmptyHint
+          className="mt-4"
+          icon={Info}
+          title="Kết quả sẽ hiện ở đây"
+          text="Dán bảng từ Excel hoặc chọn file .xlsx, rồi bấm “Làm sạch dữ liệu”."
+        />
       ) : null}
 
       {result ? (
-        <section id="ket-qua" className="mt-8 animate-fade-in-up" aria-labelledby="ket-qua-title">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="ket-qua-title" className="text-xl font-bold text-slate-900">
-                Dữ liệu đã làm sạch
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                {sourceLabel ?? "Kết quả làm sạch"} · Ô màu vàng là ô đã được sửa, rê chuột để xem
-                nội dung cũ.
-              </p>
-            </div>
+        <section id="ket-qua" className="mt-6 animate-fade-in-up" aria-labelledby="ket-qua-title">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="ket-qua-title" className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <FileSpreadsheet className="h-5 w-5 text-brand-600" aria-hidden="true" />
+              Dữ liệu đã làm sạch
+            </h2>
             <button
               type="button"
               onClick={resetAll}
-              className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+              title="Xóa kết quả và làm lại từ đầu"
+              className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-700"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Làm lại từ đầu
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Làm lại
             </button>
           </div>
+          <p className="mt-1 text-xs text-slate-500">
+            {sourceLabel ?? "Kết quả làm sạch"} · Ô vàng là ô đã sửa, rê chuột để xem nội dung cũ.
+          </p>
 
-          <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Số dòng</dt>
-              <dd className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
-                {result.rows.length}
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Ô đã sửa
-              </dt>
-              <dd className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">
-                {result.changedCellCount}
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Dòng có thay đổi
-              </dt>
-              <dd className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
-                {result.changedRowCount}
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-emerald-700">
-                Font phát hiện
-              </dt>
-              <dd className="mt-1 text-base font-bold leading-tight text-emerald-900">
-                {result.charset === "tcvn3"
-                  ? "TCVN3"
-                  : result.charset === "vni"
-                    ? "VNI"
-                    : "Không có lỗi font"}
-              </dd>
-            </div>
-          </dl>
+          <SummaryStats
+            className="mt-3"
+            stats={[
+              { label: "Số dòng", value: result.rows.length, icon: FileSpreadsheet },
+              { label: "Ô đã sửa", value: result.changedCellCount, icon: Sparkles },
+              { label: "Dòng thay đổi", value: result.changedRowCount, icon: RotateCcw },
+              {
+                label: "Font phát hiện",
+                value:
+                  result.charset === "tcvn3"
+                    ? "TCVN3"
+                    : result.charset === "vni"
+                      ? "VNI"
+                      : "Không lỗi",
+                icon: CheckCircle2,
+                tone: "brand",
+              },
+            ]}
+          />
 
           {result.removedRows > 0 ? (
             <p className="mt-3 text-sm text-slate-500">
@@ -453,7 +412,7 @@ export function CleanExcelTool() {
                 Đang xem {previewRows.length}/{result.rows.length} dòng đầu, file tải về có đủ dữ liệu.
               </span>
             ) : null}
-            {cleaning ? <span className="text-emerald-600">Đang cập nhật kết quả…</span> : null}
+            {cleaning ? <span className="text-brand-600">Đang cập nhật kết quả…</span> : null}
           </div>
 
           <div className="mt-2 max-h-[460px] overflow-auto rounded-2xl border border-slate-200 bg-white">
@@ -515,7 +474,7 @@ export function CleanExcelTool() {
           />
 
           {result.changedCellCount === 0 ? (
-            <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p>Dữ liệu của bạn đã sạch sẵn, không phát hiện lỗi nào cần sửa.</p>
             </div>

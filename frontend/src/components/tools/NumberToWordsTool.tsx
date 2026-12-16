@@ -1,7 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowRightLeft, CheckCircle2, Loader2, RotateCcw, Sparkles } from "@/components/icons/HandIcons";
+import {
+  AlertTriangle,
+  ArrowRightLeft,
+  Banknote,
+  CheckCircle2,
+  ClipboardCopy,
+  FileSpreadsheet,
+  Languages,
+  Loader2,
+  RotateCcw,
+  Sparkles,
+} from "@/components/icons/HandIcons";
+import { EmptyHint } from "@/components/ui/EmptyHint";
+import { OptionChip } from "@/components/ui/OptionChip";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { SummaryStats } from "@/components/ui/SummaryStats";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
 import { ShowMoreRows } from "@/components/tools/ShowMoreRows";
@@ -147,113 +162,66 @@ export function NumberToWordsTool() {
       </div>
 
       {/* Mode tabs */}
-      <div
-        className="mx-auto flex max-w-md rounded-2xl border border-slate-200 bg-slate-50 p-1"
-        role="tablist"
-        aria-label="Cách nhập số tiền"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "single"}
-          onClick={() => switchMode("single")}
-          className={cn(
-            "focus-ring flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition",
-            mode === "single"
-              ? "bg-white text-slate-900 shadow-sm"
-              : "text-slate-500 hover:text-slate-800",
-          )}
-        >
-          Một số tiền
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "batch"}
-          onClick={() => switchMode("batch")}
-          className={cn(
-            "focus-ring flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition",
-            mode === "batch"
-              ? "bg-white text-slate-900 shadow-sm"
-              : "text-slate-500 hover:text-slate-800",
-          )}
-        >
-          Dán cả cột từ Excel
-        </button>
+      <div className="flex justify-center">
+        <SegmentedControl
+          label="Cách nhập số tiền"
+          value={mode}
+          onChange={switchMode}
+          items={[
+            { value: "single", label: "Một số tiền", icon: Banknote },
+            { value: "batch", label: "Dán cả cột từ Excel", icon: ClipboardCopy },
+          ]}
+        />
       </div>
 
       {/* Options */}
-      <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-slate-600">Ngôn ngữ</span>
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5">
-              <button
-                type="button"
-                onClick={() => setLanguage("vi")}
-                aria-pressed={language === "vi"}
-                className={cn(
-                  "focus-ring rounded-lg px-3 py-1.5 text-sm font-semibold",
-                  language === "vi" ? "bg-emerald-600 text-white" : "text-slate-600",
-                )}
-              >
-                Tiếng Việt
-              </button>
-              <button
-                type="button"
-                onClick={() => setLanguage("en")}
-                aria-pressed={language === "en"}
-                className={cn(
-                  "focus-ring rounded-lg px-3 py-1.5 text-sm font-semibold",
-                  language === "en" ? "bg-emerald-600 text-white" : "text-slate-600",
-                )}
-              >
-                English
-              </button>
-            </div>
-          </div>
-
-          <label className="flex items-center gap-2 text-sm font-medium text-slate-600">
-            Đơn vị tiền
-            <select
-              value={currency}
-              onChange={(event) => setCurrency(event.target.value as CurrencyCode)}
-              className="focus-ring rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800"
-            >
-              {CURRENCIES.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex items-center gap-2 text-sm font-medium text-slate-600">
-            <input
-              type="checkbox"
-              checked={capitalize}
-              onChange={(event) => setCapitalize(event.target.checked)}
-              className="focus-ring h-4 w-4 rounded border-slate-300 text-emerald-600"
-            />
-            Viết hoa chữ đầu
-          </label>
-
-          <label
-            className={cn(
-              "flex items-center gap-2 text-sm font-medium",
-              language === "vi" ? "text-slate-600" : "text-slate-400",
-            )}
-          >
-            <input
-              type="checkbox"
-              checked={appendEven}
-              disabled={language !== "vi"}
-              onChange={(event) => setAppendEven(event.target.checked)}
-              className="focus-ring h-4 w-4 rounded border-slate-300 text-emerald-600"
-            />
-            Thêm chữ “chẵn”
-          </label>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+        <div className="flex items-center gap-2">
+          <Languages className="h-4 w-4 text-slate-400" aria-hidden="true" />
+          <SegmentedControl
+            label="Ngôn ngữ đọc số"
+            value={language}
+            onChange={setLanguage}
+            items={[
+              { value: "vi", label: "Tiếng Việt", icon: Languages },
+              { value: "en", label: "English", icon: Languages },
+            ]}
+          />
         </div>
+
+        <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+          <span className="text-slate-400">Tiền</span>
+          <select
+            value={currency}
+            onChange={(event) => setCurrency(event.target.value as CurrencyCode)}
+            aria-label="Đơn vị tiền"
+            className="focus-ring rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800"
+          >
+            {CURRENCIES.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <OptionChip
+          icon={Sparkles}
+          label="Viết hoa đầu"
+          hint="Viết hoa chữ đầu câu"
+          checked={capitalize}
+          onChange={() => setCapitalize((value) => !value)}
+        />
+
+        {language === "vi" ? (
+          <OptionChip
+            icon={CheckCircle2}
+            label="Thêm “chẵn”"
+            hint="Thêm chữ chẵn ở cuối câu"
+            checked={appendEven}
+            onChange={() => setAppendEven((value) => !value)}
+          />
+        ) : null}
       </div>
 
       {mode === "single" ? (
@@ -279,7 +247,7 @@ export function NumberToWordsTool() {
             <button
               type="button"
               onClick={loadSample}
-              className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+              className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Dùng số mẫu 12.500.000
@@ -290,7 +258,7 @@ export function NumberToWordsTool() {
             className={cn(
               "mt-4 rounded-2xl border p-5 transition sm:p-6",
               singleWords
-                ? "border-emerald-200 bg-emerald-50"
+                ? "border-brand-200 bg-brand-50"
                 : "border-slate-200 bg-white",
             )}
             aria-live="polite"
@@ -298,19 +266,19 @@ export function NumberToWordsTool() {
             {singleWords ? (
               <>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-brand-700">
                     Đọc là
                   </span>
                   <CopyToClipboardButton
                     getText={() => singleWords}
                     label="Copy câu chữ"
-                    className="border-emerald-300 px-3 py-1.5 text-xs"
+                    className="border-brand-300 px-3 py-1.5 text-xs"
                   />
                 </div>
-                <p className="mt-2 text-xl font-bold leading-8 text-emerald-950 sm:text-2xl sm:leading-9">
+                <p className="mt-2 text-xl font-bold leading-8 text-brand-950 sm:text-2xl sm:leading-9">
                   {singleWords}
                 </p>
-                <p className="mt-2 text-sm text-emerald-700">
+                <p className="mt-2 text-sm text-brand-700">
                   Số tiền: <span className="font-semibold tabular-nums">{formatVnd(singleAmount ?? 0)}</span>{" "}
                   {currency === "vnd" ? "đ" : currency === "usd" ? "USD" : "EUR"}
                 </p>
@@ -329,7 +297,7 @@ export function NumberToWordsTool() {
                 key={amount}
                 type="button"
                 onClick={() => setSingleValue(formatAmountInput(String(amount)))}
-                className="focus-ring rounded-full border border-slate-200 bg-white px-2.5 py-1 font-semibold tabular-nums text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+                className="focus-ring rounded-full border border-slate-200 bg-white px-2.5 py-1 font-semibold tabular-nums text-slate-600 hover:border-brand-300 hover:text-brand-700"
               >
                 {formatVnd(amount)}
               </button>
@@ -356,7 +324,7 @@ export function NumberToWordsTool() {
               onClick={() => run("convert", () => setHasConverted(true))}
               disabled={!batchText.trim() || isPending("convert")}
               aria-busy={isPending("convert")}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending("convert") ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -370,7 +338,7 @@ export function NumberToWordsTool() {
               onClick={() => run("sample", loadSample)}
               disabled={isPending("sample")}
               aria-busy={isPending("sample")}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-white px-4 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending("sample") ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -400,32 +368,35 @@ export function NumberToWordsTool() {
           </p>
 
           {converting ? (
-            <p className="mt-2 text-sm font-medium text-emerald-700" role="status" aria-live="polite">
+            <p className="mt-2 text-sm font-medium text-brand-700" role="status" aria-live="polite">
               Đang đổi số tiền, bạn chờ một chút nhé...
             </p>
           ) : null}
 
           {batchResult ? (
             <section id="ket-qua" className="mt-6 animate-fade-in-up" aria-labelledby="ket-qua-title">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <h2 id="ket-qua-title" className="text-lg font-bold text-slate-900">
-                    Kết quả đổi số thành chữ
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Đã đổi <span className="font-semibold text-slate-700">{batchResult.validCount}</span>{" "}
-                    dòng
-                    {batchResult.invalidCount > 0
-                      ? ` · ${batchResult.invalidCount} dòng chưa đọc được`
-                      : ""}{" "}
-                    · Tổng cộng{" "}
-                    <span className="font-semibold tabular-nums text-slate-700">
-                      {formatVnd(batchResult.total)}
-                    </span>{" "}
-                    đ
-                  </p>
-                </div>
-              </div>
+              <h2
+                id="ket-qua-title"
+                className="flex items-center gap-2 text-lg font-bold text-slate-900"
+              >
+                <FileSpreadsheet className="h-5 w-5 text-brand-600" aria-hidden="true" />
+                Kết quả đổi số thành chữ
+              </h2>
+
+              <SummaryStats
+                className="mt-3"
+                stats={[
+                  { label: "Dòng đã đổi", value: batchResult.validCount, icon: FileSpreadsheet },
+                  { label: "Chưa đọc được", value: batchResult.invalidCount, icon: AlertTriangle },
+                  {
+                    label: "Tổng cộng",
+                    value: formatVnd(batchResult.total),
+                    suffix: "đ",
+                    icon: Banknote,
+                    tone: "brand",
+                  },
+                ]}
+              />
 
               {batchResult.invalidCount > 0 ? (
                 <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -497,7 +468,7 @@ export function NumberToWordsTool() {
               />
 
               {batchResult.validCount > 0 ? (
-                <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                <div className="mt-3 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <p>
                     Bấm “Copy bảng để dán vào Excel” rồi mở Excel nhấn Ctrl + V là có ngay ba cột

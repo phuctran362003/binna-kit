@@ -1,6 +1,5 @@
 # AGENTS.md — Frontend (`frontend/`)
 
-> Đọc theo thứ tự: `AGENTS.md` (root) → `docs/SRS_BinnaKit_MVP.md` → **file này** → `frontend/README.md`.
 > File này là bản đồ thực thi: nói rõ code đang ở đâu, luồng dữ liệu nào là bất biến, và cách thêm/sửa một công cụ mà không phá kiến trúc.
 
 ## 0. TL;DR cho agent
@@ -65,6 +64,7 @@ frontend/
 │   ├── ads/AdSlot.tsx              # khung ads min-height chống CLS
 │   ├── seo/JsonLd.tsx              # render JSON-LD
 │   ├── ui/TrustBadge.tsx, FaqAccordion.tsx # badge tin cậy, dropdown FAQ accessible
+│   │   └── SegmentedControl.tsx, SummaryStats.tsx, OptionChip.tsx, EmptyHint.tsx # UI icon-first dùng chung
 │   ├── layout/, home/, icons/
 ├── src/lib/                        # LOGIC THUẦN — không import React, không đụng DOM*
 │   ├── invoice/                    # parse XML, đọc ZIP, sort, TSV, export Excel, FAQ, samples

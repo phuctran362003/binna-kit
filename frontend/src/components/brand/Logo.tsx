@@ -88,7 +88,7 @@ export function Logo({
       />
       <span className="flex flex-col leading-none">
         <span className="text-[1.15rem] font-extrabold tracking-tight text-slate-900">
-          Binna<span className="text-emerald-600">Kit</span>
+          Binna<span className="text-brand-600">Kit</span>
         </span>
         {showTagline ? (
           <span className="mt-1 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-slate-400">
