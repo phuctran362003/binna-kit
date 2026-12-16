@@ -10,6 +10,7 @@ import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
 import { InvoiceTable } from "@/components/tools/InvoiceTable";
 import { SampleDataButton } from "@/components/tools/SampleDataButton";
+import { usePendingFilesForTool } from "@/components/tools/usePendingToolFiles";
 import { TrustBadge } from "@/components/ui/TrustBadge";
 import { formatVnd } from "@/lib/format";
 import { exportInvoicesToExcel } from "@/lib/invoice/export-excel";
@@ -104,6 +105,8 @@ export function InvoiceTool() {
     },
     [busy],
   );
+
+  usePendingFilesForTool("doc-xml-hoa-don-ra-excel", handleFiles);
 
   const totals = useMemo(
     () => ({

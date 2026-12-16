@@ -20,6 +20,7 @@ import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton"
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
 import { ShowMoreRows } from "@/components/tools/ShowMoreRows";
+import { usePendingFilesForTool } from "@/components/tools/usePendingToolFiles";
 import { useClickFeedback } from "@/components/ui/useClickFeedback";
 import { TrustBadge } from "@/components/ui/TrustBadge";
 import { cn } from "@/lib/cn";
@@ -150,6 +151,7 @@ export function CleanExcelTool() {
   async function handleFiles(files: File[]) {
     if (!files.length || busy) return;
     const file = files[0];
+    setMode("file");
     setBusy(true);
     setError(null);
     setReadPercent(null);
@@ -178,6 +180,8 @@ export function CleanExcelTool() {
       setReadPercent(null);
     }
   }
+
+  usePendingFilesForTool("chuan-hoa-du-lieu-excel", handleFiles);
 
   async function loadSample() {
     setMode("paste");

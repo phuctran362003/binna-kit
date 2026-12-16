@@ -22,6 +22,7 @@ import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton"
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
 import { ShowMoreRows } from "@/components/tools/ShowMoreRows";
+import { usePendingFilesForTool } from "@/components/tools/usePendingToolFiles";
 import { useClickFeedback } from "@/components/ui/useClickFeedback";
 import { useDebouncedValue } from "@/components/ui/useDebouncedValue";
 import { TrustBadge } from "@/components/ui/TrustBadge";
@@ -273,6 +274,8 @@ export function JsonToExcelTool() {
       setReading(false);
     }
   }
+
+  usePendingFilesForTool("cong-cu/json-sang-excel", handleFiles);
 
   function loadSample() {
     setInputMode("paste");

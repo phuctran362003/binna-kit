@@ -11,6 +11,7 @@ import {
 } from "@/components/icons/HandIcons";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { ToolExplorer } from "@/components/home/ToolExplorer";
+import { FileToolFinder } from "@/components/home/FileToolFinder";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { INVOICE_TOOL, TOOLS } from "@/lib/tools";
@@ -170,6 +171,8 @@ export default function HomePage() {
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               100% xử lý tại trình duyệt – Không gửi dữ liệu lên mạng
             </p>
+
+            <FileToolFinder />
           </div>
         </div>
       </section>

@@ -136,6 +136,13 @@ export function getToolsForFileKinds(kinds: FileKind[]): ToolDefinition[] {
   return matched.sort((a, b) => Number(b.available) - Number(a.available));
 }
 
+/** File kinds that a given tool can process. */
+export function getCompatibleKindsForTool(slug: string): FileKind[] {
+  return (Object.keys(KIND_TO_TOOL_SLUGS) as FileKind[]).filter((kind) =>
+    KIND_TO_TOOL_SLUGS[kind].includes(slug),
+  );
+}
+
 export const ACCEPTED_FILE_EXTENSIONS = Array.from(EXTENSION_TO_KIND.keys())
   .map((ext) => `.${ext}`)
   .join(",");
