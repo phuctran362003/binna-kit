@@ -132,9 +132,9 @@ export function ToolNav() {
                 <div className="absolute left-0 top-full z-50 w-80 pt-2">
                   <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">
                     <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                      {category.label}
+                      {category.name} – {category.label}
                     </p>
-                    <ul>
+                    <ul className="max-h-[60vh] overflow-y-auto">
                       {tools.map((tool) => (
                         <ToolRow key={tool.slug} tool={tool} onNavigate={closeAll} />
                       ))}
@@ -193,7 +193,7 @@ export function ToolNav() {
               return (
                 <div key={category.id} className="mt-1 border-t border-slate-100 pt-1">
                   <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    {category.label}
+                    {category.name} – {category.label}
                   </p>
                   <ul>
                     {tools.map((tool) => (

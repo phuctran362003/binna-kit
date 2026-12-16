@@ -5,6 +5,7 @@ import { TOOLS } from "@/lib/tools";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
+  const availableTools = TOOLS.filter((tool) => tool.available);
 
   return (
     <footer className="mt-16 border-t border-slate-200 bg-white">
@@ -18,22 +19,16 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">Công cụ</h2>
+          <h2 className="text-sm font-semibold text-slate-900">Công cụ đã có</h2>
           <ul className="mt-3 space-y-2 text-sm">
-            {TOOLS.map((tool) => (
+            {availableTools.map((tool) => (
               <li key={tool.slug}>
-                {tool.available ? (
-                  <Link
-                    href={`/${tool.slug}`}
-                    className="focus-ring rounded text-slate-600 hover:text-brand-700"
-                  >
-                    {tool.title}
-                  </Link>
-                ) : (
-                  <span className="text-slate-400">
-                    {tool.title} <span className="text-xs">(sắp ra mắt)</span>
-                  </span>
-                )}
+                <Link
+                  href={`/${tool.slug}`}
+                  className="focus-ring rounded text-slate-600 hover:text-brand-700"
+                >
+                  {tool.title}
+                </Link>
               </li>
             ))}
           </ul>

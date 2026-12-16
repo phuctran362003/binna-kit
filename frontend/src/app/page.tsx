@@ -117,7 +117,7 @@ export default function HomePage() {
       "@context": "https://schema.org",
       "@type": "ItemList",
       name: "Bộ công cụ BinnaKit",
-      itemListElement: TOOLS.map((tool, index) => ({
+      itemListElement: TOOLS.filter((tool) => tool.available).map((tool, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: tool.title,
@@ -196,10 +196,10 @@ export default function HomePage() {
             <h2 id="cong-cu-title" className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               Chọn việc bạn cần làm
             </h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
-              Gõ đúng việc đang vướng, BinnaKit đưa bạn tới công cụ phù hợp. Hiện có sẵn công cụ gộp
-              hóa đơn XML, đổi số tiền thành chữ, quy đổi tiền tệ, làm sạch dữ liệu Excel và chuyển
-              JSON sang Excel; công cụ nén ảnh đang được hoàn thiện.
+            <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+              Hai nhóm công cụ chính: <strong>Data &amp; Spreadsheets</strong> (Dữ liệu &amp; Bảng
+              tính) và <strong>Documents</strong> (Tài liệu &amp; Văn bản). Công cụ nào đã sẵn sàng
+              dùng được ngay; các công cụ còn lại đang được hoàn thiện và sẽ lần lượt mở.
             </p>
           </div>
           <ToolExplorer tools={TOOLS} />

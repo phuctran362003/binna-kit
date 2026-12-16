@@ -7,7 +7,9 @@ import {
   ArrowRightLeft,
   Banknote,
   Braces,
+  FileArchive,
   FileSpreadsheet,
+  FileText,
   ImageDown,
   Landmark,
   Loader2,
@@ -17,7 +19,13 @@ import {
   type HandIcon,
 } from "@/components/icons/HandIcons";
 import { normalizeKey } from "@/lib/format";
-import { TOOL_CATEGORIES, type ToolCategory, type ToolDefinition, type ToolIcon } from "@/lib/tools";
+import {
+  TOOL_CATEGORIES,
+  TOOL_GROUPS,
+  type ToolCategory,
+  type ToolDefinition,
+  type ToolIcon,
+} from "@/lib/tools";
 import { cn } from "@/lib/cn";
 
 const TOOL_ICONS: Record<ToolIcon, HandIcon> = {
@@ -28,6 +36,11 @@ const TOOL_ICONS: Record<ToolIcon, HandIcon> = {
   image: ImageDown,
   currency: ArrowRightLeft,
   finance: Landmark,
+  pdf: FileText,
+  document: FileText,
+  spreadsheet: FileSpreadsheet,
+  database: FileArchive,
+  code: Braces,
 };
 
 const ICON_STYLES: Record<ToolIcon, string> = {
@@ -38,6 +51,21 @@ const ICON_STYLES: Record<ToolIcon, string> = {
   image: "bg-violet-50 text-violet-700 ring-violet-100",
   currency: "bg-teal-50 text-teal-700 ring-teal-100",
   finance: "bg-brand-50 text-brand-700 ring-brand-100",
+  pdf: "bg-rose-50 text-rose-700 ring-rose-100",
+  document: "bg-sky-50 text-sky-700 ring-sky-100",
+  spreadsheet: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  database: "bg-indigo-50 text-indigo-700 ring-indigo-100",
+  code: "bg-slate-100 text-slate-700 ring-slate-200",
+};
+
+const CATEGORY_ICONS: Record<ToolCategory, HandIcon> = {
+  data: FileSpreadsheet,
+  documents: FileText,
+};
+
+const CATEGORY_ACCENTS: Record<ToolCategory, string> = {
+  data: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  documents: "bg-sky-50 text-sky-700 ring-sky-100",
 };
 
 type ToolExplorerProps = {
@@ -49,7 +77,7 @@ function LinkPendingHint() {
   const { pending } = useLinkStatus();
   return (
     <span
-      className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700"
+      className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700"
       aria-live="polite"
     >
       {pending ? (
@@ -70,21 +98,95 @@ function LinkPendingHint() {
   );
 }
 
+function ToolCard({ tool }: { tool: ToolDefinition }) {
+  const Icon = TOOL_ICONS[tool.icon];
+  const body = (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <span
+          className={cn(
+            "flex h-11 w-11 items-center justify-center rounded-xl ring-1 ring-inset",
+            ICON_STYLES[tool.icon],
+          )}
+        >
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <span
+          className={cn(
+            "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+            tool.available
+              ? "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200"
+              : "bg-slate-100 text-slate-500",
+          )}
+        >
+          {tool.available ? "Dùng ngay" : "Sắp ra mắt"}
+        </span>
+      </div>
+      <h4 className="mt-3 text-base font-bold leading-snug text-slate-900">{tool.title}</h4>
+      <p className="mt-1.5 flex-1 text-sm leading-6 text-slate-600">{tool.description}</p>
+      <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+        {tool.available ? (
+          <LinkPendingHint />
+        ) : (
+          <span className="font-medium text-slate-400">Đang được hoàn thiện</span>
+        )}
+      </span>
+    </>
+  );
+
+  return tool.available ? (
+    <Link
+      href={`/${tool.slug}`}
+      className="focus-ring group flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg"
+    >
+      {body}
+    </Link>
+  ) : (
+    <div
+      aria-disabled="true"
+      className="flex flex-col rounded-2xl border border-dashed border-slate-200 bg-white/70 p-4"
+    >
+      {body}
+    </div>
+  );
+}
+
 export function ToolExplorer({ tools }: ToolExplorerProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | ToolCategory>("all");
 
-  const filteredTools = useMemo(() => {
-    const normalizedQuery = normalizeKey(query.trim());
-    return tools.filter((tool) => {
-      if (category !== "all" && tool.category !== category) return false;
-      if (!normalizedQuery) return true;
-      const haystack = normalizeKey(
-        [tool.title, tool.description, tool.badge, ...tool.keywords].join(" "),
-      );
-      return haystack.includes(normalizedQuery);
-    });
-  }, [tools, query, category]);
+  const normalizedQuery = normalizeKey(query.trim());
+
+  const visibleCategories = useMemo(
+    () =>
+      TOOL_CATEGORIES.filter(
+        (item): item is (typeof TOOL_CATEGORIES)[number] & { id: ToolCategory } =>
+          item.id !== "all" && (category === "all" || category === item.id),
+      ),
+    [category],
+  );
+
+  const matchesQuery = (tool: ToolDefinition) => {
+    if (!normalizedQuery) return true;
+    const haystack = normalizeKey(
+      [tool.title, tool.description, tool.badge, ...tool.keywords].join(" "),
+    );
+    return haystack.includes(normalizedQuery);
+  };
+
+  const sections = visibleCategories.map((cat) => {
+    const catTools = tools.filter((tool) => tool.category === cat.id && matchesQuery(tool));
+    const groups = TOOL_GROUPS.filter((group) => group.category === cat.id)
+      .map((group) => ({
+        group,
+        tools: catTools.filter((tool) => tool.groups.includes(group.id)),
+      }))
+      .filter((entry) => entry.tools.length > 0);
+
+    return { category: cat, groups, total: catTools.length };
+  });
+
+  const totalMatches = sections.reduce((sum, section) => sum + section.total, 0);
 
   return (
     <div>
@@ -103,7 +205,7 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Gõ việc bạn cần làm, ví dụ: gộp hóa đơn, số thành chữ..."
+            placeholder="Gõ việc bạn cần làm, ví dụ: PDF sang Excel, gộp hóa đơn, số thành chữ..."
             className="focus-ring h-14 w-full rounded-2xl border border-slate-200 bg-white pl-12 pr-12 text-base text-slate-800 shadow-sm placeholder:text-slate-400"
           />
           {query ? (
@@ -120,7 +222,11 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
       </div>
 
       {/* Category tabs */}
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Nhóm công cụ">
+      <div
+        className="mt-6 flex flex-wrap items-center justify-center gap-2"
+        role="tablist"
+        aria-label="Nhóm công cụ"
+      >
         {TOOL_CATEGORIES.map((item) => {
           const active = category === item.id;
           return (
@@ -137,75 +243,74 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
                   : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900",
               )}
             >
-              {item.label}
+              {item.id === "all" ? item.label : item.name}
             </button>
           );
         })}
       </div>
 
-      {/* Tool cards */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:gap-5">
-        {filteredTools.map((tool) => {
-          const Icon = TOOL_ICONS[tool.icon];
-          const cardBody = (
-            <>
-              <div className="flex items-start justify-between gap-3">
-                <span
-                  className={cn(
-                    "flex h-12 w-12 items-center justify-center rounded-xl ring-1 ring-inset",
-                    ICON_STYLES[tool.icon],
-                  )}
-                >
-                  <Icon className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <span
-                  className={cn(
-                    "rounded-full px-2.5 py-1 text-xs font-semibold",
-                    tool.available
-                      ? "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200"
-                      : "bg-slate-100 text-slate-500",
-                  )}
-                >
-                  {tool.available ? "Dùng ngay" : tool.badge}
-                </span>
-              </div>
-              <h3 className="mt-4 text-lg font-bold text-slate-900">{tool.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{tool.description}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
-                {tool.available ? (
-                  <LinkPendingHint />
-                ) : (
-                  <span className="font-medium text-slate-400">Đang được hoàn thiện</span>
-                )}
-              </span>
-            </>
-          );
+      {/* Categories */}
+      {totalMatches > 0 ? (
+        <div className="mt-10 space-y-12">
+          {sections.map(({ category: cat, groups, total }) => {
+            if (total === 0) return null;
+            const CatIcon = CATEGORY_ICONS[cat.id];
+            return (
+              <section key={cat.id} aria-labelledby={`category-${cat.id}`}>
+                <div className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:flex-row sm:items-center sm:gap-5">
+                  <span
+                    className={cn(
+                      "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset",
+                      CATEGORY_ACCENTS[cat.id],
+                    )}
+                  >
+                    <CatIcon className="h-7 w-7" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3
+                      id={`category-${cat.id}`}
+                      className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl"
+                    >
+                      {cat.name}{" "}
+                      <span className="font-semibold text-slate-500">({cat.label})</span>
+                    </h3>
+                    <p className="mt-1 text-sm leading-6 text-slate-600 sm:text-base">
+                      {cat.description}
+                    </p>
+                  </div>
+                </div>
 
-          return tool.available ? (
-            <Link
-              key={tool.slug}
-              href={`/${tool.slug}`}
-              className="focus-ring group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg"
-            >
-              {cardBody}
-            </Link>
-          ) : (
-            <div
-              key={tool.slug}
-              aria-disabled="true"
-              className="flex flex-col rounded-2xl border border-dashed border-slate-200 bg-white/70 p-5"
-            >
-              {cardBody}
-            </div>
-          );
-        })}
-      </div>
-
-      {filteredTools.length === 0 ? (
+                <div className="mt-6 space-y-8">
+                  {groups.map(({ group, tools: groupTools }) => (
+                    <div key={group.id}>
+                      <div className="mb-3 border-l-4 border-brand-500 pl-3">
+                        <h4 className="text-lg font-bold text-slate-900">
+                          {group.name}{" "}
+                          <span className="text-sm font-semibold text-slate-500">
+                            – {group.label}
+                          </span>
+                        </h4>
+                        <p className="mt-1 max-w-4xl text-sm leading-6 text-slate-600">
+                          {group.description}
+                        </p>
+                      </div>
+                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {groupTools.map((tool) => (
+                          <ToolCard key={`${group.id}-${tool.slug}`} tool={tool} />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-8 text-center">
           <p className="font-semibold text-slate-900">Chưa có công cụ nào khớp với “{query}”</p>
           <p className="mt-1 text-sm text-slate-500">
-            Bạn thử từ khóa ngắn hơn, ví dụ “hóa đơn”, “excel” hoặc “nén ảnh” nhé.
+            Bạn thử từ khóa ngắn hơn, ví dụ “hóa đơn”, “excel”, “pdf” hoặc “nén ảnh” nhé.
           </p>
           <button
             type="button"
@@ -218,7 +323,7 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
             Xem tất cả công cụ
           </button>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
