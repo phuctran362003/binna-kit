@@ -16,9 +16,9 @@ function ToolRow({ tool, onNavigate }: { tool: ToolDefinition; onNavigate: () =>
   if (!tool.available) {
     return (
       <li>
-        <span className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-400">
+        <span className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-500">
           <span>{tool.title}</span>
-          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+          <span className="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600">
             Sắp ra mắt
           </span>
         </span>
@@ -31,10 +31,10 @@ function ToolRow({ tool, onNavigate }: { tool: ToolDefinition; onNavigate: () =>
       <Link
         href={`/${tool.slug}`}
         onClick={onNavigate}
-        className="focus-ring flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-800"
+        className="focus-ring flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-brand-100 hover:text-brand-900"
       >
         <span>{tool.title}</span>
-        <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+        <span className="shrink-0 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-bold text-brand-800">
           {tool.badge}
         </span>
       </Link>
@@ -92,7 +92,7 @@ export function ToolNav() {
       <nav className="hidden items-center gap-1 md:flex" aria-label="Điều hướng chính">
         <Link
           href="/"
-          className="focus-ring rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+          className="focus-ring rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-brand-50 hover:text-brand-800"
         >
           Trang chủ
         </Link>
@@ -117,8 +117,8 @@ export function ToolNav() {
                 className={cn(
                   "focus-ring flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium transition",
                   isActive || isOpen
-                    ? "bg-brand-50 text-brand-800"
-                    : "text-slate-600 hover:text-slate-900",
+                    ? "bg-brand-100 text-brand-800 ring-1 ring-inset ring-brand-300"
+                    : "text-slate-700 hover:bg-brand-50 hover:text-brand-800",
                 )}
               >
                 {category.shortLabel}
@@ -130,8 +130,8 @@ export function ToolNav() {
 
               {isOpen ? (
                 <div className="absolute left-0 top-full z-50 w-80 pt-2">
-                  <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">
-                    <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <div className="rounded-2xl border border-slate-300 bg-white p-2 shadow-lift">
+                    <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-slate-500">
                       {category.name} – {category.label}
                     </p>
                     <ul className="max-h-[60vh] overflow-y-auto">
@@ -178,7 +178,7 @@ export function ToolNav() {
         {mobileOpen ? (
           <div
             id="mobile-tool-menu"
-            className="absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-lg"
+            className="absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-slate-300 bg-white p-2 shadow-lift"
           >
             <Link
               href="/"
@@ -192,7 +192,7 @@ export function ToolNav() {
               const tools = getToolsByCategory(category.id);
               return (
                 <div key={category.id} className="mt-1 border-t border-slate-100 pt-1">
-                  <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-slate-500">
                     {category.name} – {category.label}
                   </p>
                   <ul>

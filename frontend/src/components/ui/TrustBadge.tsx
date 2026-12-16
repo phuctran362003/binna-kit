@@ -7,7 +7,7 @@ export function TrustBadge({ message = DEFAULT_MESSAGE, className }: { message?:
   return (
     <p
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50/80 px-2.5 py-1 text-xs font-semibold text-brand-700",
+        "inline-flex items-center gap-1.5 rounded-full border border-brand-300 bg-brand-100 px-3 py-1 text-xs font-bold text-brand-800",
         className,
       )}
     >

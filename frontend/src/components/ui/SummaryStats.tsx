@@ -25,16 +25,18 @@ export function SummaryStats({ stats, className }: SummaryStatsProps) {
           key={stat.label}
           title={stat.hint}
           className={cn(
-            "flex items-center gap-3 rounded-xl border p-3",
-            stat.tone === "brand" ? "border-brand-200 bg-brand-50" : "border-slate-200 bg-white",
+            "flex items-center gap-3 rounded-xl border p-3 shadow-sm",
+            stat.tone === "brand"
+              ? "border-brand-300 bg-brand-100"
+              : "border-slate-300 bg-white",
           )}
         >
           <span
             className={cn(
               "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
               stat.tone === "brand"
-                ? "bg-white text-brand-600 ring-1 ring-inset ring-brand-200"
-                : "bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100",
+                ? "bg-brand-600 text-white"
+                : "bg-brand-100 text-brand-700 ring-1 ring-inset ring-brand-200",
             )}
           >
             <stat.icon className="h-4 w-4" />
@@ -42,8 +44,8 @@ export function SummaryStats({ stats, className }: SummaryStatsProps) {
           <div className="min-w-0">
             <dt
               className={cn(
-                "truncate text-[11px] font-semibold uppercase tracking-wide",
-                stat.tone === "brand" ? "text-brand-700" : "text-slate-500",
+                "truncate text-[11px] font-bold uppercase tracking-wide",
+                stat.tone === "brand" ? "text-brand-800" : "text-slate-600",
               )}
             >
               {stat.label}

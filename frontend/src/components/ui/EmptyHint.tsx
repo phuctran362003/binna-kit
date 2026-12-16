@@ -14,15 +14,15 @@ export function EmptyHint({ icon: Icon, title, text, className }: EmptyHintProps
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-white/70 p-3.5 text-sm",
+        "flex items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white p-3.5 text-sm shadow-sm",
         className,
       )}
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700 ring-1 ring-inset ring-brand-200">
         <Icon className="h-4 w-4" />
       </span>
-      <p className="min-w-0 text-slate-500">
-        <span className="font-semibold text-slate-700">{title}</span>
+      <p className="min-w-0 text-slate-600">
+        <span className="font-bold text-slate-800">{title}</span>
         {text ? <span className="text-slate-500"> — {text}</span> : null}
       </p>
     </div>

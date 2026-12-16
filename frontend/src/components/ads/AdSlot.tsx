@@ -29,12 +29,12 @@ export function AdSlot({ variant = "leaderboard", slotId, className, label }: Ad
     >
       <div
         className={cn(
-          "mx-auto flex items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60",
+          "mx-auto flex items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-100/70",
           VARIANT_STYLES[variant],
         )}
         aria-hidden="true"
       >
-        <span className="text-[11px] uppercase tracking-wide text-slate-300">Quảng cáo</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Quảng cáo</span>
       </div>
     </aside>
   );

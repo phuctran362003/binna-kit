@@ -12,11 +12,47 @@ html {
 }
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply bg-slate-100 text-slate-900 antialiased;
 }
 
 ::selection {
   @apply bg-brand-200 text-brand-950;
+}
+
+@keyframes hero-gradient-shift {
+  0% {
+    background-position: 0% 50%, 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%, 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%, 0% 50%;
+  }
+}
+
+/* Slow-moving emerald gradient behind the home hero. */
+.hero-animated {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(34, 189, 135, 0.4) 0%, transparent 42%),
+    linear-gradient(
+      120deg,
+      #03251c 0%,
+      #073f30 28%,
+      #07543d 50%,
+      #0a6346 70%,
+      #03251c 100%
+    );
+  background-size: 140% 140%, 300% 300%;
+  background-position: 0% 50%, 0% 50%;
+  animation: hero-gradient-shift 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-animated {
+    animation: none;
+    background-position: 0% 50%, 0% 50%;
+  }
 }
 
 @layer utilities {
@@ -25,19 +61,19 @@ body {
   }
 
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2;
   }
 
   .prose-vietnamese p {
-    @apply mb-4 leading-7 text-slate-600;
+    @apply mb-4 leading-7 text-slate-700;
   }
 
   .prose-vietnamese h3 {
-    @apply mb-2 mt-6 text-lg font-semibold text-slate-900;
+    @apply mb-2 mt-6 text-lg font-bold text-slate-900;
   }
 
   .prose-vietnamese ul {
-    @apply mb-4 list-disc space-y-2 pl-5 text-slate-600;
+    @apply mb-4 list-disc space-y-2 pl-5 text-slate-700;
   }
 
   /* Keep FAQ question headings flush inside the prose wrapper. */
@@ -47,8 +83,8 @@ body {
 }
 
 /**
- * Small design-system layer so every tool looks the same: logo-emerald
- * actions, icon-first controls and quiet helper text.
+ * Shared design-system layer: stronger contrast borders, deep-emerald
+ * actions and icon-first controls.
  */
 @layer components {
   .btn {
@@ -56,27 +92,27 @@ body {
   }
 
   .btn-primary {
-    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-bold text-white shadow-card transition hover:bg-brand-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-secondary {
-    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-sm transition hover:border-brand-300 hover:text-brand-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 shadow-sm transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-soft {
-    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50/70 text-sm font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100/70 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-300 bg-brand-50 text-sm font-bold text-brand-800 transition hover:border-brand-400 hover:bg-brand-100 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .icon-tile {
-    @apply flex shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100;
+    @apply flex shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700 ring-1 ring-inset ring-brand-200;
   }
 
   .surface {
-    @apply rounded-2xl border border-slate-200 bg-white;
+    @apply rounded-2xl border border-slate-300 bg-white shadow-card;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700;
   }
 }
 

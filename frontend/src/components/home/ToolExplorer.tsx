@@ -7,6 +7,7 @@ import {
   ArrowRightLeft,
   Banknote,
   Braces,
+  Database,
   FileArchive,
   FileSpreadsheet,
   FileText,
@@ -24,6 +25,7 @@ import {
   TOOL_GROUPS,
   type ToolCategory,
   type ToolDefinition,
+  type ToolGroupId,
   type ToolIcon,
 } from "@/lib/tools";
 import { cn } from "@/lib/cn";
@@ -44,18 +46,28 @@ const TOOL_ICONS: Record<ToolIcon, HandIcon> = {
 };
 
 const ICON_STYLES: Record<ToolIcon, string> = {
-  invoice: "bg-brand-50 text-brand-700 ring-brand-100",
-  money: "bg-amber-50 text-amber-700 ring-amber-100",
-  sparkles: "bg-sky-50 text-sky-700 ring-sky-100",
-  json: "bg-indigo-50 text-indigo-700 ring-indigo-100",
-  image: "bg-violet-50 text-violet-700 ring-violet-100",
-  currency: "bg-teal-50 text-teal-700 ring-teal-100",
-  finance: "bg-brand-50 text-brand-700 ring-brand-100",
-  pdf: "bg-rose-50 text-rose-700 ring-rose-100",
-  document: "bg-sky-50 text-sky-700 ring-sky-100",
-  spreadsheet: "bg-emerald-50 text-emerald-700 ring-emerald-100",
-  database: "bg-indigo-50 text-indigo-700 ring-indigo-100",
-  code: "bg-slate-100 text-slate-700 ring-slate-200",
+  invoice: "bg-brand-100 text-brand-700 ring-brand-200",
+  money: "bg-amber-100 text-amber-800 ring-amber-200",
+  sparkles: "bg-sky-100 text-sky-800 ring-sky-200",
+  json: "bg-indigo-100 text-indigo-800 ring-indigo-200",
+  image: "bg-violet-100 text-violet-800 ring-violet-200",
+  currency: "bg-teal-100 text-teal-800 ring-teal-200",
+  finance: "bg-brand-100 text-brand-700 ring-brand-200",
+  pdf: "bg-rose-100 text-rose-800 ring-rose-200",
+  document: "bg-sky-100 text-sky-800 ring-sky-200",
+  spreadsheet: "bg-emerald-100 text-emerald-800 ring-emerald-200",
+  database: "bg-indigo-100 text-indigo-800 ring-indigo-200",
+  code: "bg-slate-200 text-slate-800 ring-slate-300",
+};
+
+const GROUP_ICONS: Record<ToolGroupId, HandIcon> = {
+  excel: FileSpreadsheet,
+  csv: FileSpreadsheet,
+  json: Braces,
+  xml: FileText,
+  sql: Database,
+  pdf: FileText,
+  office: FileText,
 };
 
 const CATEGORY_ICONS: Record<ToolCategory, HandIcon> = {
@@ -64,8 +76,8 @@ const CATEGORY_ICONS: Record<ToolCategory, HandIcon> = {
 };
 
 const CATEGORY_ACCENTS: Record<ToolCategory, string> = {
-  data: "bg-emerald-50 text-emerald-700 ring-emerald-100",
-  documents: "bg-sky-50 text-sky-700 ring-sky-100",
+  data: "bg-emerald-100 text-emerald-800 ring-emerald-200",
+  documents: "bg-sky-100 text-sky-800 ring-sky-200",
 };
 
 type ToolExplorerProps = {
@@ -115,15 +127,17 @@ function ToolCard({ tool }: { tool: ToolDefinition }) {
           className={cn(
             "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold",
             tool.available
-              ? "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200"
-              : "bg-slate-100 text-slate-500",
+              ? "bg-brand-600 text-white"
+              : "bg-slate-200 text-slate-600",
           )}
         >
           {tool.available ? "Dùng ngay" : "Sắp ra mắt"}
         </span>
       </div>
       <h4 className="mt-3 text-base font-bold leading-snug text-slate-900">{tool.title}</h4>
-      <p className="mt-1.5 flex-1 text-sm leading-6 text-slate-600">{tool.description}</p>
+      <p className="mt-1.5 line-clamp-2 flex-1 text-sm leading-6 text-slate-700">
+        {tool.description}
+      </p>
       <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold">
         {tool.available ? (
           <LinkPendingHint />
@@ -137,14 +151,14 @@ function ToolCard({ tool }: { tool: ToolDefinition }) {
   return tool.available ? (
     <Link
       href={`/${tool.slug}`}
-      className="focus-ring group flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg"
+      className="focus-ring group flex flex-col rounded-2xl border border-slate-300 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-lift"
     >
       {body}
     </Link>
   ) : (
     <div
       aria-disabled="true"
-      className="flex flex-col rounded-2xl border border-dashed border-slate-200 bg-white/70 p-4"
+      className="flex flex-col rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4"
     >
       {body}
     </div>
@@ -237,10 +251,10 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
               aria-selected={active}
               onClick={() => setCategory(item.id)}
               className={cn(
-                "focus-ring rounded-full px-4 py-2 text-sm font-medium transition",
+                "focus-ring rounded-full px-4 py-2 text-sm font-bold transition",
                 active
-                  ? "bg-slate-900 text-white shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900",
+                  ? "bg-brand-700 text-white shadow-card"
+                  : "border border-slate-300 bg-white text-slate-700 hover:border-brand-500 hover:text-brand-800",
               )}
             >
               {item.id === "all" ? item.label : item.name}
@@ -257,7 +271,7 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
             const CatIcon = CATEGORY_ICONS[cat.id];
             return (
               <section key={cat.id} aria-labelledby={`category-${cat.id}`}>
-                <div className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:flex-row sm:items-center sm:gap-5">
+                <div className="flex flex-col gap-4 rounded-3xl border border-slate-300 bg-white p-6 shadow-card sm:flex-row sm:items-center sm:gap-5">
                   <span
                     className={cn(
                       "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset",
@@ -272,44 +286,52 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
                       className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl"
                     >
                       {cat.name}{" "}
-                      <span className="font-semibold text-slate-500">({cat.label})</span>
+                      <span className="font-semibold text-slate-600">({cat.label})</span>
                     </h3>
-                    <p className="mt-1 text-sm leading-6 text-slate-600 sm:text-base">
+                    <p className="mt-1 text-sm leading-6 text-slate-700 sm:text-base">
                       {cat.description}
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-6 space-y-8">
-                  {groups.map(({ group, tools: groupTools }) => (
-                    <div key={group.id}>
-                      <div className="mb-3 border-l-4 border-brand-500 pl-3">
-                        <h4 className="text-lg font-bold text-slate-900">
-                          {group.name}{" "}
-                          <span className="text-sm font-semibold text-slate-500">
-                            – {group.label}
+                  {groups.map(({ group, tools: groupTools }) => {
+                    const GroupIcon = GROUP_ICONS[group.id];
+                    return (
+                      <div key={group.id}>
+                        <div className="mb-3 flex items-start gap-3">
+                          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700 ring-1 ring-inset ring-brand-200">
+                            <GroupIcon className="h-5 w-5" aria-hidden="true" />
                           </span>
-                        </h4>
-                        <p className="mt-1 max-w-4xl text-sm leading-6 text-slate-600">
-                          {group.description}
-                        </p>
+                          <div>
+                            <h4 className="text-lg font-bold text-slate-900">
+                              {group.name}{" "}
+                              <span className="text-sm font-semibold text-slate-600">
+                                – {group.label}
+                              </span>
+                            </h4>
+                            <p className="mt-1 max-w-4xl text-sm leading-6 text-slate-700">
+                              {group.description}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                          {groupTools.map((tool) => (
+                            <ToolCard key={`${group.id}-${tool.slug}`} tool={tool} />
+                          ))}
+                        </div>
                       </div>
-                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {groupTools.map((tool) => (
-                          <ToolCard key={`${group.id}-${tool.slug}`} tool={tool} />
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             );
           })}
         </div>
       ) : (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-8 text-center">
-          <p className="font-semibold text-slate-900">Chưa có công cụ nào khớp với “{query}”</p>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="mt-6 rounded-2xl border border-slate-300 bg-white p-8 text-center shadow-card">
+          <p className="font-bold text-slate-900">Chưa có công cụ nào khớp với “{query}”</p>
+          <p className="mt-1 text-sm text-slate-700">
             Bạn thử từ khóa ngắn hơn, ví dụ “hóa đơn”, “excel”, “pdf” hoặc “nén ảnh” nhé.
           </p>
           <button
@@ -318,7 +340,7 @@ export function ToolExplorer({ tools }: ToolExplorerProps) {
               setQuery("");
               setCategory("all");
             }}
-            className="focus-ring mt-4 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="focus-ring mt-4 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-800 hover:border-brand-400 hover:bg-brand-50"
           >
             Xem tất cả công cụ
           </button>

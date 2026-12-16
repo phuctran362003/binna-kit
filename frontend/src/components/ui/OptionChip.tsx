@@ -21,8 +21,8 @@ export function OptionChip({ icon: Icon, label, hint, checked, onChange }: Optio
       className={cn(
         "inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2",
         checked
-          ? "border-brand-200 bg-brand-50 text-brand-700"
-          : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700",
+          ? "border-brand-400 bg-brand-100 text-brand-800 shadow-sm"
+          : "border-slate-300 bg-white text-slate-700 hover:border-brand-400 hover:text-brand-800",
       )}
     >
       <input
@@ -32,7 +32,7 @@ export function OptionChip({ icon: Icon, label, hint, checked, onChange }: Optio
         className="sr-only"
         aria-label={hint ? `${label} – ${hint}` : label}
       />
-      <Icon className={cn("h-3.5 w-3.5", checked ? "text-brand-600" : "text-slate-400")} />
+      <Icon className={cn("h-3.5 w-3.5", checked ? "text-brand-700" : "text-slate-500")} />
       <span>{label}</span>
       <Check
         className={cn("h-3 w-3 transition", checked ? "text-brand-600" : "opacity-0")}

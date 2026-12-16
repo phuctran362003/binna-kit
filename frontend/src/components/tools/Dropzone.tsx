@@ -167,7 +167,7 @@ export function Dropzone({
           "focus-ring group relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-8 text-center transition sm:py-9",
           dragging
             ? "border-brand-500 bg-brand-50"
-            : "border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/40",
+            : "border-slate-300 bg-white shadow-card hover:border-brand-500 hover:bg-brand-50/30",
           (disabled || busy) && "cursor-not-allowed opacity-70",
         )}
       >
@@ -176,7 +176,7 @@ export function Dropzone({
             "mb-3 flex h-14 w-14 items-center justify-center rounded-2xl transition",
             dragging
               ? "bg-brand-sheen text-white shadow-md"
-              : "bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100 group-hover:scale-105",
+              : "bg-brand-100 text-brand-700 ring-1 ring-inset ring-brand-200 group-hover:scale-105",
           )}
         >
           {busy ? (

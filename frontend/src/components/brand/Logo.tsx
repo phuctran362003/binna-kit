@@ -91,7 +91,7 @@ export function Logo({
           Binna<span className="text-brand-600">Kit</span>
         </span>
         {showTagline ? (
-          <span className="mt-1 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-slate-400">
+          <span className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-slate-500">
             Trạm tiện ích văn phòng
           </span>
         ) : null}
