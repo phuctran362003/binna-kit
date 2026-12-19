@@ -480,3 +480,11 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# --- Next.js / TypeScript generated files ---
+/node_modules/
+/.next/
+/out/
+*.tsbuildinfo
+.env.local
+.env.*.local

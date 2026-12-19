@@ -12,7 +12,17 @@ export const CLEAN_FAQ: CleanFaqItem[] = [
   {
     question: "File Excel của tôi có bị tải lên máy chủ không?",
     answer:
-      "Không. File .xlsx hoặc .csv được đọc trực tiếp trong trình duyệt bằng JavaScript. Không có dữ liệu nào được gửi lên máy chủ và nội dung cũng không được lưu lại sau khi bạn đóng tab.",
+      "Mặc định không. File .xlsx hoặc .csv được đọc trực tiếp trong trình duyệt bằng JavaScript và không có dữ liệu nào được gửi đi. Nếu bạn chủ động bật công tắc “Quét AI thông minh (Server)” và bấm quét, chỉ các cụm từ nghi ngờ cùng tên cột mới được gửi tới máy chủ AI; công cụ không gửi toàn bộ file và không gửi các cột nhạy cảm như lương, số điện thoại, mã số thuế hay CCCD.",
+  },
+  {
+    question: "Vì sao “hòa” và “hoà” làm Excel không khớp khi tra cứu?",
+    answer:
+      "Tiếng Việt có hai cách đặt dấu ở nhóm oa, oe, uy: kiểu cũ viết hòa, thúy, khỏe còn kiểu mới viết hoà, thuỷ, khoẻ. Excel coi hai cách viết này là hai giá trị khác nhau nên Remove Duplicates, VLOOKUP, XLOOKUP hoặc SUMIFS dễ bỏ sót. Công cụ có thể đưa toàn bộ bảng về một kiểu bạn chọn, sau đó bạn duyệt và bấm Chấp nhận từng ô hoặc Chọn tất cả.",
+  },
+  {
+    question: "Công cụ phát hiện nghi ngờ sai dấu tên riêng như thế nào?",
+    answer:
+      "Với các cột văn bản như Họ và tên hoặc Tên công ty, công cụ bỏ dấu tiếng Việt để tạo khóa so khớp ngầm. Nếu từ hai dòng trở lên giống hệt nhau khi bỏ dấu nhưng khác dấu thanh (ví dụ “Nguyễn Văn Đỗ” và “Nguyễn Văn Đổ”), các ô lệch sẽ được gom vào bảng duyệt lỗi để bạn quyết định giữ hay sửa.",
   },
   {
     question: "Lỗi font TCVN3 và VNI là gì?",
@@ -52,6 +62,6 @@ export const CLEAN_FAQ: CleanFaqItem[] = [
   {
     question: "Sau khi làm sạch, tôi nhận lại kết quả bằng cách nào?",
     answer:
-      "Bạn có thể bấm “Copy bảng để dán vào Excel” rồi nhấn Ctrl + V, hoặc tải file Excel đã làm sạch. Trong file tải về, các ô đã sửa được tô vàng và có ghi chú nội dung trước khi sửa để bạn dễ đối chiếu.",
+      "Bạn có thể bấm “Copy bảng để dán vào Excel” rồi nhấn Ctrl + V, hoặc tải file Excel đã làm sạch. Những ô bạn đã bấm Chấp nhận trong bảng duyệt lỗi sẽ được tô vàng trên bảng xem trước, có ghi chú nội dung cũ trong file tải về và được ghi vào sheet “Thay doi” để bạn dễ đối chiếu.",
   },
 ];

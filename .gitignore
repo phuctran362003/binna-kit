@@ -480,3 +480,13 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# --- Frontend (Next.js) generated files ---
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+
+# Local environment files (keep .env.example tracked)
+.env.local
+.env.*.local

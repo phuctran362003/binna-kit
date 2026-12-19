@@ -18,9 +18,9 @@ import { CLEAN_FAQ } from "@/lib/clean/faq";
 import { SITE, absoluteUrl } from "@/lib/site";
 
 const PAGE_PATH = "/chuan-hoa-du-lieu-excel";
-const PAGE_TITLE = "Làm sạch dữ liệu Excel – Sửa lỗi font, ngày tháng, tên riêng";
+const PAGE_TITLE = "Làm sạch dữ liệu Excel – Sửa lỗi font, chính tả, vị trí dấu tiếng Việt";
 const PAGE_DESCRIPTION =
-  "Dán bảng từ Excel hoặc tải file .xlsx/.csv để tự động sửa lỗi font TCVN3 – VNI, xóa khoảng trắng thừa, chuẩn hóa tên riêng, số điện thoại, mã số thuế và ngày tháng. Miễn phí, xử lý 100% tại trình duyệt.";
+  "Dán bảng từ Excel hoặc tải file .xlsx/.csv để tự động sửa lỗi font TCVN3 – VNI, xóa khoảng trắng thừa, chuẩn hóa tên riêng, số điện thoại, mã số thuế, ngày tháng và vị trí dấu tiếng Việt (hòa / hoà). Duyệt từng gợi ý trước khi áp dụng. Miễn phí, xử lý tại trình duyệt.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -34,6 +34,9 @@ export const metadata: Metadata = {
     "xóa khoảng trắng thừa excel",
     "chuẩn hóa số điện thoại",
     "chuẩn hóa mã số thuế",
+    "chuẩn hóa vị trí dấu tiếng việt",
+    "lỗi chính tả tiếng việt excel",
+    "hòa hay hoà",
   ],
   alternates: { canonical: `${PAGE_PATH}/` },
   openGraph: {
@@ -64,8 +67,8 @@ const STEPS = [
   },
   {
     icon: CheckCircle2,
-    title: "Bước 3 – Đối chiếu và tải về",
-    body: "Ô đã sửa được tô vàng, rê chuột để xem nội dung cũ. Bấm “Copy bảng để dán vào Excel” hoặc tải file Excel đã làm sạch, kèm một sheet ghi lại mọi thay đổi để bạn kiểm tra.",
+    title: "Bước 3 – Duyệt lỗi và tải về",
+    body: "Bảng “Duyệt lỗi” liệt kê từng gợi ý sửa. Bấm “Chấp nhận” để áp dụng (ô sẽ tô vàng) hoặc “Bỏ qua” để giữ nguyên; dùng “Chọn tất cả” để duyệt nhanh các lỗi vị trí dấu. Sau đó copy bảng hoặc tải Excel, kèm sheet “Thay doi” ghi lại mọi thay đổi.",
   },
 ];
 
@@ -76,6 +79,8 @@ const FIXED_ITEMS = [
   "Số điện thoại có gạch nối, khoảng trắng hoặc đầu số +84",
   "Mã số thuế 10 số và 13 số được nhóm lại cho dễ đọc",
   "Ngày tháng nhiều kiểu (1990-05-12, 12.5.90, 2024/3/8…) về DD/MM/YYYY",
+  "Vị trí dấu tiếng Việt lệch kiểu (hòa / hoà, thúy / thuỷ, khỏe / khoẻ…) được đưa về một kiểu bạn chọn",
+  "Nghi ngờ sai dấu tên riêng: các tên giống nhau khi bỏ dấu nhưng khác dấu thanh (Đỗ / Đổ) được gom để duyệt",
   "Dòng trống nằm giữa bảng được loại bỏ",
 ];
 
@@ -97,6 +102,10 @@ export default function CleanExcelPage() {
         "Sửa lỗi font TCVN3 và VNI sang Unicode",
         "Chuẩn hóa tên riêng, số điện thoại, mã số thuế",
         "Đưa ngày tháng về định dạng DD/MM/YYYY",
+        "Chuẩn hóa vị trí dấu tiếng Việt theo kiểu cũ hoặc kiểu mới",
+        "Soát nghi ngờ sai dấu tên riêng theo khóa không dấu",
+        "Duyệt từng gợi ý trước khi áp dụng, ô đã duyệt được tô vàng",
+        "Tùy chọn quét AI thông minh qua máy chủ, mặc định tắt",
         "Đọc trực tiếp file .xlsx và .csv trong trình duyệt",
         "Xuất Excel có tô màu các ô đã sửa",
       ],
@@ -240,6 +249,43 @@ export default function CleanExcelPage() {
               file Excel tải về. Bạn nên xem qua các ô này, đặc biệt là mã số thuế và ngày tháng,
               trước khi nhập vào phần mềm kế toán hoặc gửi cho đối tác. BinnaKit là công cụ hỗ trợ
               làm sạch dữ liệu, không thay thế bước kiểm tra nghiệp vụ của bạn.
+            </p>
+
+            <h3>Vì sao cần thống nhất vị trí dấu tiếng Việt?</h3>
+            <p>
+              Với các vần oa, oe, uy, tiếng Việt đang tồn tại song song hai cách đặt dấu: kiểu cũ
+              viết “hòa”, “thúy”, “khỏe”, “tỏa”, “xóa” (dấu nằm ở nguyên âm đầu), còn kiểu mới
+              viết “hoà”, “thuỷ”, “khoẻ”, “toả”, “xoá” (dấu nằm ở nguyên âm chính). Nhìn bằng mắt
+              gần như giống nhau nhưng Excel coi đây là hai chuỗi khác nhau. Hậu quả là Remove
+              Duplicates không gom được dòng trùng, VLOOKUP hoặc XLOOKUP trả về #N/A, còn SUMIFS
+              cộng thiếu chỉ vì một ô ghi “Hòa” còn ô kia ghi “Hoà”.
+            </p>
+            <p>
+              Công cụ quét toàn bộ ô văn bản, đưa các từ về đúng một kiểu do bạn chọn (Kiểu cũ hoặc
+              Kiểu mới) mà không đổi chữ cái hay nội dung. Kết quả không tự động ghi đè: từng gợi
+              ý hiện trong bảng “Duyệt lỗi” để bạn bấm Chấp nhận, Bỏ qua hoặc Chọn tất cả. Chỉ ô
+              được chấp nhận mới tô vàng và ghi vào sheet “Thay doi”.
+            </p>
+
+            <h3>Soát nghi ngờ sai dấu tên riêng bằng khóa không dấu</h3>
+            <p>
+              Với cột Họ và tên hoặc Tên công ty, công cụ bỏ toàn bộ dấu tiếng Việt để tạo một khóa
+              so khớp ngầm. Nếu hai dòng trở lên giống hệt nhau khi bỏ dấu nhưng khác dấu thanh —
+              chẳng hạn “Nguyễn Văn Đỗ” và “Nguyễn Văn Đổ” — nghĩa là nhiều khả năng một trong hai
+              bị gõ nhầm. Công cụ gom nhóm, chọn cách viết xuất hiện nhiều nhất làm chuẩn và đưa
+              các ô lệch vào bảng duyệt để bạn quyết định. Bạn nên đối chiếu với hồ sơ gốc trước
+              khi chấp nhận, vì đây chỉ là dấu hiệu nghi ngờ chứ chưa khẳng định ai đúng.
+            </p>
+
+            <h3>Quét AI thông minh: mặc định tắt, bạn chủ động bật</h3>
+            <p>
+              Công cụ luôn ưu tiên xử lý tại trình duyệt. Nếu muốn soát thêm các lỗi chính tả khó,
+              bạn có thể bật công tắc “Quét AI thông minh (Server)” rồi bấm quét. Khi đó, chỉ danh
+              sách cụm từ nghi ngờ đã phát hiện ở bước quét tại trình duyệt cùng tên cột mới được
+              gửi tới máy chủ AI; file gốc không được gửi, và các cột nhạy cảm như lương, số điện
+              thoại, mã số thuế hay CCCD bị loại khỏi yêu cầu. Nếu máy chủ chưa cấu hình hoặc mất
+              kết nối, công cụ hiện thông báo tiếng Việt và giữ nguyên kết quả quét tại trình duyệt
+              để bạn tiếp tục làm việc.
             </p>
           </div>
         </section>

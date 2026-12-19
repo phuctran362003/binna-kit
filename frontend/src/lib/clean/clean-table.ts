@@ -63,11 +63,12 @@ function normalizeColumnValue(value: string, kind: ColumnKind): string {
   }
 }
 
-const KIND_LABEL: Record<Exclude<ChangeKind, "font" | "spaces">, ChangeKind> = {
+const KIND_LABEL: Record<ColumnKind, ChangeKind> = {
   name: "name",
   phone: "phone",
   "tax-id": "tax-id",
   date: "date",
+  text: "spaces",
 };
 
 type CleanContext = {
@@ -129,7 +130,7 @@ function cleanRow(row: string[], rowIndex: number, ctx: CleanContext): string[] 
       const normalized = normalizeColumnValue(next, columnKind);
       if (normalized !== next) {
         next = normalized;
-        kind = KIND_LABEL[columnKind as Exclude<ChangeKind, "font" | "spaces">] ?? kind;
+        kind = KIND_LABEL[columnKind] ?? kind;
       }
     }
 

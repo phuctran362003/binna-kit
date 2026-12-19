@@ -121,6 +121,9 @@ export async function exportCleanTableToExcel(result: CleanTableResult): Promise
       phone: "Điện thoại",
       "tax-id": "Mã số thuế",
       date: "Ngày tháng",
+      "tone-position": "Lệch vị trí dấu",
+      accent: "Nghi ngờ sai dấu",
+      ai: "Gợi ý từ AI",
     };
 
     result.changes.forEach((change) => {

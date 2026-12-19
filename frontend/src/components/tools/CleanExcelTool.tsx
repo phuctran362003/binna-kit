@@ -3,14 +3,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   ClipboardCopy,
   FileSpreadsheet,
   Info,
+  Languages,
   Loader2,
   RotateCcw,
+  ScanSearch,
   Sparkles,
   UploadCloud,
+  X,
 } from "@/components/icons/HandIcons";
 import { EmptyHint } from "@/components/ui/EmptyHint";
 import { OptionChip } from "@/components/ui/OptionChip";
@@ -25,20 +29,31 @@ import { useClickFeedback } from "@/components/ui/useClickFeedback";
 import { TrustBadge } from "@/components/ui/TrustBadge";
 import { cn } from "@/lib/cn";
 import { cleanTableAsync, cleanTableToTsv } from "@/lib/clean/clean-table";
+import { requestAiSpellcheck } from "@/lib/clean/ai-spellcheck-client";
 import { exportCleanTableToExcel } from "@/lib/clean/export-excel";
 import { parsePastedTableAsync } from "@/lib/clean/parse-table";
 import { readTableFromFile } from "@/lib/clean/read-workbook";
 import { SAMPLE_CLEAN_TSV } from "@/lib/clean/samples";
 import {
+  applyReviewDecisions,
+  buildAiSpellcheckPayload,
+  findSpellCandidates,
+  mergeAiSuggestions,
+} from "@/lib/clean/spellcheck";
+import {
   DEFAULT_CLEAN_OPTIONS,
   type CleanOptions,
   type CleanTableInput,
   type CleanTableResult,
+  type ReviewCandidateKind,
+  type ReviewDecision,
+  type TonePlacementStyle,
 } from "@/lib/clean/types";
 
 type Mode = "paste" | "file";
+type ToggleOptionKey = Exclude<keyof CleanOptions, "toneStyle">;
 
-const OPTION_ITEMS: { key: keyof CleanOptions; label: string; hint: string }[] = [
+const OPTION_ITEMS: { key: ToggleOptionKey; label: string; hint: string }[] = [
   {
     key: "convertFont",
     label: "Sửa lỗi font TCVN3 / VNI",
@@ -74,7 +89,23 @@ const OPTION_ITEMS: { key: keyof CleanOptions; label: string; hint: string }[] =
     label: "Xóa dòng trống",
     hint: "Bỏ những dòng không có dữ liệu để bảng gọn hơn.",
   },
+  {
+    key: "normalizeTonePlacement",
+    label: "Chuẩn hóa vị trí dấu tiếng Việt",
+    hint: "Đưa “hòa” và “hoà”, “thúy” và “thuỷ”… về cùng một kiểu để Excel lọc, VLOOKUP, XLOOKUP, SUMIFS khớp nhau.",
+  },
+  {
+    key: "detectSuspiciousAccents",
+    label: "Soát nghi ngờ sai dấu tên riêng",
+    hint: "So khớp không dấu các cột văn bản để tìm tên giống nhau nhưng khác dấu (ví dụ Đỗ / Đổ).",
+  },
 ];
+
+const REVIEW_KIND_LABEL: Record<ReviewCandidateKind, string> = {
+  "tone-position": "Lệch vị trí dấu",
+  accent: "Nghi ngờ sai dấu",
+  ai: "Gợi ý từ AI",
+};
 
 const PREVIEW_LIMIT = 200;
 const PREVIEW_STEP = 400;
@@ -91,15 +122,31 @@ export function CleanExcelTool() {
   const [readPercent, setReadPercent] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [decisions, setDecisions] = useState<Record<string, ReviewDecision>>({});
+  const [aiEnabled, setAiEnabled] = useState(false);
+  const [aiScanning, setAiScanning] = useState(false);
+  const [aiNotice, setAiNotice] = useState<{
+    tone: "info" | "success" | "warning";
+    text: string;
+  } | null>(null);
+  const [aiCorrections, setAiCorrections] = useState<
+    Record<string, { after: string; note?: string }>
+  >({});
   const { isPending, run } = useClickFeedback<"clean" | "sample">();
   const dropzoneRef = useRef<HTMLDivElement>(null);
   const cleanToken = useRef(0);
+  const aiToken = useRef(0);
 
   // Cleaning runs off the render path and in chunks so big sheets never freeze
   // the page. A newer source/option change cancels the previous run.
   useEffect(() => {
     const token = cleanToken.current + 1;
     cleanToken.current = token;
+    aiToken.current += 1;
+    setDecisions({});
+    setAiCorrections({});
+    setAiNotice(null);
+    setAiScanning(false);
 
     if (!sourceTable) {
       setResult(null);
@@ -126,14 +173,46 @@ export function CleanExcelTool() {
     return () => controller.abort();
   }, [sourceTable, options]);
 
+  const localCandidates = useMemo(
+    () => (result ? findSpellCandidates(result.headers, result.rows, options) : []),
+    [result, options],
+  );
+
+  const candidates = useMemo(
+    () =>
+      localCandidates.map((candidate) => {
+        const ai = aiCorrections[candidate.id];
+        if (!ai) return candidate;
+        return {
+          ...candidate,
+          after: ai.after,
+          kind: "ai" as const,
+          note: ai.note,
+        };
+      }),
+    [localCandidates, aiCorrections],
+  );
+
+  const finalResult = useMemo(
+    () => (result ? applyReviewDecisions(result, candidates, decisions) : null),
+    [result, candidates, decisions],
+  );
+
   const changedCells = useMemo(() => {
     const map = new Map<string, string>();
-    if (!result) return map;
-    for (const change of result.changes) {
+    if (!finalResult) return map;
+    for (const change of finalResult.changes) {
       map.set(`${change.row}:${change.col}`, change.before);
     }
     return map;
-  }, [result]);
+  }, [finalResult]);
+
+  const acceptedCount = useMemo(
+    () => candidates.filter((candidate) => decisions[candidate.id] === "accepted").length,
+    [candidates, decisions],
+  );
+  const allAccepted = candidates.length > 0 && acceptedCount === candidates.length;
+  const aiCount = candidates.filter((candidate) => candidate.kind === "ai").length;
 
   async function applyPastedText(text: string) {
     const parsed = await parsePastedTableAsync(text);
@@ -190,7 +269,7 @@ export function CleanExcelTool() {
     const parsed = await parsePastedTableAsync(SAMPLE_CLEAN_TSV);
     setResult(null);
     setSourceTable({ headers: parsed.headers, rows: parsed.rows });
-    setSourceLabel("Dữ liệu mẫu: bảng nhân sự bị lỗi font TCVN3");
+    setSourceLabel("Dữ liệu mẫu: bảng nhân sự lỗi font TCVN3 và tên dễ nhầm dấu");
   }
 
   function resetAll() {
@@ -200,11 +279,106 @@ export function CleanExcelTool() {
     setError(null);
   }
 
-  function toggleOption(key: keyof CleanOptions) {
+  function toggleOption(key: ToggleOptionKey) {
     setOptions((previous) => ({ ...previous, [key]: !previous[key] }));
   }
 
-  const previewRows = result ? result.rows.slice(0, visibleRows) : [];
+  function setToneStyle(next: TonePlacementStyle) {
+    setOptions((previous) => ({ ...previous, toneStyle: next }));
+  }
+
+  function decide(id: string, decision: ReviewDecision) {
+    setDecisions((previous) => ({ ...previous, [id]: decision }));
+  }
+
+  function toggleAll() {
+    if (allAccepted) {
+      setDecisions({});
+      return;
+    }
+    const next: Record<string, ReviewDecision> = {};
+    candidates.forEach((candidate) => {
+      next[candidate.id] = "accepted";
+    });
+    setDecisions(next);
+  }
+
+  function toggleAi() {
+    const next = !aiEnabled;
+    setAiEnabled(next);
+    if (!next) {
+      aiToken.current += 1;
+      setAiScanning(false);
+      setAiCorrections({});
+      setAiNotice(null);
+    }
+  }
+
+  async function handleAiScan() {
+    if (!aiEnabled || !result || aiScanning) return;
+
+    const payload = buildAiSpellcheckPayload(result.headers, localCandidates);
+    if (!payload.items.length) {
+      setAiNotice({
+        tone: "info",
+        text: "Không có cụm từ nghi ngờ nào phù hợp để gửi lên máy chủ AI. Bạn vẫn có thể duyệt các gợi ý quét tại trình duyệt bên dưới.",
+      });
+      return;
+    }
+
+    const token = aiToken.current + 1;
+    aiToken.current = token;
+    setAiScanning(true);
+    setAiNotice(null);
+
+    const outcome = await requestAiSpellcheck(payload);
+    if (aiToken.current !== token) return;
+    setAiScanning(false);
+
+    if (!outcome.ok) {
+      const reason =
+        outcome.reason === "config"
+          ? "Máy chủ AI chưa sẵn sàng hoặc chưa được cấu hình khóa API."
+          : outcome.reason === "network"
+            ? "Chưa kết nối được máy chủ AI."
+            : "Máy chủ AI đang gặp sự cố tạm thời.";
+      setAiNotice({
+        tone: "warning",
+        text: `${reason} BinnaKit đã dùng kết quả quét tại trình duyệt để bạn tiếp tục duyệt lỗi.`,
+      });
+      return;
+    }
+
+    const merged = mergeAiSuggestions(result.headers, localCandidates, outcome.items);
+    const updated = merged.filter((candidate) => candidate.kind === "ai");
+    if (!updated.length) {
+      setAiNotice({
+        tone: "info",
+        text: "Máy chủ AI đã phản hồi nhưng chưa tìm thấy gợi ý mới. Bạn vẫn có thể duyệt các gợi ý quét tại trình duyệt bên dưới.",
+      });
+      return;
+    }
+
+    const nextCorrections: Record<string, { after: string; note?: string }> = {};
+    updated.forEach((candidate) => {
+      nextCorrections[candidate.id] = { after: candidate.after, note: candidate.note };
+    });
+    setAiCorrections(nextCorrections);
+    setDecisions((previous) => {
+      const next = { ...previous };
+      updated.forEach((candidate) => {
+        delete next[candidate.id];
+      });
+      return next;
+    });
+    setAiNotice({
+      tone: "success",
+      text: `AI đã gợi ý ${updated.length} chỗ cần sửa. Bạn bấm “Chấp nhận” để áp dụng hoặc “Bỏ qua” để giữ nguyên.`,
+    });
+  }
+
+  const displayResult = finalResult;
+  const previewRows = displayResult ? displayResult.rows.slice(0, visibleRows) : [];
 
   return (
     <div>
@@ -321,7 +495,116 @@ export function CleanExcelTool() {
             />
           ))}
         </div>
+
+        {options.normalizeTonePlacement ? (
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <span className="text-xs font-semibold text-slate-600">
+              Kiểu đặt dấu tiếng Việt:
+            </span>
+            <SegmentedControl
+              label="Kiểu đặt dấu tiếng Việt"
+              value={options.toneStyle}
+              onChange={setToneStyle}
+              items={[
+                {
+                  value: "old",
+                  label: "Kiểu cũ (hòa, thúy)",
+                  icon: Languages,
+                  hint: "Dấu nằm ở nguyên âm đầu của oa, oe, uy: hòa, thúy, khỏe, tỏa, xóa.",
+                },
+                {
+                  value: "new",
+                  label: "Kiểu mới (hoà, thuỷ)",
+                  icon: Languages,
+                  hint: "Dấu nằm ở nguyên âm chính: hoà, thuỷ, khoẻ, toả, xoá.",
+                },
+              ]}
+            />
+          </div>
+        ) : null}
       </fieldset>
+
+      {/* Optional AI scan (off by default) */}
+      <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <label htmlFor="ai-spellcheck-switch" className="text-sm font-semibold text-slate-800">
+              Quét AI thông minh (Server)
+            </label>
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              Mặc định tắt để bảo vệ dữ liệu. Khi bạn bật và bấm quét, chỉ các cụm từ nghi ngờ cùng
+              tên cột được gửi tới máy chủ AI; không gửi cột lương, số điện thoại, MST, CCCD và
+              không gửi toàn bộ file.
+            </p>
+          </div>
+          <button
+            id="ai-spellcheck-switch"
+            type="button"
+            role="switch"
+            aria-checked={aiEnabled}
+            aria-label="Quét AI thông minh (Server)"
+            onClick={toggleAi}
+            className={cn(
+              "focus-ring relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition",
+              aiEnabled
+                ? "border-brand-600 bg-brand-600"
+                : "border-slate-300 bg-slate-200 hover:bg-slate-300",
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "inline-block h-5 w-5 rounded-full bg-white shadow transition",
+                aiEnabled ? "translate-x-6" : "translate-x-1",
+              )}
+            />
+          </button>
+        </div>
+
+        {aiEnabled ? (
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              onClick={handleAiScan}
+              disabled={!result || cleaning || aiScanning}
+              aria-busy={aiScanning}
+              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-300 bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {aiScanning ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <ScanSearch className="h-4 w-4" aria-hidden="true" />
+              )}
+              {aiScanning ? "Đang quét AI..." : "Quét AI thông minh"}
+            </button>
+            <span className="text-xs text-slate-500">
+              Chỉ gửi tối đa 80 cụm từ nghi ngờ đã phát hiện ở bước quét tại trình duyệt.
+            </span>
+          </div>
+        ) : null}
+
+        {aiNotice ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className={cn(
+              "mt-3 flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm",
+              aiNotice.tone === "success" && "border-emerald-200 bg-emerald-50 text-emerald-800",
+              aiNotice.tone === "warning" && "border-amber-200 bg-amber-50 text-amber-900",
+              aiNotice.tone === "info" && "border-slate-200 bg-white text-slate-700",
+            )}
+          >
+            {aiNotice.tone === "warning" ? (
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : aiNotice.tone === "success" ? (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <p>{aiNotice.text}</p>
+          </div>
+        ) : null}
+      </div>
 
       {error ? (
         <div className="mt-5 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
@@ -353,7 +636,7 @@ export function CleanExcelTool() {
         />
       ) : null}
 
-      {result ? (
+      {displayResult ? (
         <section id="ket-qua" className="mt-6 animate-fade-in-up" aria-labelledby="ket-qua-title">
           <div className="flex items-center justify-between gap-3">
             <h2 id="ket-qua-title" className="flex items-center gap-2 text-lg font-bold text-slate-900">
@@ -377,15 +660,15 @@ export function CleanExcelTool() {
           <SummaryStats
             className="mt-3"
             stats={[
-              { label: "Số dòng", value: result.rows.length, icon: FileSpreadsheet },
-              { label: "Ô đã sửa", value: result.changedCellCount, icon: Sparkles },
-              { label: "Dòng thay đổi", value: result.changedRowCount, icon: RotateCcw },
+              { label: "Số dòng", value: displayResult.rows.length, icon: FileSpreadsheet },
+              { label: "Ô đã sửa", value: displayResult.changedCellCount, icon: Sparkles },
+              { label: "Dòng thay đổi", value: displayResult.changedRowCount, icon: RotateCcw },
               {
                 label: "Font phát hiện",
                 value:
-                  result.charset === "tcvn3"
+                  displayResult.charset === "tcvn3"
                     ? "TCVN3"
-                    : result.charset === "vni"
+                    : displayResult.charset === "vni"
                       ? "VNI"
                       : "Không lỗi",
                 icon: CheckCircle2,
@@ -394,15 +677,162 @@ export function CleanExcelTool() {
             ]}
           />
 
-          {result.removedRows > 0 ? (
+          {displayResult.removedRows > 0 ? (
             <p className="mt-3 text-sm text-slate-500">
-              Đã bỏ {result.removedRows} dòng trống.
+              Đã bỏ {displayResult.removedRows} dòng trống.
             </p>
           ) : null}
 
+          {/* Review & approve */}
+          <section
+            aria-labelledby="duyet-loi-title"
+            className="mt-4 rounded-2xl border border-slate-200 bg-white"
+          >
+            <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 id="duyet-loi-title" className="text-base font-bold text-slate-900">
+                  Duyệt lỗi chính tả / dấu tiếng Việt
+                </h3>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  Có {candidates.length} gợi ý cần duyệt
+                  {aiCount > 0 ? ` (trong đó ${aiCount} gợi ý từ AI)` : ""}. Đã chấp nhận{" "}
+                  {acceptedCount}. Chỉ ô bạn bấm “Chấp nhận” mới được sửa và tô vàng.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={toggleAll}
+                disabled={!candidates.length}
+                className="focus-ring inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-brand-300 bg-white px-3.5 py-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Check className="h-4 w-4" aria-hidden="true" />
+                {allAccepted ? "Bỏ chọn tất cả" : "Chọn tất cả"}
+              </button>
+            </div>
+
+            {candidates.length === 0 ? (
+              <p className="p-4 text-sm text-slate-500">
+                Không phát hiện lỗi vị trí dấu hay tên riêng nghi ngờ sai dấu.
+              </p>
+            ) : (
+              <div className="max-h-[360px] overflow-auto">
+                <table className="w-full min-w-[760px] border-collapse text-sm">
+                  <thead className="sticky top-0 z-10 bg-slate-50">
+                    <tr>
+                      <th className="border-b border-slate-200 px-3 py-2.5 text-left font-semibold text-slate-600">
+                        Dòng / Cột
+                      </th>
+                      <th className="border-b border-slate-200 px-3 py-2.5 text-left font-semibold text-slate-600">
+                        Giá trị gốc
+                      </th>
+                      <th className="border-b border-slate-200 px-3 py-2.5 text-left font-semibold text-slate-600">
+                        Gợi ý sửa
+                      </th>
+                      <th className="border-b border-slate-200 px-3 py-2.5 text-left font-semibold text-slate-600">
+                        Loại lỗi
+                      </th>
+                      <th className="border-b border-slate-200 px-3 py-2.5 text-center font-semibold text-slate-600">
+                        Thao tác
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {candidates.map((candidate) => {
+                      const decision = decisions[candidate.id];
+                      const accepted = decision === "accepted";
+                      const rejected = decision === "rejected";
+                      const columnName =
+                        displayResult.headers[candidate.col] || `Cột ${candidate.col + 1}`;
+                      return (
+                        <tr
+                          key={candidate.id}
+                          className={cn(
+                            "border-b border-slate-100 last:border-b-0",
+                            accepted && "bg-emerald-50/70",
+                            rejected && "bg-slate-50 text-slate-400",
+                          )}
+                        >
+                          <td className="whitespace-nowrap px-3 py-2.5 align-top text-xs">
+                            <span className="block font-semibold text-slate-700">
+                              Dòng {candidate.row + 2}
+                            </span>
+                            <span className="block text-slate-500">{columnName}</span>
+                          </td>
+                          <td className="px-3 py-2.5 align-top leading-6 text-slate-700">
+                            {candidate.before}
+                          </td>
+                          <td className="px-3 py-2.5 align-top leading-6 font-semibold text-emerald-800">
+                            {candidate.after}
+                            {candidate.note ? (
+                              <span className="mt-0.5 block text-[11px] font-normal text-slate-500">
+                                {candidate.note}
+                              </span>
+                            ) : null}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-2.5 align-top">
+                            <span
+                              className={cn(
+                                "inline-flex rounded-full px-2 py-0.5 text-xs font-semibold",
+                                candidate.kind === "tone-position" &&
+                                  "bg-sky-100 text-sky-800",
+                                candidate.kind === "accent" && "bg-amber-100 text-amber-900",
+                                candidate.kind === "ai" && "bg-violet-100 text-violet-800",
+                              )}
+                            >
+                              {REVIEW_KIND_LABEL[candidate.kind]}
+                            </span>
+                            {decision ? (
+                              <span className="mt-1 block text-[11px] text-slate-500">
+                                {accepted ? "Đã chấp nhận" : "Đã bỏ qua"}
+                              </span>
+                            ) : null}
+                          </td>
+                          <td className="px-3 py-2.5 align-top">
+                            <div className="flex items-center justify-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => decide(candidate.id, "accepted")}
+                                aria-pressed={accepted}
+                                aria-label={`Chấp nhận sửa “${candidate.before}” thành “${candidate.after}”`}
+                                className={cn(
+                                  "focus-ring inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition",
+                                  accepted
+                                    ? "bg-emerald-600 text-white shadow-sm"
+                                    : "border border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50",
+                                )}
+                              >
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                Chấp nhận
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => decide(candidate.id, "rejected")}
+                                aria-pressed={rejected}
+                                aria-label={`Bỏ qua gợi ý cho “${candidate.before}”`}
+                                className={cn(
+                                  "focus-ring inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition",
+                                  rejected
+                                    ? "bg-slate-700 text-white shadow-sm"
+                                    : "border border-slate-300 bg-white text-slate-600 hover:bg-slate-100",
+                                )}
+                              >
+                                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                                Bỏ qua
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <ExcelExportButton onExport={() => exportCleanTableToExcel(result)} />
-            <CopyToClipboardButton getText={() => cleanTableToTsv(result)} />
+            <ExcelExportButton onExport={() => exportCleanTableToExcel(displayResult)} />
+            <CopyToClipboardButton getText={() => cleanTableToTsv(displayResult)} />
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
@@ -410,10 +840,10 @@ export function CleanExcelTool() {
               <span className="inline-block h-3 w-3 rounded-sm bg-amber-100 ring-1 ring-amber-300" />
               Ô đã sửa
             </span>
-            <span>{result.changedCellCount} ô thay đổi</span>
-            {result.rows.length > PREVIEW_LIMIT ? (
+            <span>{displayResult.changedCellCount} ô thay đổi</span>
+            {displayResult.rows.length > PREVIEW_LIMIT ? (
               <span>
-                Đang xem {previewRows.length}/{result.rows.length} dòng đầu, file tải về có đủ dữ liệu.
+                Đang xem {previewRows.length}/{displayResult.rows.length} dòng đầu, file tải về có đủ dữ liệu.
               </span>
             ) : null}
             {cleaning ? <span className="text-brand-600">Đang cập nhật kết quả…</span> : null}
@@ -426,7 +856,7 @@ export function CleanExcelTool() {
                   <th className="w-12 border-b border-r border-slate-200 px-2 py-3 text-center font-semibold text-slate-500">
                     #
                   </th>
-                  {result.headers.map((header, index) => (
+                  {displayResult.headers.map((header, index) => (
                     <th
                       key={`${header}-${index}`}
                       className="whitespace-nowrap border-b border-slate-200 px-3 py-3 text-left font-semibold text-slate-700"
@@ -471,16 +901,26 @@ export function CleanExcelTool() {
 
           <ShowMoreRows
             shown={previewRows.length}
-            total={result.rows.length}
+            total={displayResult.rows.length}
             step={PREVIEW_STEP}
             onShowMore={() => setVisibleRows((current) => current + PREVIEW_STEP)}
             className="mt-2 rounded-2xl border border-slate-200"
           />
 
-          {result.changedCellCount === 0 ? (
+          {displayResult.changedCellCount === 0 && candidates.length === 0 ? (
             <div className="mt-3 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p>Dữ liệu của bạn đã sạch sẵn, không phát hiện lỗi nào cần sửa.</p>
+            </div>
+          ) : null}
+
+          {displayResult.changedCellCount === 0 && candidates.length > 0 && acceptedCount === 0 ? (
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <p>
+                Có {candidates.length} gợi ý đang chờ bạn duyệt. Bấm “Chấp nhận” hoặc “Chọn tất
+                cả” ở bảng Duyệt lỗi phía trên để áp dụng và tô vàng các ô đã sửa.
+              </p>
             </div>
           ) : null}
         </section>
