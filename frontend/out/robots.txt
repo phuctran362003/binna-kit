@@ -1,7 +1,0 @@
-User-Agent: *
-Allow: /
-Disallow: /_next/
-Disallow: /api/
-
-Host: https://binnakit.vn
-Sitemap: https://binnakit.vn/sitemap.xml
