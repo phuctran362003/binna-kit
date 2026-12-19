@@ -2,6 +2,7 @@ import { downloadBlob } from "@/lib/download";
 import { pad2 } from "@/lib/format";
 import type { CurrencyCode } from "./currencies";
 import { formatMoney } from "./rates";
+import { readCurrencyAmount } from "./pronunciation";
 
 const EMERALD = "FF047857";
 const ZEBRA = "FFF8FAFC";
@@ -14,6 +15,8 @@ export type CurrencyTableRow = {
   rate: number;
   /** Converted amount. */
   amount: number;
+  /** Vietnamese reading of the converted amount. */
+  words: string;
 };
 
 export type CurrencyExportMeta = {
@@ -47,20 +50,27 @@ export async function exportCurrencyToExcel(
     },
   });
 
-  sheet.columns = [{ width: 7 }, { width: 14 }, { width: 28 }, { width: 22 }, { width: 24 }];
+  sheet.columns = [
+    { width: 7 },
+    { width: 14 },
+    { width: 28 },
+    { width: 22 },
+    { width: 24 },
+    { width: 56 },
+  ];
 
   // Title + context lines.
   const titleRow = sheet.addRow([
     `Quy đổi ${formatMoney(meta.amount, meta.from)} ${meta.from} sang các đơn vị tiền`,
   ]);
   titleRow.font = { name: "Calibri", size: 14, bold: true, color: { argb: "FF0F172A" } };
-  sheet.mergeCells(titleRow.number, 1, titleRow.number, 5);
+  sheet.mergeCells(titleRow.number, 1, titleRow.number, 6);
 
   const rateRow = sheet.addRow([
     `Tỷ giá: ${meta.sourceLabel}${meta.updatedLabel ? ` · ${meta.updatedLabel}` : ""}`,
   ]);
   rateRow.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF6B7280" } };
-  sheet.mergeCells(rateRow.number, 1, rateRow.number, 5);
+  sheet.mergeCells(rateRow.number, 1, rateRow.number, 6);
 
   sheet.addRow([]);
   sheet.addRow([]);
@@ -78,6 +88,7 @@ export async function exportCurrencyToExcel(
     "Tên đồng tiền",
     `Tỷ giá (1 ${meta.from} = ?)`,
     "Số tiền quy đổi",
+    "Đọc bằng chữ",
   ]);
   headerRow.height = 30;
   headerRow.eachCell((cell) => {
@@ -94,6 +105,7 @@ export async function exportCurrencyToExcel(
       row.name,
       row.rate,
       row.amount,
+      row.words || readCurrencyAmount(row.amount, row.code, { capitalize: true }),
     ]);
 
     excelRow.eachCell({ includeEmpty: true }, (cell, columnNumber) => {
@@ -101,7 +113,13 @@ export async function exportCurrencyToExcel(
       cell.font = { name: "Calibri", size: 11 };
       cell.alignment = {
         vertical: "middle",
-        horizontal: columnNumber === 1 || columnNumber === 2 ? "center" : columnNumber >= 4 ? "right" : "left",
+        horizontal:
+          columnNumber === 1 || columnNumber === 2
+            ? "center"
+            : columnNumber === 3 || columnNumber === 6
+              ? "left"
+              : "right",
+        wrapText: columnNumber === 6,
       };
       if (columnNumber === 4) {
         cell.numFmt = row.rate >= 1 ? "#,##0.00##" : "0.000000";
@@ -119,7 +137,7 @@ export async function exportCurrencyToExcel(
   noteRow.getCell(1).value =
     "Quy đổi bằng BinnaKit – binnakit.vn. Tỷ giá chỉ mang tính tham khảo, vui lòng đối chiếu tỷ giá ngân hàng khi hạch toán.";
   noteRow.getCell(1).font = { name: "Calibri", size: 9, italic: true, color: { argb: "FF6B7280" } };
-  sheet.mergeCells(noteRow.number, 1, noteRow.number, 5);
+  sheet.mergeCells(noteRow.number, 1, noteRow.number, 6);
 
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer as unknown as ArrayBuffer], {

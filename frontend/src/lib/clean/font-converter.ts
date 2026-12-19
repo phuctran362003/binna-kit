@@ -75,9 +75,14 @@ export function hasUnicodeVietnamese(text: string): boolean {
   return UNICODE_MARKERS.test(text);
 }
 
-/** VNI writes diacritics as a base letter followed by a marker letter. */
+/**
+ * VNI writes diacritics as a base letter followed by a marker letter.
+ * "oá", "oà" and "oã" are deliberately left out: they are normal Unicode
+ * spellings in the new tone style (hoà, xoá, hoãn), so counting them as VNI
+ * made pure Unicode sheets look like legacy VNI text.
+ */
 const VNI_STRONG =
-  /[aA][êÊâÂéÉèÈúÚüÜëË]|[eE][âÂáÁàÀåÅãÃäÄ]|[oO][âÂáÁàÀåÅãÃäÄ]|[ôÔöÖ][ùÙøØûÛõÕïÏ]|[ñÑ]|[uUyY][øØùÙûÛõÕïÏ]|[aAeEoOuUyY][øØùÙûÛõÕïÏ]/g;
+  /[aA][êÊâÂéÉèÈúÚüÜëË]|[eE][âÂáÁàÀåÅãÃäÄ]|[oO][âÂåÅäÄ]|[ôÔöÖ][ùÙøØûÛõÕïÏ]|[ñÑ]|[uUyY][øØùÙûÛõÕïÏ]|[aAeEoOuUyY][øØùÙûÛõÕïÏ]/g;
 
 function countMatches(text: string, pattern: RegExp): number {
   const matches = text.match(new RegExp(pattern.source, "g"));

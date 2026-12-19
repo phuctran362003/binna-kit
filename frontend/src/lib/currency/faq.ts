@@ -37,7 +37,12 @@ export const CURRENCY_FAQ: CurrencyFaqItem[] = [
   {
     question: "Công cụ có quy đổi hàng loạt hay xuất Excel được không?",
     answer:
-      "Có. Ngoài kết quả chính, trang hiển thị bảng quy đổi số tiền đó sang tất cả đơn vị tiền đang hỗ trợ. Bạn có thể bấm “Copy bảng để dán vào Excel” hoặc tải file Excel có sẵn tỷ giá, số tiền quy đổi và thông tin nguồn, ngày cập nhật của tỷ giá đã dùng.",
+      "Có. Ngoài kết quả chính, trang hiển thị bảng quy đổi số tiền đó sang tất cả đơn vị tiền đang hỗ trợ, kèm cột đọc số tiền bằng chữ. Bạn có thể bấm “Copy bảng để dán vào Excel” hoặc tải file Excel có sẵn tỷ giá, số tiền quy đổi, phần đọc bằng chữ và thông tin nguồn, ngày cập nhật của tỷ giá đã dùng.",
+  },
+  {
+    question: "Kết quả quy đổi có được đọc thành chữ tiếng Việt không?",
+    answer:
+      "Có. Ngay dưới số tiền quy đổi, công cụ hiển thị phiên âm bằng chữ tiếng Việt, ví dụ 9.380.339.786 VNĐ được đọc là “chín tỷ ba trăm tám mươi triệu ba trăm ba mươi chín nghìn bảy trăm tám mươi sáu đồng”. Bạn có thể bấm “Copy chữ” để dán vào hợp đồng, báo giá hoặc phiếu thu. Phần đọc số tính theo đúng đơn vị tiền đích và tự làm tròn theo số chữ số thập phân của đồng tiền đó.",
   },
   {
     question: "Vì sao số tiền quy đổi có thể lệch vài đồng so với ứng dụng ngân hàng?",

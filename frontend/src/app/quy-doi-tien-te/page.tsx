@@ -20,7 +20,7 @@ import { SITE, absoluteUrl } from "@/lib/site";
 const PAGE_PATH = "/quy-doi-tien-te";
 const PAGE_TITLE = "Quy đổi tiền tệ – Tỷ giá cập nhật tự động, miễn phí";
 const PAGE_DESCRIPTION =
-  "Quy đổi VNĐ, USD, EUR, JPY, KRW, CNY và nhiều đồng tiền khác theo tỷ giá cập nhật tự động từ nguồn công khai. Nhập tỷ giá ngân hàng nếu cần, xem bảng quy đổi và tải Excel. Miễn phí, không cần đăng ký.";
+  "Quy đổi VNĐ, USD, EUR, JPY, KRW, CNY và nhiều đồng tiền khác theo tỷ giá cập nhật tự động từ nguồn công khai. Xem kết quả kèm phiên âm bằng chữ tiếng Việt, nhập tỷ giá ngân hàng nếu cần, tải Excel. Miễn phí, không cần đăng ký.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -35,6 +35,9 @@ export const metadata: Metadata = {
     "tỷ giá ngoại tệ",
     "đổi euro sang vnd",
     "tính tiền ngoại tệ",
+    "đọc số tiền bằng chữ",
+    "phiên âm số tiền",
+    "đổi số tiền thành chữ",
   ],
   alternates: { canonical: `${PAGE_PATH}/` },
   openGraph: {
@@ -61,12 +64,12 @@ const STEPS = [
   {
     icon: ArrowRightLeft,
     title: "Bước 2 – Chọn hai đơn vị tiền",
-    body: "Chọn đơn vị tiền nguồn và đơn vị tiền đích, hoặc bấm nút đổi chiều ở giữa. Kết quả hiện ngay, kèm tỷ giá một đơn vị và chiều ngược lại.",
+    body: "Chọn đơn vị tiền nguồn và đơn vị tiền đích, hoặc bấm nút đổi chiều ở giữa. Kết quả hiện ngay, kèm phiên âm đọc số tiền bằng chữ tiếng Việt và tỷ giá một đơn vị theo cả hai chiều.",
   },
   {
     icon: ClipboardCopy,
     title: "Bước 3 – Copy hoặc tải Excel",
-    body: "Bấm “Copy kết quả” để dán vào báo giá, hợp đồng. Với bảng quy đổi nhiều đồng tiền, bấm “Copy bảng” hoặc tải file Excel có sẵn tỷ giá và ngày cập nhật.",
+    body: "Bấm “Copy kết quả” hoặc “Copy chữ” để dán vào báo giá, hợp đồng, phiếu thu. Với bảng quy đổi nhiều đồng tiền, bấm “Copy bảng” hoặc tải file Excel có sẵn tỷ giá, cột đọc bằng chữ và ngày cập nhật.",
   },
 ];
 
@@ -88,7 +91,8 @@ export default function CurrencyConverterPage() {
         "Quy đổi 15 đồng tiền phổ biến, gồm VNĐ, USD, EUR, JPY, KRW, CNY",
         "Bảng tỷ giá cập nhật tự động từ nguồn công khai, có ghi ngày cập nhật",
         "Tùy chọn nhập tỷ giá ngân hàng của riêng bạn",
-        "Bảng quy đổi nhanh sang mọi đồng tiền và xuất Excel",
+        "Phiên âm kết quả quy đổi bằng chữ tiếng Việt, copy nhanh",
+        "Bảng quy đổi nhanh sang mọi đồng tiền, kèm cột đọc bằng chữ và xuất Excel",
         "Số tiền không bao giờ rời khỏi trình duyệt",
       ],
       publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
@@ -142,9 +146,9 @@ export default function CurrencyConverterPage() {
             Quy đổi tiền tệ nhanh, miễn phí
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-slate-600">
-            Nhập <strong>1.000 USD</strong> là biết ngay được bao nhiêu <strong>VNĐ</strong>, kèm bảng
-            quy đổi sang 14 đồng tiền khác. Bạn có thể nhập đúng tỷ giá ngân hàng của mình để hạch
-            toán cho chuẩn.
+            Nhập <strong>1.000 USD</strong> là biết ngay được bao nhiêu <strong>VNĐ</strong>, kèm
+            phiên âm đọc số tiền bằng chữ tiếng Việt và bảng quy đổi sang 14 đồng tiền khác. Bạn có
+            thể nhập đúng tỷ giá ngân hàng của mình để hạch toán cho chuẩn.
           </p>
           <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
             <li className="inline-flex items-center gap-1.5">
@@ -236,9 +240,20 @@ export default function CurrencyConverterPage() {
             <h3>Quy đổi hàng loạt và lưu lại để đối chiếu</h3>
             <p>
               Bảng quy đổi nhanh cho bạn thấy cùng một số tiền đổi ra mọi đồng tiền. Nút “Copy bảng
-              để dán vào Excel” tạo sẵn các cột STT – Mã tiền – Tên đồng tiền – Tỷ giá – Số tiền, dán
-              vào Excel là thành bảng tính. Nút “Tải bảng quy đổi Excel” tạo file .xlsx có tiêu đề,
-              kẻ khung, định dạng số và ghi rõ nguồn tỷ giá, ngày cập nhật để bạn lưu vào hồ sơ.
+              để dán vào Excel” tạo sẵn các cột STT – Mã tiền – Tên đồng tiền – Tỷ giá – Số tiền –
+              Đọc bằng chữ, dán vào Excel là thành bảng tính. Nút “Tải bảng quy đổi Excel” tạo file
+              .xlsx có tiêu đề, kẻ khung, định dạng số và ghi rõ nguồn tỷ giá, ngày cập nhật để bạn
+              lưu vào hồ sơ.
+            </p>
+
+            <h3>Đọc số tiền quy đổi thành chữ để dán vào chứng từ</h3>
+            <p>
+              Dưới kết quả quy đổi, công cụ tự viết số tiền thành chữ tiếng Việt theo đúng cách đọc
+              trên hóa đơn, hợp đồng: ví dụ 9.380.339.786 VNĐ được đọc là “chín tỷ ba trăm tám mươi
+              triệu ba trăm ba mươi chín nghìn bảy trăm tám mươi sáu đồng”. Phần phiên âm dùng đúng
+              quy ước kế toán Việt Nam (“lẻ”, “mốt”, “tư”, “lăm”, “không trăm”) và làm tròn theo
+              đồng tiền đích, nên số tiền bằng chữ luôn khớp với con số hiển thị. Bạn bấm “Copy chữ”
+              để dán nhanh vào phiếu thu, phiếu chi hoặc báo giá mà không phải gõ lại.
             </p>
 
             <h3>Lưu ý khi dùng cho chứng từ và hạch toán</h3>
