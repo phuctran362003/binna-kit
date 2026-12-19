@@ -1,100 +1,47 @@
-# AGENTS.md – BinnaKit Development Guidelines
+# AGENTS.md – BinnaKit
 
-> **Project:** BinnaKit – Trạm Tiện Ích Văn Phòng & Kế Toán Thuần Việt  
-> **Architecture:** Monorepo (`frontend/` Next.js SSG + `backend/` ASP.NET Core 9 Modular Monolith)  
-> **Core Strategy:** Client-Side First (100% browser processing), Zero-Friction UX for non-tech office users, SEO & AdSense optimized.
+> Trạm tiện ích văn phòng & kế toán thuần Việt. Monorepo: `frontend/` (Next.js SSG, code chính) + `backend/` (ASP.NET Core 9, **không thuộc MVP**). Chiến lược: Client-Side First, UX cho người không rành kỹ thuật, SEO + AdSense.
 
----
+**Đọc thêm khi cần** (chỉ nạp khi làm việc trong phạm vi đó):
+- `frontend/AGENTS.md` — bản đồ code, hợp đồng module, template trang, gotchas. **Bắt buộc đọc trước khi sửa `frontend/`.**
+- `backend/AGENTS.md` — chỉ khi đụng `backend/` (mặc định không thêm gì).
+- `docs/SRS_BinnaKit_MVP.md` — nguồn sự thật; đọc trước khi làm tool/tính năng mới.
 
-## 1. PROJECT CONTEXT & REPOSITORY STRUCTURE
+## Cấu trúc repo
 
-Always read `docs/SRS_BinnaKit_MVP.md` before implementing any new tool or major feature.
+- `docs/SRS_BinnaKit_MVP.md` — tính năng, UX, phạm vi MVP.
+- `frontend/` — Next.js App Router + TypeScript strict + Tailwind. `public/samples/` (file mẫu), `src/app/` (route SSG), `src/components/` (UI), `src/lib/` (logic thuần).
+- `backend/` — tùy chọn, chỉ ở `--profile full`.
+- `deploy/` — `nginx/default.conf`, `docker-compose.yml` (VPS 1 vCPU / 2 GB RAM).
 
-```text
-binnakit/
-├── docs/
-│   └── SRS_BinnaKit_MVP.md        # Source of truth for features, UX rules, and MVP scope
-├── frontend/                      # Primary codebase (Next.js App Router, TypeScript, Tailwind CSS)
-│   ├── public/
-│   │   └── samples/               # Sample XML/Excel files for "1-Click Try Sample" buttons
-│   ├── src/
-│   │   ├── app/                   # SSG tool routes (e.g., /doc-xml-hoa-don-ra-excel)
-│   │   ├── components/            # Shared UI (Dropzone, ResultTable, ExcelExportBtn, AdSlot)
-│   │   └── lib/                   # Pure client-side parsers, converters, and formatters
-├── backend/                       # Optional ASP.NET Core 9 API (Only used in --profile full)
-└── deploy/
-    ├── nginx/default.conf
-    └── docker-compose.yml         # Optimized for 1 vCPU / 2GB RAM VPS
-```
+## Quy tắc bất biến
 
-### Context files for subfolders
+1. **100% xử lý tại trình duyệt.** Không API route, không upload, không lưu dữ liệu người dùng (kể cả `localStorage`), không backend/DB/auth. Ngoại lệ duy nhất: công cụ quy đổi tiền tệ được `fetch` bảng tỷ giá công khai (không gửi dữ liệu người dùng, phải có bảng dự phòng).
+2. **Batch lớn** (100+ XML, nhiều ảnh): Web Worker hoặc chunk async + progress để UI không đơ.
+3. **Logic thuần** (parser, số thành chữ, chuyển mã TCVN3/VNI, format…) nằm trong `frontend/src/lib/`, không import React/DOM, ưu tiên hàm thuần dễ test.
+4. **Không hiển thị lỗi kỹ thuật thô** (`SyntaxError`, `error.message`, stack trace, mã lỗi). File lỗi thì bỏ qua, vẫn xử lý file hợp lệ, báo tên file + lý do bằng tiếng Việt.
+5. UI copy/thông báo: tiếng Việt tự nhiên. Identifier/comment/commit: tiếng Anh.
 
-When working inside a subfolder, also read its local instructions **before** editing:
+## UX bắt buộc cho mọi tool
 
-- `frontend/AGENTS.md` — file map, tool contracts, SEO page template, UX checklist, build commands.
-- `backend/AGENTS.md` — backend is **not part of MVP**; hard rules forbidding upload endpoints and user-data storage.
+- Dropzone/ô nhập ngay trên màn hình đầu (above the fold). Ẩn cấu hình kỹ thuật; mặc định Unicode, `DD/MM/YYYY`, VND `12.500.000`.
+- Nhận `.zip` (giải nén bằng `jszip`); hỗ trợ dán trực tiếp từ Excel (`Ctrl+V`).
+- Nút **"Dùng thử dữ liệu mẫu"** (dữ liệu Việt thực tế, 1 click, không cần file thật).
+- Nút tải **"Tải file Excel (.xlsx)"** màu `bg-emerald-600 hover:bg-emerald-700`.
+- Nút **"Copy bảng để dán vào Excel"** (TSV sạch) + toast `"Đã copy! Mở Excel và bấm Ctrl + V để dán"`.
+- Trust badge gần vùng upload: `"100% xử lý tại trình duyệt – Không gửi dữ liệu lên mạng"`.
 
----
+## SEO & AdSense
 
-## 2. NON-NEGOTIABLE ARCHITECTURAL RULES
+- Slug tiếng Việt không dấu, kebab-case (vd `/doc-xml-hoa-don-ra-excel`, `/doi-so-thanh-chu`).
+- Mỗi trang tool: `metadata` tĩnh (title, description, OpenGraph) + JSON-LD `SoftwareApplication` & `FAQPage`; 500–800 từ hướng dẫn + FAQ.
+- `<AdSlot />`: luôn có `min-height` (CLS = 0), cách nút hành động (`Upload`, `Tải Excel`, `Copy`) ≥ 24px.
 
+## Thư viện được duyệt (client-side)
 
-3. **Heavy Batch Processing Protection:**
-   * When parsing large batches of files (e.g., 100+ XML invoices or multiple high-res images), offload processing to Web Workers or chunked async loops so the browser UI never freezes.
+`fast-xml-parser` / `DOMParser` · `jszip` · `exceljs` / `xlsx` (SheetJS) · `browser-image-compression` · `pdf-lib` · Canvas. Icon dùng bộ nội bộ `HandIcons` (hạn chế thêm `lucide-react`).
 
----
+## Trước khi báo xong
 
-## 3. UX/UI STANDARDS FOR NON-TECH OFFICE USERS
-
-Target users are Vietnamese accountants, HR, and office staff (non-tech, >85% on Desktop). Every tool page **MUST** follow these UX rules:
-
-1. **Single-Task Focus (Above the Fold):**
-   * Render the primary Dropzone or Input box immediately at the top center of the viewport.
-   * Hide technical configurations (UTF-8 encoding, CSV delimiters, XML schemas) by default. Default to Vietnamese standards: Unicode, `DD/MM/YYYY` dates, VND currency formatting (`12.500.000`).
-2. **1-Click Sample Data ("Dùng thử dữ liệu mẫu"):**
-   * Every tool MUST include a prominent secondary link/button right below the main dropzone that loads realistic Vietnamese sample data (from `frontend/public/samples/` or in-memory mock) so users can see the output in 1 click.
-3. **Forgiving Input & Plain-Vietnamese Error Handling:**
-   * Always accept `.zip` archives alongside `.xml` files (auto-extract via `jszip`).
-   * Support direct pasting from Excel (`Ctrl + V` / `onPaste` tab-separated values).
-   * **NEVER** display raw technical errors (`SyntaxError`, `Invalid XML`, `undefined`). If 1 out of 15 files is invalid (e.g., a `.pdf` dropped into an XML tool), skip the invalid file, still process the 14 valid files, and show a friendly Vietnamese notice naming the skipped file.
-4. **Familiar Office Actions & Visual Cues:**
-   * Primary download button must be Excel Green (`bg-emerald-600 hover:bg-emerald-700`) with clear label: `"Tải file Excel (.xlsx)"`.
-   * Always provide a 1-click `"Copy bảng để dán vào Excel"` button that copies TSV/HTML table data to clipboard and shows a toast: `"Đã copy! Mở Excel và bấm Ctrl + V để dán"`.
-   * Always display a trust badge near the upload area: `"100% xử lý tại trình duyệt – Không gửi dữ liệu lên mạng"`.
-
----
-
-## 4. SEO & ADSENSE LAYOUT REQUIREMENTS
-
-1. **URL & Metadata:**
-   * Use clean, accent-free Vietnamese slugs (e.g., `/doc-xml-hoa-don-ra-excel`, `/doi-so-thanh-chu`, `/chuan-hoa-du-lieu-excel`, `/nen-anh-nop-ho-so`).
-   * Every tool page must export static `Metadata` (Title, Description, OpenGraph) and render JSON-LD structured data (`SoftwareApplication` and `FAQPage`).
-2. **Zero-CLS Ad Slots (`<AdSlot />`):**
-   * Reserve explicit `min-height` on all advertisement containers to guarantee `CLS = 0`.
-   * Keep at least `24px` margin between any ad slot and primary action buttons (`Upload`, `Tải Excel`, `Copy`) to prevent accidental clicks.
-   * Place 500–800 words of helpful Vietnamese usage guides and FAQs below the tool workspace to support SEO ranking and natural In-Article ad placement.
-
----
-
-## 5. CODING CONVENTIONS & TECH STACK
-
-* **Frontend Stack:** Next.js (App Router), TypeScript (strict mode), Tailwind CSS, `lucide-react`.
-* **Approved Client-Side Libraries:**
-  * XML Parsing: `fast-xml-parser` or native browser `DOMParser`
-  * Archive Handling: `jszip`
-  * Excel Generation/Parsing: `exceljs` or `xlsx` (SheetJS)
-  * Image/PDF Processing: `browser-image-compression`, `pdf-lib`, HTML5 Canvas
-* **Code Organization:**
-  * Keep pure business logic (parsers, Vietnamese number-to-words rules, TCVN3/VNI to Unicode converters) inside `frontend/src/lib/` as pure, unit-testable TypeScript functions decoupled from React components.
-  * Write all UI copy, labels, tooltips, and error messages in natural, polite Vietnamese. Write code identifiers, comments, and commit messages in English.
-
----
-
-## 6. VERIFICATION CHECKLIST FOR AGENTS
-
-Before marking any task complete, verify:
-- [ ] Does `npm run build` succeed cleanly with static export (`output: 'export'`)?
-- [ ] Does the tool work offline / without any backend API calls? (The only allowed outbound call is the public exchange-rate table for the currency converter; every computation must still run in the browser and fall back to bundled data.)
-- [ ] Is there a working `"Dùng thử dữ liệu mẫu"` button?
-- [ ] Does `"Copy để dán vào Excel"` produce clean tab-separated columns when pasted into Excel/Google Sheets?
-- [ ] Are all user-facing strings in natural Vietnamese with zero technical jargon?
+- `cd frontend && npm run typecheck && npm run build` sạch, tạo `out/` (static export).
+- Tool chạy offline (trừ fetch tỷ giá), có nút mẫu, Copy dán ra cột đúng, không lộ lỗi thô, không có `app/api/*`.
