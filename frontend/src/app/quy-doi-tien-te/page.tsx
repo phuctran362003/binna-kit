@@ -69,7 +69,7 @@ const STEPS = [
   {
     icon: ClipboardCopy,
     title: "Bước 3 – Copy hoặc tải Excel",
-    body: "Bấm “Copy kết quả” hoặc “Copy chữ” để dán vào báo giá, hợp đồng, phiếu thu. Với bảng quy đổi nhiều đồng tiền, bấm “Copy bảng” hoặc tải file Excel có sẵn tỷ giá, cột đọc bằng chữ và ngày cập nhật.",
+    body: "Bấm nút biểu tượng copy cạnh số tiền hoặc cạnh phần đọc bằng chữ để dán vào báo giá, hợp đồng, phiếu thu. Với bảng quy đổi nhiều đồng tiền, bấm “Copy bảng” hoặc tải file Excel có sẵn tỷ giá, cột đọc bằng chữ và ngày cập nhật.",
   },
 ];
 
@@ -252,8 +252,9 @@ export default function CurrencyConverterPage() {
               trên hóa đơn, hợp đồng: ví dụ 9.380.339.786 VNĐ được đọc là “chín tỷ ba trăm tám mươi
               triệu ba trăm ba mươi chín nghìn bảy trăm tám mươi sáu đồng”. Phần phiên âm dùng đúng
               quy ước kế toán Việt Nam (“lẻ”, “mốt”, “tư”, “lăm”, “không trăm”) và làm tròn theo
-              đồng tiền đích, nên số tiền bằng chữ luôn khớp với con số hiển thị. Bạn bấm “Copy chữ”
-              để dán nhanh vào phiếu thu, phiếu chi hoặc báo giá mà không phải gõ lại.
+              đồng tiền đích, nên số tiền bằng chữ luôn khớp với con số hiển thị. Bạn bấm nút biểu
+              tượng copy cạnh phần đọc bằng chữ để dán nhanh vào phiếu thu, phiếu chi hoặc báo giá
+              mà không phải gõ lại.
             </p>
 
             <h3>Lưu ý khi dùng cho chứng từ và hạch toán</h3>

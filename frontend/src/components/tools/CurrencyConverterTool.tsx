@@ -379,7 +379,8 @@ export function CurrencyConverterTool() {
                   getText={() => resultText}
                   label="Copy kết quả"
                   size="sm"
-                  className="shrink-0 border-brand-300 bg-white/70"
+                  iconOnly
+                  className="self-center border-brand-300 bg-white/70"
                 />
               </div>
 
@@ -398,7 +399,8 @@ export function CurrencyConverterTool() {
                     getText={() => resultWords}
                     label="Copy chữ"
                     size="sm"
-                    className="shrink-0 border-brand-200 px-3"
+                    iconOnly
+                    className="border-brand-200"
                   />
                 </div>
               </div>

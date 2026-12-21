@@ -42,7 +42,7 @@ export const CURRENCY_FAQ: CurrencyFaqItem[] = [
   {
     question: "Kết quả quy đổi có được đọc thành chữ tiếng Việt không?",
     answer:
-      "Có. Ngay dưới số tiền quy đổi, công cụ hiển thị phiên âm bằng chữ tiếng Việt, ví dụ 9.380.339.786 VNĐ được đọc là “chín tỷ ba trăm tám mươi triệu ba trăm ba mươi chín nghìn bảy trăm tám mươi sáu đồng”. Bạn có thể bấm “Copy chữ” để dán vào hợp đồng, báo giá hoặc phiếu thu. Phần đọc số tính theo đúng đơn vị tiền đích và tự làm tròn theo số chữ số thập phân của đồng tiền đó.",
+      "Có. Ngay dưới số tiền quy đổi, công cụ hiển thị phiên âm bằng chữ tiếng Việt, ví dụ 9.380.339.786 VNĐ được đọc là “chín tỷ ba trăm tám mươi triệu ba trăm ba mươi chín nghìn bảy trăm tám mươi sáu đồng”. Bạn có thể bấm nút biểu tượng copy cạnh phần đọc bằng chữ để dán vào hợp đồng, báo giá hoặc phiếu thu. Phần đọc số tính theo đúng đơn vị tiền đích và tự làm tròn theo số chữ số thập phân của đồng tiền đó.",
   },
   {
     question: "Vì sao số tiền quy đổi có thể lệch vài đồng so với ứng dụng ngân hàng?",

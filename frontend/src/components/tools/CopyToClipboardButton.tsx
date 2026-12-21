@@ -11,6 +11,7 @@ type CopyToClipboardButtonProps = {
   className?: string;
   disabled?: boolean;
   size?: "sm" | "md";
+  iconOnly?: boolean;
 };
 
 const SUCCESS_MESSAGE = "Đã copy! Mở Excel và bấm Ctrl + V để dán";
@@ -22,6 +23,7 @@ export function CopyToClipboardButton({
   className,
   disabled = false,
   size = "md",
+  iconOnly = false,
 }: CopyToClipboardButtonProps) {
   const [status, setStatus] = useState<"idle" | "copying" | "copied" | "error">("idle");
   const timerRef = useRef<number | null>(null);
@@ -51,6 +53,7 @@ export function CopyToClipboardButton({
   }
 
   const copying = status === "copying";
+  const statusLabel = copying ? "Đang copy..." : status === "copied" ? "Đã copy" : label;
 
   return (
     <>
@@ -59,20 +62,37 @@ export function CopyToClipboardButton({
         onClick={handleCopy}
         disabled={disabled || copying}
         aria-busy={copying}
+        aria-label={iconOnly ? statusLabel : undefined}
+        title={iconOnly ? statusLabel : undefined}
         className={cn(
           "btn-secondary",
-          size === "sm" ? "px-3.5 py-2 text-xs" : "px-4 py-2.5 text-sm",
+          iconOnly
+            ? size === "sm"
+              ? "h-9 w-9 shrink-0 p-0"
+              : "h-11 w-11 shrink-0 p-0"
+            : size === "sm"
+              ? "px-3.5 py-2 text-xs"
+              : "px-4 py-2.5 text-sm",
           className,
         )}
       >
         {status === "copied" ? (
-          <Check className="h-4 w-4 text-brand-600" aria-hidden="true" />
+          <Check
+            className={cn("text-brand-600", iconOnly && size === "md" ? "h-5 w-5" : "h-4 w-4")}
+            aria-hidden="true"
+          />
         ) : copying ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          <Loader2
+            className={cn("animate-spin", iconOnly && size === "md" ? "h-5 w-5" : "h-4 w-4")}
+            aria-hidden="true"
+          />
         ) : (
-          <ClipboardCopy className="h-4 w-4" aria-hidden="true" />
+          <ClipboardCopy
+            className={cn(iconOnly && size === "md" ? "h-5 w-5" : "h-4 w-4")}
+            aria-hidden="true"
+          />
         )}
-        {copying ? "Đang copy..." : status === "copied" ? "Đã copy" : label}
+        {iconOnly ? null : statusLabel}
       </button>
 
       {status === "copied" || status === "error" ? (
