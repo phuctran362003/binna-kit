@@ -50,17 +50,17 @@ const STEPS: { icon: HandIcon; title: string; body: string }[] = [
   {
     icon: Landmark,
     title: "1. Thêm file giao dịch",
-    body: "Dán JSON/XML hoặc kéo thả file xuất từ ngân hàng, phần mềm kế toán. BinnaKit tự nhận diện danh sách giao dịch, kể cả thẻ Ntry trong file CAMT.",
+    body: "Dán JSON/XML hoặc kéo thả file xuất từ ngân hàng, phần mềm kế toán. BinnaKit tự tìm danh sách giao dịch, kể cả thẻ Ntry trong CAMT.",
   },
   {
     icon: FileSpreadsheet,
     title: "2. Chọn cách trình bày",
-    body: "Chọn mỗi giao dịch một dòng để lọc và làm PivotTable, hoặc giữ phân cấp tài khoản để nhìn như một sao kê. Bỏ tick cột không cần và sửa tiêu đề.",
+    body: "Chọn mỗi giao dịch một dòng để lọc và làm PivotTable, hoặc giữ phân cấp tài khoản. Bỏ tick cột không cần và sửa tiêu đề.",
   },
   {
     icon: ShieldCheck,
     title: "3. Tải Excel, CSV hoặc copy",
-    body: "Bấm “Tải file Excel (.xlsx)” để nhận bảng có định dạng sẵn, tải CSV nếu cần nhập sang phần mềm khác, hoặc copy dán thẳng vào Excel.",
+    body: "Tải file Excel, CSV hoặc copy dán thẳng vào Excel.",
   },
 ];
 
@@ -138,9 +138,8 @@ export default function FinancialDataToExcelPage() {
             Chuyển dữ liệu tài chính và giao dịch sang Excel
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-slate-600">
-            Dán JSON/XML xuất từ ngân hàng hoặc phần mềm kế toán, BinnaKit tự tìm danh sách giao
-            dịch, làm phẳng các trường lồng nhau và trả về bảng Excel sạch cột. Số tiền, số dư và
-            chiều ghi nợ – ghi có được giữ đúng để bạn đối chiếu ngay.
+            Dán JSON/XML xuất từ ngân hàng hoặc phần mềm kế toán, BinnaKit tự tìm giao dịch, làm
+            phẳng dữ liệu và giữ đúng số tiền, số dư, chiều ghi nợ – ghi có.
           </p>
           <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
             <li className="inline-flex items-center gap-1.5">
@@ -172,7 +171,7 @@ export default function FinancialDataToExcelPage() {
           </h2>
           <p className="mt-2 text-slate-600">
             Không cần cài phần mềm, không cần viết công thức. Chỉ cần thêm file và chọn cách trình
-            bày phù hợp với báo cáo của bạn.
+            bày.
           </p>
 
           <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -192,76 +191,22 @@ export default function FinancialDataToExcelPage() {
               Khi nào bạn cần chuyển dữ liệu tài chính sang Excel?
             </h2>
             <p>
-              Kế toán, thủ quỹ và bộ phận vận hành thường xuyên nhận sao kê ngân hàng, sổ cái, file
-              giao dịch từ cổng thanh toán hoặc dữ liệu xuất từ phần mềm kế toán. Những file này
-              thường ở dạng JSON hoặc XML — rất thuận cho hệ thống đọc, nhưng gần như không thể
-              dùng trực tiếp bằng mắt. Muốn đối chiếu, cộng tổng hay lọc theo ngày, bạn cần dữ liệu
-              đó nằm trong các dòng và cột của Excel.
+              Sao kê ngân hàng, sổ cái, file giao dịch từ cổng thanh toán thường ở dạng JSON hoặc XML
+              — thuận cho hệ thống đọc nhưng không thể dùng trực tiếp bằng mắt. BinnaKit đọc file, tìm
+              danh sách giao dịch, đưa từng giao dịch thành một dòng và mỗi trường thành một cột.
+              Công cụ tự nhận diện các tên quen thuộc như <code>transactions</code>,{" "}
+              <code>entries</code>, <code>payments</code> hoặc thẻ <code>Ntry</code> của CAMT.
             </p>
             <p>
-              BinnaKit giải quyết đúng khâu đó: đọc file, tìm danh sách giao dịch, đưa từng giao
-              dịch thành một dòng và mỗi trường thành một cột. Việc này đặc biệt hữu ích khi bạn
-              phải xử lý nhiều kỳ sao kê, nhiều tài khoản hoặc file xuất từ hệ thống của đối tác
-              với tên trường khác nhau.
+              Chọn “Mỗi giao dịch một dòng” nếu cần lọc, cộng tổng hoặc làm PivotTable; chọn “Giữ phân
+              cấp tài khoản” nếu muốn nhìn bảng như một sao kê. Số tiền, số dư được ghi dạng số để
+              cộng trừ trực tiếp; với CAMT, bút toán ghi nợ (CdtDbtInd) được đổi thành số âm. Số tài
+              khoản và mã giao dịch vẫn giữ dạng chữ để không mất số 0 ở đầu.
             </p>
-
-            <h3>JSON, XML và sao kê ngân hàng khác nhau ở đâu?</h3>
             <p>
-              JSON là cách đặt tên trường và giá trị, thường gặp khi bạn gọi API hoặc tải dữ liệu
-              từ phần mềm bán hàng. XML dùng các thẻ mở và đóng, phổ biến trong trao đổi dữ liệu
-              ngân hàng như ISO 20022 / CAMT. Dù hình thức khác nhau, cả hai đều có điểm chung:
-              thông tin tài khoản thường nằm ở cấp cha, còn danh sách giao dịch nằm trong một mảng
-              hoặc một nhóm thẻ lặp lại. Công cụ tự nhận diện các tên quen thuộc như{" "}
-              <code>transactions</code>, <code>entries</code>, <code>payments</code> hoặc thẻ{" "}
-              <code>Ntry</code> để bắt đầu bóc tách.
-            </p>
-
-            <h3>Nên chọn “mỗi giao dịch một dòng” hay “giữ phân cấp tài khoản”?</h3>
-            <p>
-              Nếu mục tiêu là lọc, cộng tổng, làm PivotTable hoặc nạp vào phần mềm khác, hãy chọn
-              mỗi giao dịch một dòng. Thông tin tài khoản, tiền tệ và kỳ sao kê sẽ được lặp lại
-              trên từng dòng để không dòng nào bị thiếu ngữ cảnh. Ngược lại, nếu bạn muốn nhìn bảng
-              như một sao kê để đọc và đối chiếu, chế độ giữ phân cấp sẽ ghi thông tin tài khoản một
-              lần ở dòng đầu, rồi liệt kê các giao dịch bên dưới. Cả hai chế độ đều dùng chung một
-              bộ cột nên bạn có thể đổi qua lại mà không mất dữ liệu.
-            </p>
-
-            <h3>Số tiền, ghi nợ và ghi có được xử lý thế nào?</h3>
-            <p>
-              Các trường số tiền, số dư, số lượng được nhận diện và ghi vào Excel dưới dạng số, căn
-              phải và có định dạng hàng nghìn, nên bạn cộng trừ trực tiếp được. Với file CAMT, số
-              tiền thường luôn dương và chiều phát sinh nằm ở chỉ tiêu <code>CdtDbtInd</code>.
-              BinnaKit đọc chỉ tiêu này và đổi bút toán ghi nợ thành số âm để cột số tiền phản ánh
-              đúng biến động số dư. Riêng số tài khoản, mã giao dịch và mã tham chiếu vẫn được giữ
-              dạng chữ để không mất số 0 ở đầu.
-            </p>
-
-            <h3>Mẹo đối chiếu và làm báo cáo nhanh</h3>
-            <p>
-              Sau khi tải file, bạn có thể bật AutoFilter ở dòng tiêu đề để lọc theo ngày, đối
-              tượng hoặc loại giao dịch. Với bố cục phẳng, tạo PivotTable theo cột đối tượng để
-              tổng hợp thu chi, hoặc theo cột tháng để so sánh dòng tiền. Nếu cần kiểm tra số dư,
-              hãy cộng dồn cột số tiền và so với cột số dư của ngân hàng. Những cột kỹ thuật không
-              dùng đến như mã tham chiếu nội bộ hay đường dẫn XML có thể bỏ tick trước khi tải để
-              bảng gọn hơn.
-            </p>
-
-            <h3>Nếu bạn chỉ có sao kê PDF thì sao?</h3>
-            <p>
-              Công cụ này tập trung vào file có cấu trúc là JSON hoặc XML, loại file ngân hàng và
-              phần mềm kế toán thường cung cấp khi bạn chọn “Xuất dữ liệu”. Với sao kê PDF hoặc ảnh
-              chụp bảng kê, bạn nên tải lại file JSON/XML từ ngân hàng, hoặc dùng một công cụ nhận
-              dạng tài liệu để chuyển PDF sang bảng trước. BinnaKit không đọc PDF và không gửi file
-              lên máy chủ, nên bạn không cần lo dữ liệu tài chính bị lộ trong quá trình chuyển đổi.
-            </p>
-
-            <h3>Dữ liệu tài chính của bạn được xử lý ở đâu?</h3>
-            <p>
-              Toàn bộ việc đọc file, làm phẳng dữ liệu và tạo Excel diễn ra ngay trong trình duyệt
-              trên máy bạn. Trang không có chức năng tải file lên máy chủ, không lưu lịch sử giao
-              dịch và không yêu cầu đăng nhập. Khi bạn đóng tab, nội dung file cũng biến mất khỏi
-              bộ nhớ trình duyệt. Bạn có thể ngắt mạng sau khi trang tải xong để kiểm tra: công cụ
-              vẫn hoạt động bình thường.
+              Công cụ tập trung vào file JSON hoặc XML có cấu trúc, không đọc PDF. Toàn bộ quá trình
+              xử lý diễn ra ngay trong trình duyệt: không tải file lên máy chủ, không lưu lịch sử,
+              không cần đăng nhập.
             </p>
           </div>
         </section>
@@ -287,11 +232,10 @@ export default function FinancialDataToExcelPage() {
             </span>
           </div>
           <h2 className="mt-3 text-lg font-bold text-brand-950">
-            Chuyển file giao dịch của bạn thành bảng ngay
+            Chuyển file giao dịch thành bảng ngay
           </h2>
           <p className="mx-auto mt-1 max-w-xl text-sm leading-6 text-brand-800">
-            Dán JSON/XML hoặc tải file ở phía trên. Bấm “Dùng thử JSON ngân hàng mẫu” nếu bạn muốn
-            xem trước cách công cụ tách thông tin tài khoản và từng giao dịch.
+            Dán JSON/XML hoặc tải file ở phía trên để bắt đầu.
           </p>
           <a
             href="#bat-dau"

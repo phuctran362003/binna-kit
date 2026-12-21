@@ -57,47 +57,47 @@ const OPTION_ITEMS: { key: ToggleOptionKey; label: string; hint: string }[] = [
   {
     key: "convertFont",
     label: "Sửa lỗi font TCVN3 / VNI",
-    hint: "Tự nhận diện chữ bị lỗi mã cũ và chuyển về tiếng Việt Unicode.",
+    hint: "Chuyển chữ lỗi mã cũ về tiếng Việt Unicode.",
   },
   {
     key: "trimSpaces",
     label: "Xóa khoảng trắng thừa",
-    hint: "Bỏ khoảng trắng ở đầu, cuối ô và gộp nhiều khoảng trắng liền nhau.",
+    hint: "Bỏ khoảng trắng đầu, cuối ô và gộp khoảng trắng liền nhau.",
   },
   {
     key: "normalizeNames",
     label: "Chuẩn hóa tên riêng",
-    hint: "Viết hoa chữ đầu mỗi từ: “trÇn v¨n an” → “Trần Văn An”.",
+    hint: "Viết hoa chữ đầu mỗi từ.",
   },
   {
     key: "normalizePhones",
     label: "Chuẩn hóa số điện thoại",
-    hint: "Bỏ gạch nối, đổi +84 thành 0, nhóm số cho dễ đọc.",
+    hint: "Bỏ gạch nối, đổi +84 thành 0.",
   },
   {
     key: "normalizeTaxIds",
     label: "Chuẩn hóa mã số thuế",
-    hint: "Giữ 10 hoặc 13 chữ số, mã 13 số có dạng 0123456789-001.",
+    hint: "Giữ 10 hoặc 13 chữ số, dạng 0123456789-001.",
   },
   {
     key: "normalizeDates",
     label: "Đưa ngày tháng về DD/MM/YYYY",
-    hint: "Nhận diện cột ngày và đổi 1990-05-12, 12.5.90… về 12/05/1990.",
+    hint: "Đổi 1990-05-12, 12.5.90… về 12/05/1990.",
   },
   {
     key: "removeEmptyRows",
     label: "Xóa dòng trống",
-    hint: "Bỏ những dòng không có dữ liệu để bảng gọn hơn.",
+    hint: "Bỏ dòng không có dữ liệu.",
   },
   {
     key: "normalizeTonePlacement",
     label: "Chuẩn hóa vị trí dấu tiếng Việt",
-    hint: "Đưa “hòa” và “hoà”, “thúy” và “thuỷ”… về cùng một kiểu để Excel lọc, VLOOKUP, XLOOKUP, SUMIFS khớp nhau.",
+    hint: "Đưa “hòa” và “hoà”… về cùng một kiểu để lọc, VLOOKUP khớp nhau.",
   },
   {
     key: "detectSuspiciousAccents",
     label: "Soát nghi ngờ sai dấu tên riêng",
-    hint: "So khớp không dấu các cột văn bản để tìm tên giống nhau nhưng khác dấu (ví dụ Đỗ / Đổ).",
+    hint: "Tìm tên giống nhau khi bỏ dấu nhưng khác dấu (Đỗ / Đổ).",
   },
 ];
 
@@ -443,8 +443,7 @@ export function CleanExcelTool() {
             </button>
           </div>
           <p className="mt-2 text-xs text-slate-500">
-            Dòng đầu tiên nên là tên cột (Họ tên, Điện thoại, Mã số thuế, Ngày sinh…). Công cụ dựa
-            vào tên cột để biết cách làm sạch từng cột.
+            Dòng đầu nên là tên cột để công cụ biết cách làm sạch từng cột.
           </p>
         </div>
       ) : (
@@ -532,9 +531,8 @@ export function CleanExcelTool() {
               Quét AI thông minh (Server)
             </label>
             <p className="mt-1 text-xs leading-5 text-slate-500">
-              Mặc định tắt để bảo vệ dữ liệu. Khi bạn bật và bấm quét, chỉ các cụm từ nghi ngờ cùng
-              tên cột được gửi tới máy chủ AI; không gửi cột lương, số điện thoại, MST, CCCD và
-              không gửi toàn bộ file.
+              Mặc định tắt. Khi bật, chỉ cụm từ nghi ngờ và tên cột được gửi tới máy chủ AI; bỏ qua
+              các cột lương, số điện thoại, MST, CCCD.
             </p>
           </div>
           <button
@@ -577,9 +575,7 @@ export function CleanExcelTool() {
               )}
               {aiScanning ? "Đang quét AI..." : "Quét AI thông minh"}
             </button>
-            <span className="text-xs text-slate-500">
-              Chỉ gửi tối đa 80 cụm từ nghi ngờ đã phát hiện ở bước quét tại trình duyệt.
-            </span>
+            <span className="text-xs text-slate-500">Tối đa 80 cụm từ nghi ngờ mỗi lần quét.</span>
           </div>
         ) : null}
 
@@ -632,7 +628,7 @@ export function CleanExcelTool() {
           className="mt-4"
           icon={Info}
           title="Kết quả sẽ hiện ở đây"
-          text="Dán bảng từ Excel hoặc chọn file .xlsx, rồi bấm “Làm sạch dữ liệu”."
+          text="Dán bảng từ Excel hoặc chọn file .xlsx để bắt đầu."
         />
       ) : null}
 
@@ -694,9 +690,9 @@ export function CleanExcelTool() {
                   Duyệt lỗi chính tả / dấu tiếng Việt
                 </h3>
                 <p className="mt-1 text-xs leading-5 text-slate-500">
-                  Có {candidates.length} gợi ý cần duyệt
-                  {aiCount > 0 ? ` (trong đó ${aiCount} gợi ý từ AI)` : ""}. Đã chấp nhận{" "}
-                  {acceptedCount}. Chỉ ô bạn bấm “Chấp nhận” mới được sửa và tô vàng.
+                  Có {candidates.length} gợi ý
+                  {aiCount > 0 ? ` (${aiCount} từ AI)` : ""}, đã chấp nhận {acceptedCount}. Chỉ ô
+                  bấm “Chấp nhận” mới được sửa và tô vàng.
                 </p>
               </div>
               <button
@@ -918,8 +914,8 @@ export function CleanExcelTool() {
             <div className="mt-3 flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p>
-                Có {candidates.length} gợi ý đang chờ bạn duyệt. Bấm “Chấp nhận” hoặc “Chọn tất
-                cả” ở bảng Duyệt lỗi phía trên để áp dụng và tô vàng các ô đã sửa.
+                Có {candidates.length} gợi ý đang chờ duyệt. Bấm “Chấp nhận” hoặc “Chọn tất cả” ở
+                bảng Duyệt lỗi phía trên để áp dụng.
               </p>
             </div>
           ) : null}

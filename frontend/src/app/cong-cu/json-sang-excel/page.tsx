@@ -49,17 +49,17 @@ const STEPS: { icon: HandIcon; title: string; body: string }[] = [
   {
     icon: Braces,
     title: "1. Dán JSON hoặc kéo file .json",
-    body: "Copy nội dung JSON từ API, email hoặc phần mềm bán hàng rồi dán vào khung. Bạn cũng có thể kéo thả file .json tải về từ hệ thống.",
+    body: "Dán nội dung JSON từ API hoặc phần mềm bán hàng, hoặc kéo thả file .json.",
   },
   {
     icon: FileSpreadsheet,
     title: "2. Chọn cách chuyển và cột cần lấy",
-    body: "Chọn mỗi bản ghi một dòng hoặc tách từng món hàng thành dòng riêng. Bỏ tick cột không cần và sửa tiêu đề cột cho dễ đọc.",
+    body: "Chọn mỗi bản ghi một dòng hoặc tách từng món thành dòng riêng. Bỏ tick cột không cần và sửa tiêu đề.",
   },
   {
     icon: ShieldCheck,
     title: "3. Tải Excel, CSV hoặc copy",
-    body: "Bấm “Tải file Excel (.xlsx)” để nhận bảng có định dạng sẵn, tải CSV nếu cần nhập sang phần mềm khác, hoặc copy dán thẳng vào Excel.",
+    body: "Tải file Excel, CSV hoặc copy dán thẳng vào Excel.",
   },
 ];
 
@@ -136,9 +136,8 @@ export default function JsonToExcelPage() {
             Chuyển JSON và dữ liệu API sang Excel trong vài giây
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-slate-600">
-            Dán đoạn JSON từ API hoặc kéo thả file .json, BinnaKit tự tìm danh sách chính, làm phẳng
-            các trường lồng nhau và trả về bảng Excel sạch cột. Không cần biết lập trình, không gửi
-            dữ liệu lên máy chủ.
+            Dán JSON từ API hoặc kéo thả file .json, BinnaKit tự tìm danh sách chính, làm phẳng
+            trường lồng nhau và trả về bảng Excel sạch cột.
           </p>
           <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
             <li className="inline-flex items-center gap-1.5">
@@ -169,8 +168,7 @@ export default function JsonToExcelPage() {
             Cách chuyển JSON sang Excel trong 3 bước
           </h2>
           <p className="mt-2 text-slate-600">
-            Không cần cài phần mềm, không cần viết công thức. Chỉ cần dán dữ liệu và chọn cột muốn
-            lấy.
+            Không cần cài phần mềm, không cần viết công thức. Chỉ cần dán dữ liệu và chọn cột.
           </p>
 
           <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -190,63 +188,22 @@ export default function JsonToExcelPage() {
               JSON là gì và vì sao dân văn phòng ngày càng gặp?
             </h2>
             <p>
-              JSON là một cách lưu dữ liệu dạng “tên trường – giá trị” mà các phần mềm, website và
-              ứng dụng dùng để trao đổi thông tin với nhau. Nếu bạn từng bấm “Xuất dữ liệu” trên một
-              trang quản lý bán hàng, nhận file từ đối tác hoặc nhờ bộ phận IT gửi số liệu, rất có
-              thể bạn đã nhận được một file .json. Nội dung file trông giống như một đoạn mã với các
-              dấu ngoặc nhọn, dấu phẩy và dấu hai chấm.
+              JSON là cách lưu dữ liệu dạng “tên trường – giá trị” mà phần mềm, website dùng để trao
+              đổi thông tin. File JSON rất khó đọc trực tiếp và càng khó cộng, lọc hay làm báo cáo,
+              nên nhu cầu chuyển sang Excel xuất hiện mỗi khi cần đối chiếu đơn hàng, danh sách khách
+              hàng hoặc dữ liệu xuất từ API.
             </p>
             <p>
-              Với kế toán, hành chính – nhân sự hay sale admin, JSON rất khó đọc trực tiếp và càng
-              khó cộng, lọc hay làm báo cáo. Trong khi đó Excel lại là nơi mọi người quen thao tác.
-              Vì vậy nhu cầu chuyển JSON sang Excel xuất hiện mỗi khi cần đối chiếu đơn hàng, danh
-              sách khách hàng, chi tiết sản phẩm hoặc dữ liệu xuất từ API.
+              Ở chế độ “Mỗi dòng một bản ghi”, BinnaKit nối tên trường lồng nhau bằng dấu chấm, ví dụ{" "}
+              <code>customer.name</code> hay <code>line_items.0.sku</code>. Nếu cần tính tổng theo
+              sản phẩm hoặc làm PivotTable, chọn “Tách chi tiết thành nhiều dòng”: mỗi món hàng thành
+              một dòng kèm thông tin đơn hàng. Bạn cũng có thể bỏ cột không cần và đổi tiêu đề trước
+              khi tải.
             </p>
-
-            <h3>Dữ liệu lồng nhau được làm phẳng như thế nào?</h3>
             <p>
-              JSON thường có các trường nằm trong trường khác, ví dụ một đơn hàng có{" "}
-              <code>customer</code> chứa tên và địa chỉ, hoặc <code>line_items</code> chứa danh sách
-              món hàng. Ở chế độ “Mỗi dòng một bản ghi”, BinnaKit nối tên các trường bằng dấu chấm:
-              <code>customer.name</code>, <code>customer.address.city</code>, còn từng món hàng trở
-              thành <code>line_items.0.sku</code>, <code>line_items.0.quantity</code>… Nhờ vậy mỗi
-              đơn hàng vẫn nằm gọn trên một dòng và bạn thấy được toàn bộ thông tin.
-            </p>
-
-            <h3>Khi nào nên dùng chế độ tách chi tiết?</h3>
-            <p>
-              Nếu bạn cần tính tổng số lượng theo sản phẩm, đếm số đơn theo khách hàng hoặc làm
-              PivotTable, chế độ “Tách chi tiết thành nhiều dòng” sẽ hữu ích hơn. Công cụ nhân bản
-              thông tin đơn hàng cho từng món, giữ nguyên mã đơn, ngày đặt, khách hàng rồi thêm các
-              cột chi tiết như mã hàng, số lượng, đơn giá và thành tiền. Kết quả là một bảng phẳng
-              đúng chuẩn để lọc và tổng hợp trong Excel.
-            </p>
-
-            <h3>Vì sao nên kiểm tra lại cột trước khi tải?</h3>
-            <p>
-              Mỗi API đặt tên trường một kiểu, có nơi dùng tiếng Anh, có nơi viết tắt hoặc dùng tiếng
-              Việt không dấu. Phần chọn cột cho phép bạn bỏ những cột không cần như mã kỹ thuật, dấu
-              thời gian hay thông tin nội bộ, đồng thời đổi tiêu đề thành tên dễ hiểu. File Excel,
-              file CSV và nút copy đều dùng đúng lựa chọn này, nên bạn không phải sửa lại sau khi tải
-              về.
-            </p>
-
-            <h3>Lỗi JSON thường gặp và cách sửa</h3>
-            <p>
-              Phần lớn lỗi JSON đến từ việc copy thiếu nội dung, thiếu dấu phẩy giữa hai trường, thừa
-              dấu phẩy trước dấu đóng ngoặc hoặc dùng dấu nháy đơn thay cho nháy kép. Khi gặp lỗi,
-              BinnaKit chỉ rõ dòng, cột và đoạn gần lỗi bằng tiếng Việt, ví dụ “Dòng 12, cột 5: Có
-              dấu phẩy thừa ngay trước dấu ngoặc nhọn”. Bạn chỉ cần sửa đúng chỗ đó rồi dán lại, bảng xem
-              trước sẽ tự cập nhật.
-            </p>
-
-            <h3>Dữ liệu JSON của bạn được xử lý ở đâu?</h3>
-            <p>
-              Toàn bộ việc đọc JSON, làm phẳng và tạo file Excel diễn ra ngay trong trình duyệt trên
-              máy bạn. Trang không có chức năng tải file lên máy chủ, không lưu lịch sử và không yêu
-              cầu đăng nhập. Khi bạn đóng tab, nội dung JSON cũng biến mất khỏi bộ nhớ trình duyệt.
-              Bạn có thể ngắt mạng sau khi trang tải xong để kiểm tra: công cụ vẫn hoạt động bình
-              thường.
+              Khi JSON sai cú pháp, BinnaKit chỉ rõ dòng, cột và đoạn gần lỗi bằng tiếng Việt. Toàn bộ
+              việc đọc JSON, làm phẳng và tạo file Excel diễn ra ngay trong trình duyệt: không tải
+              file lên máy chủ, không lưu lịch sử, không cần đăng nhập.
             </p>
           </div>
         </section>
@@ -271,11 +228,10 @@ export default function JsonToExcelPage() {
             </span>
           </div>
           <h2 className="mt-3 text-lg font-bold text-brand-950">
-            Chuyển đoạn JSON của bạn thành bảng ngay
+            Chuyển đoạn JSON thành bảng ngay
           </h2>
           <p className="mx-auto mt-1 max-w-xl text-sm leading-6 text-brand-800">
-            Dán JSON hoặc tải file .json ở phía trên. Bấm “Dùng thử dữ liệu đơn hàng mẫu” nếu bạn
-            muốn xem trước cách công cụ tách khách hàng và từng món hàng.
+            Dán JSON hoặc tải file .json ở phía trên để bắt đầu.
           </p>
           <a
             href="#bat-dau"

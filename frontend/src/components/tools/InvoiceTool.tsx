@@ -59,9 +59,6 @@ function SkippedNotice({ skipped }: { skipped: SkippedFile[] }) {
           {remaining > 0 ? (
             <p className="mt-2 text-sm text-amber-800">… và {remaining} file khác cũng được bỏ qua.</p>
           ) : null}
-          <p className="mt-2 text-xs text-amber-700">
-            Mẹo: chỉ cần kéo thả file .xml hoặc .zip tải từ cổng Thuế là được.
-          </p>
         </div>
       </div>
     </div>

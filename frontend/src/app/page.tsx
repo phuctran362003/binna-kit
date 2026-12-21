@@ -159,8 +159,8 @@ export default function HomePage() {
               Dành cho kế toán &amp; dân văn phòng
             </span>
             <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl md:text-[2.85rem]">
-              Công cụ văn phòng &amp; kế toán
-              <span className="block text-brand-300">chạy ngay trên trình duyệt</span>
+              <span className="hero-title-line">Công cụ văn phòng &amp; kế toán</span>
+              <span className="hero-title-line hero-title-highlight">chạy ngay trên trình duyệt</span>
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-brand-50/90 sm:text-lg">
               Gộp hóa đơn XML, chuyển PDF/Excel/JSON, nén hồ sơ — miễn phí, không cần đăng ký.

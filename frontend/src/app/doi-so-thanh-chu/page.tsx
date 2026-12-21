@@ -54,26 +54,26 @@ const STEPS = [
   {
     icon: Banknote,
     title: "Bước 1 – Nhập số tiền",
-    body: "Gõ số tiền vào ô lớn, công cụ tự thêm dấu chấm phân cách nghìn. Bạn cũng có thể dán số tiền copy từ Excel để khỏi gõ lại.",
+    body: "Gõ số tiền, công cụ tự thêm dấu chấm phân cách nghìn. Có thể dán cả cột từ Excel.",
   },
   {
     icon: Languages,
     title: "Bước 2 – Chọn cách đọc",
-    body: "Chọn Tiếng Việt hoặc English, chọn đơn vị VNĐ / USD / EUR, bật “Viết hoa chữ đầu” hoặc “Thêm chữ chẵn” tùy loại chứng từ bạn đang làm.",
+    body: "Chọn Tiếng Việt hoặc English, đơn vị VNĐ / USD / EUR và các tùy chọn viết hoa, thêm chữ “chẵn”.",
   },
   {
     icon: ClipboardCopy,
     title: "Bước 3 – Copy hoặc tải Excel",
-    body: "Bấm “Copy câu chữ” để dán vào phiếu thu, phiếu chi, hợp đồng. Với danh sách dài, bấm “Copy bảng” hoặc tải file Excel có sẵn cột số tiền và cột bằng chữ.",
+    body: "Bấm “Copy câu chữ” để dán vào chứng từ, hoặc copy bảng / tải Excel cho danh sách dài.",
   },
 ];
 
 const READING_RULES = [
-  "Số 5 ở hàng đơn vị sau “mười”, “hai mươi”… đọc là “lăm” (15 = mười lăm, 25 = hai mươi lăm).",
-  "Số 1 ở hàng đơn vị sau hàng chục lớn hơn 1 đọc là “mốt” (21 = hai mươi mốt, 101 = một trăm lẻ một).",
-  "Số 4 sau hàng chục lớn hơn 1 đọc là “tư” (24 = hai mươi tư) theo cách đọc quen thuộc trên chứng từ.",
-  "Nhóm số ở giữa được đọc đủ hàng trăm, ví dụ 1.005 = “một nghìn không trăm lẻ năm”.",
-  "Phần lẻ sau dấu phẩy được đọc sau chữ “phẩy”, ví dụ 1.234,5 = “một nghìn hai trăm ba mươi tư phẩy năm”.",
+  "Số 5 sau “mười”, “hai mươi”… đọc là “lăm” (15 = mười lăm).",
+  "Số 1 sau hàng chục lớn hơn 1 đọc là “mốt” (21 = hai mươi mốt).",
+  "Số 4 sau hàng chục lớn hơn 1 đọc là “tư” (24 = hai mươi tư).",
+  "Nhóm giữa đọc đủ hàng trăm (1.005 = một nghìn không trăm lẻ năm).",
+  "Phần lẻ đọc sau chữ “phẩy” (1.234,5 = … phẩy năm).",
 ];
 
 export default function NumberToWordsPage() {
@@ -149,8 +149,8 @@ export default function NumberToWordsPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-slate-600">
             Nhập <strong>12.500.000</strong> là ra ngay{" "}
-            <strong>“Mười hai triệu năm trăm nghìn đồng”</strong>. Hỗ trợ tiếng Việt và tiếng Anh,
-            đổi được cả cột số tiền dán từ Excel chỉ trong một lần bấm.
+            <strong>“Mười hai triệu năm trăm nghìn đồng”</strong>. Hỗ trợ Việt – Anh và đổi cả cột
+            số tiền dán từ Excel.
           </p>
           <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
             <li className="inline-flex items-center gap-1.5">
@@ -181,7 +181,7 @@ export default function NumberToWordsPage() {
             Cách đổi số tiền thành chữ trong 3 bước
           </h2>
           <p className="mt-2 text-slate-600">
-            Không cần cài phần mềm, không cần biết công thức Excel. Chỉ cần làm đúng ba bước sau.
+            Không cần cài phần mềm, không cần biết công thức Excel. Chỉ cần ba bước sau.
           </p>
 
           <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -201,38 +201,19 @@ export default function NumberToWordsPage() {
               Quy tắc đọc số tiền trên chứng từ
             </h2>
             <p>
-              Trong kế toán, số tiền bằng chữ là phần không thể thiếu trên phiếu thu, phiếu chi, ủy
-              nhiệm chi, hợp đồng và hóa đơn. Câu chữ giúp đối chiếu khi con số bị mờ hoặc bị sửa,
-              đồng thời hạn chế tranh chấp về số tiền thanh toán. Tuy nhiên, cách đọc tiếng Việt có
-              vài quy ước riêng mà nếu viết theo kiểu “đọc từng chữ số” sẽ sai chuẩn.
+              Số tiền bằng chữ giúp đối chiếu khi con số bị mờ hoặc bị sửa. Công cụ áp dụng các quy
+              tắc đọc quen thuộc trên chứng từ:
             </p>
-            <p>Công cụ đang áp dụng các quy tắc đọc quen thuộc sau:</p>
             <ul>
               {READING_RULES.map((rule) => (
                 <li key={rule}>{rule}</li>
               ))}
             </ul>
-
-            <h3>Đơn vị tiền và chữ “chẵn”</h3>
             <p>
-              Với đồng Việt Nam, câu chữ thường kết thúc bằng “đồng”. Khi số tiền là số tròn, không
-              có phần lẻ, nhiều đơn vị thêm chữ “chẵn” thành “đồng chẵn” để khẳng định không thiếu
-              phần lẻ. Bạn có thể bật tùy chọn này nếu chứng từ của công ty yêu cầu. Với USD và EUR,
-              công cụ đọc theo đơn vị tương ứng, và bản tiếng Anh đọc phần lẻ theo kiểu “point” như
-              thông lệ quốc tế.
-            </p>
-
-            <h3>Đổi hàng loạt cho bảng lương, bảng kê</h3>
-            <p>
-              Nếu bạn có cả cột số tiền trong Excel, đừng gõ lại từng dòng. Hãy chuyển sang thẻ “Dán
-              cả cột từ Excel”, copy cột số tiền rồi dán vào khung. Công cụ đổi tất cả các dòng và
-              cho bạn copy ngược lại thành ba cột STT – Số tiền – Bằng chữ. Dán vào Excel là xong,
-              không phải chỉnh định dạng.
-            </p>
-            <p>
-              Với dữ liệu quan trọng như hợp đồng hoặc chứng từ thanh toán, bạn nên kiểm tra lại câu
-              chữ một lần trước khi ký. BinnaKit là công cụ hỗ trợ soạn thảo, không thay thế trách
-              nhiệm kiểm tra của người lập chứng từ.
+              Với VNĐ, câu chữ kết thúc bằng “đồng”; có thể thêm “chẵn” nếu chứng từ yêu cầu. Với
+              USD và EUR, công cụ đọc theo đơn vị tương ứng, bản tiếng Anh đọc phần lẻ theo kiểu
+              “point”. Nếu có cả cột số tiền trong Excel, chuyển sang thẻ “Dán cả cột từ Excel” để
+              đổi hàng loạt và copy ngược lại.
             </p>
           </div>
         </section>
@@ -260,7 +241,7 @@ export default function NumberToWordsPage() {
             Đổi số tiền cho chứng từ ngay
           </h2>
           <p className="mx-auto mt-1 max-w-xl text-sm leading-6 text-brand-800">
-            Nhập số tiền ở phía trên, hoặc dán cả cột từ Excel nếu bạn đang làm bảng lương, bảng kê.
+            Nhập số tiền ở phía trên hoặc dán cả cột từ Excel.
           </p>
           <a
             href="#bat-dau"

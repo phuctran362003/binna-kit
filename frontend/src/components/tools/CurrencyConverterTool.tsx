@@ -315,12 +315,12 @@ export function CurrencyConverterTool() {
           </div>
 
           {amountWords ? (
-            <p className="mt-2 text-sm leading-6 text-slate-500">
+            <p className="mt-2 text-sm text-slate-500">
               <span className="font-semibold text-slate-600">Đọc là:</span> {amountWords}
             </p>
           ) : (
             <p className="mt-2 text-sm text-slate-400">
-              Gõ số tiền, công cụ tự thêm dấu chấm phân cách nghìn.
+              Gõ số tiền, công cụ tự thêm dấu chấm.
             </p>
           )}
         </div>
@@ -366,7 +366,7 @@ export function CurrencyConverterTool() {
 
           {result === null ? (
             <p className="mt-4 text-center text-sm text-slate-400">
-              Nhập số tiền ở trên, kết quả quy đổi sẽ hiện ra ngay tại đây.
+              Nhập số tiền ở trên để xem kết quả.
             </p>
           ) : (
             <>
@@ -579,9 +579,7 @@ export function CurrencyConverterTool() {
           <div className="mt-3 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <p>
-              Bấm “Copy bảng để dán vào Excel” rồi mở Excel nhấn Ctrl + V là có ngay bảng quy đổi,
-              kèm cột đọc số tiền bằng chữ. Tỷ giá chỉ mang tính tham khảo, bạn nên đối chiếu tỷ giá
-              ngân hàng khi hạch toán.
+              Bấm “Copy bảng để dán vào Excel” rồi nhấn Ctrl + V. Tỷ giá chỉ mang tính tham khảo.
             </p>
           </div>
         </section>

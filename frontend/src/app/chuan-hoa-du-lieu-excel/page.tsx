@@ -58,30 +58,30 @@ const STEPS = [
   {
     icon: FileSpreadsheet,
     title: "Bước 1 – Đưa dữ liệu vào",
-    body: "Copy nguyên bảng trong Excel rồi dán vào khung, hoặc kéo thả file .xlsx / .csv. Dòng đầu tiên nên là tên cột để công cụ biết cột nào là tên, điện thoại, mã số thuế hay ngày tháng.",
+    body: "Dán bảng từ Excel hoặc kéo thả file .xlsx / .csv. Dòng đầu nên là tên cột để công cụ biết cột nào cần sửa.",
   },
   {
     icon: Wand2,
     title: "Bước 2 – Chọn việc cần sửa",
-    body: "Bật/tắt từng nhóm làm sạch: lỗi font TCVN3 – VNI, khoảng trắng thừa, tên riêng, số điện thoại, mã số thuế, ngày tháng và dòng trống. Kết quả cập nhật ngay khi bạn đổi lựa chọn.",
+    body: "Bật/tắt từng nhóm: lỗi font, khoảng trắng, tên riêng, số điện thoại, mã số thuế, ngày tháng… Kết quả cập nhật ngay.",
   },
   {
     icon: CheckCircle2,
     title: "Bước 3 – Duyệt lỗi và tải về",
-    body: "Bảng “Duyệt lỗi” liệt kê từng gợi ý sửa. Bấm “Chấp nhận” để áp dụng (ô sẽ tô vàng) hoặc “Bỏ qua” để giữ nguyên; dùng “Chọn tất cả” để duyệt nhanh các lỗi vị trí dấu. Sau đó copy bảng hoặc tải Excel, kèm sheet “Thay doi” ghi lại mọi thay đổi.",
+    body: "Bấm “Chấp nhận” hoặc “Bỏ qua” từng gợi ý, hoặc “Chọn tất cả”. Sau đó copy bảng hoặc tải Excel có kèm sheet “Thay doi”.",
   },
 ];
 
 const FIXED_ITEMS = [
-  "Chữ Việt bị lỗi font TCVN3 (ABC, .VnTime) hoặc VNI-Windows chuyển về Unicode",
-  "Khoảng trắng thừa ở đầu, cuối ô và nhiều khoảng trắng liền nhau",
-  "Tên riêng viết hoa lung tung được đưa về dạng “Nguyễn Văn An”",
-  "Số điện thoại có gạch nối, khoảng trắng hoặc đầu số +84",
-  "Mã số thuế 10 số và 13 số được nhóm lại cho dễ đọc",
-  "Ngày tháng nhiều kiểu (1990-05-12, 12.5.90, 2024/3/8…) về DD/MM/YYYY",
-  "Vị trí dấu tiếng Việt lệch kiểu (hòa / hoà, thúy / thuỷ, khỏe / khoẻ…) được đưa về một kiểu bạn chọn",
-  "Nghi ngờ sai dấu tên riêng: các tên giống nhau khi bỏ dấu nhưng khác dấu thanh (Đỗ / Đổ) được gom để duyệt",
-  "Dòng trống nằm giữa bảng được loại bỏ",
+  "Chữ lỗi font TCVN3 (ABC, .VnTime) hoặc VNI-Windows về Unicode",
+  "Khoảng trắng thừa ở đầu, cuối ô và giữa các từ",
+  "Tên riêng về dạng “Nguyễn Văn An”",
+  "Số điện thoại bỏ gạch nối, đổi +84 thành 0",
+  "Mã số thuế 10 số và 13 số được nhóm lại",
+  "Ngày tháng về DD/MM/YYYY",
+  "Vị trí dấu tiếng Việt về một kiểu bạn chọn (hòa / hoà)",
+  "Tên giống nhau khi bỏ dấu nhưng khác dấu thanh (Đỗ / Đổ) được gom để duyệt",
+  "Dòng trống giữa bảng được loại bỏ",
 ];
 
 export default function CleanExcelPage() {
@@ -160,8 +160,8 @@ export default function CleanExcelPage() {
             Làm sạch dữ liệu Excel trong một lần bấm
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-slate-600">
-            Chữ Việt bị lỗi font, ngày tháng lộn xộn, tên viết hoa lung tung, số điện thoại có gạch
-            nối… BinnaKit tự nhận diện và sửa hàng loạt, trả về bảng sạch để bạn copy hoặc tải Excel.
+            Chữ lỗi font, ngày tháng lộn xộn, tên viết hoa lung tung, số điện thoại có gạch nối…
+            BinnaKit tự sửa hàng loạt và trả về bảng sạch để copy hoặc tải Excel.
           </p>
           <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
             <li className="inline-flex items-center gap-1.5">
@@ -195,6 +195,7 @@ export default function CleanExcelPage() {
             Không cần cài phần mềm, không cần viết công thức. Chỉ cần dán bảng và chọn việc cần sửa.
           </p>
 
+
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {STEPS.map((step) => (
               <article key={step.title} className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -211,81 +212,33 @@ export default function CleanExcelPage() {
             <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-slate-900">
               Những lỗi dữ liệu quen thuộc được sửa tự động
             </h2>
-            <p>
-              Dữ liệu xuất từ phần mềm cũ, file Excel chuyển qua nhiều đời máy tính hoặc bảng nhập
-              tay thường mắc cùng một nhóm lỗi. Công cụ tập trung xử lý các lỗi phổ biến nhất:
-            </p>
+            <p>Dữ liệu xuất từ phần mềm cũ hoặc nhập tay thường mắc các lỗi phổ biến sau:</p>
             <ul>
               {FIXED_ITEMS.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-
-            <h3>Vì sao chữ Việt lại bị lỗi font?</h3>
             <p>
-              Trước khi Unicode phổ biến, phần mềm Việt dùng các bảng mã TCVN3 (thường đi với font
-              ABC, .VnTime) hoặc VNI-Windows. Mỗi bảng mã vẽ dấu tiếng Việt bằng những ký tự Latin
-              khác, nên khi mở bằng font Unicode, chữ “Cộng hoà” biến thành “Céng hoµ” hoặc
-              “Nguyễn” thành “Nguyeãn”. Nếu sửa tay từng ô thì rất dễ sót, nhất là với danh sách
-              hàng nghìn dòng.
+              Công cụ đọc tên cột để sửa đúng chỗ: cột “tên”, “họ” được chuẩn hóa tên riêng; cột
+              “điện thoại”, “sđt” được nhóm số; cột “mã số thuế” giữ đúng 10 hoặc 13 chữ số; cột
+              “ngày” đưa về DD/MM/YYYY. Các cột còn lại chỉ được xóa khoảng trắng thừa.
             </p>
             <p>
-              Công cụ đọc toàn bộ bảng, chấm điểm các ký tự đặc trưng để đoán bảng mã cũ, rồi chuyển
-              từng ô về Unicode. Những ô đã đúng tiếng Việt được giữ nguyên, nên bạn không phải lo
-              trộn lẫn hai bảng mã.
-            </p>
-
-            <h3>Dựa vào tên cột để sửa đúng chỗ</h3>
-            <p>
-              Không phải cột nào cũng nên “viết hoa chữ đầu” hay “bỏ số 0”. Vì vậy công cụ đọc tên cột
-              trước: cột có chữ “tên”, “họ” được chuẩn hóa tên riêng; cột “điện thoại”, “sđt” được
-              nhóm số; cột “mã số thuế”, “MST” được giữ đúng 10 hoặc 13 chữ số; cột “ngày” được đưa
-              về DD/MM/YYYY. Các cột còn lại chỉ được xóa khoảng trắng thừa, không bị đổi nội dung.
-            </p>
-
-            <h3>Kiểm tra lại trước khi dùng dữ liệu</h3>
-            <p>
-              Mọi ô bị sửa đều được tô vàng và có ghi chú nội dung cũ, cả trên màn hình lẫn trong
-              file Excel tải về. Bạn nên xem qua các ô này, đặc biệt là mã số thuế và ngày tháng,
-              trước khi nhập vào phần mềm kế toán hoặc gửi cho đối tác. BinnaKit là công cụ hỗ trợ
-              làm sạch dữ liệu, không thay thế bước kiểm tra nghiệp vụ của bạn.
-            </p>
-
-            <h3>Vì sao cần thống nhất vị trí dấu tiếng Việt?</h3>
-            <p>
-              Với các vần oa, oe, uy, tiếng Việt đang tồn tại song song hai cách đặt dấu: kiểu cũ
-              viết “hòa”, “thúy”, “khỏe”, “tỏa”, “xóa” (dấu nằm ở nguyên âm đầu), còn kiểu mới
-              viết “hoà”, “thuỷ”, “khoẻ”, “toả”, “xoá” (dấu nằm ở nguyên âm chính). Nhìn bằng mắt
-              gần như giống nhau nhưng Excel coi đây là hai chuỗi khác nhau. Hậu quả là Remove
-              Duplicates không gom được dòng trùng, VLOOKUP hoặc XLOOKUP trả về #N/A, còn SUMIFS
-              cộng thiếu chỉ vì một ô ghi “Hòa” còn ô kia ghi “Hoà”.
+              Với vần oa, oe, uy, tiếng Việt có hai cách đặt dấu: “hòa” (kiểu cũ) và “hoà” (kiểu
+              mới). Excel coi đây là hai chuỗi khác nhau nên lọc trùng, VLOOKUP hay SUMIFS dễ sai.
+              Công cụ đưa các từ về một kiểu bạn chọn; từng gợi ý hiện trong bảng “Duyệt lỗi” để bạn
+              chấp nhận, bỏ qua hoặc chọn tất cả.
             </p>
             <p>
-              Công cụ quét toàn bộ ô văn bản, đưa các từ về đúng một kiểu do bạn chọn (Kiểu cũ hoặc
-              Kiểu mới) mà không đổi chữ cái hay nội dung. Kết quả không tự động ghi đè: từng gợi
-              ý hiện trong bảng “Duyệt lỗi” để bạn bấm Chấp nhận, Bỏ qua hoặc Chọn tất cả. Chỉ ô
-              được chấp nhận mới tô vàng và ghi vào sheet “Thay doi”.
+              Với cột Họ tên hoặc Tên công ty, công cụ so khớp không dấu để tìm các tên giống nhau
+              nhưng khác dấu thanh (Đỗ / Đổ) và gom vào bảng duyệt. Mọi ô được chấp nhận sẽ tô vàng
+              và ghi vào sheet “Thay doi” — hãy kiểm tra lại trước khi dùng dữ liệu.
             </p>
-
-            <h3>Soát nghi ngờ sai dấu tên riêng bằng khóa không dấu</h3>
             <p>
-              Với cột Họ và tên hoặc Tên công ty, công cụ bỏ toàn bộ dấu tiếng Việt để tạo một khóa
-              so khớp ngầm. Nếu hai dòng trở lên giống hệt nhau khi bỏ dấu nhưng khác dấu thanh —
-              chẳng hạn “Nguyễn Văn Đỗ” và “Nguyễn Văn Đổ” — nghĩa là nhiều khả năng một trong hai
-              bị gõ nhầm. Công cụ gom nhóm, chọn cách viết xuất hiện nhiều nhất làm chuẩn và đưa
-              các ô lệch vào bảng duyệt để bạn quyết định. Bạn nên đối chiếu với hồ sơ gốc trước
-              khi chấp nhận, vì đây chỉ là dấu hiệu nghi ngờ chứ chưa khẳng định ai đúng.
-            </p>
-
-            <h3>Quét AI thông minh: mặc định tắt, bạn chủ động bật</h3>
-            <p>
-              Công cụ luôn ưu tiên xử lý tại trình duyệt. Nếu muốn soát thêm các lỗi chính tả khó,
-              bạn có thể bật công tắc “Quét AI thông minh (Server)” rồi bấm quét. Khi đó, chỉ danh
-              sách cụm từ nghi ngờ đã phát hiện ở bước quét tại trình duyệt cùng tên cột mới được
-              gửi tới máy chủ AI; file gốc không được gửi, và các cột nhạy cảm như lương, số điện
-              thoại, mã số thuế hay CCCD bị loại khỏi yêu cầu. Nếu máy chủ chưa cấu hình hoặc mất
-              kết nối, công cụ hiện thông báo tiếng Việt và giữ nguyên kết quả quét tại trình duyệt
-              để bạn tiếp tục làm việc.
+              Công cụ luôn ưu tiên xử lý tại trình duyệt. Bạn có thể bật “Quét AI thông minh
+              (Server)” để soát thêm lỗi chính tả khó; khi đó chỉ các cụm từ nghi ngờ và tên cột
+              được gửi tới máy chủ AI, không gửi file gốc và bỏ qua các cột nhạy cảm như lương, số
+              điện thoại, mã số thuế, CCCD.
             </p>
           </div>
         </section>
@@ -310,11 +263,10 @@ export default function CleanExcelPage() {
             </span>
           </div>
           <h2 className="mt-3 text-lg font-bold text-brand-950">
-            Dọn sạch bảng dữ liệu của bạn ngay
+            Dọn sạch bảng dữ liệu ngay
           </h2>
           <p className="mx-auto mt-1 max-w-xl text-sm leading-6 text-brand-800">
-            Dán bảng từ Excel hoặc tải file .xlsx / .csv ở phía trên. Bấm “Dùng thử dữ liệu mẫu” nếu
-            bạn muốn xem trước cách công cụ sửa lỗi font TCVN3.
+            Dán bảng từ Excel hoặc tải file .xlsx / .csv ở phía trên.
           </p>
           <a
             href="#bat-dau"

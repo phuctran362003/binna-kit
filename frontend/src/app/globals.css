@@ -21,37 +21,143 @@ body {
 
 @keyframes hero-gradient-shift {
   0% {
-    background-position: 0% 50%, 0% 50%;
+    background-position: 0% 50%, 0% 50%, 0% 50%;
   }
   50% {
-    background-position: 100% 50%, 100% 50%;
+    background-position: 100% 50%, 100% 50%, 100% 50%;
   }
   100% {
-    background-position: 0% 50%, 0% 50%;
+    background-position: 0% 50%, 0% 50%, 0% 50%;
   }
 }
 
-/* Slow-moving emerald gradient behind the home hero. */
+@keyframes hero-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -12px, 0) scale(1.08);
+  }
+}
+
+@keyframes hero-title-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes hero-highlight-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Vivid emerald gradient with layered glows behind the home hero. */
 .hero-animated {
+  background-color: #03251c;
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(34, 189, 135, 0.4) 0%, transparent 42%),
+    radial-gradient(60% 80% at 14% 12%, rgba(52, 211, 153, 0.55) 0%, transparent 55%),
+    radial-gradient(50% 70% at 88% 85%, rgba(45, 212, 191, 0.45) 0%, transparent 55%),
+    radial-gradient(40% 55% at 50% 105%, rgba(16, 185, 129, 0.35) 0%, transparent 60%),
     linear-gradient(
       120deg,
-      #03251c 0%,
-      #073f30 28%,
-      #07543d 50%,
-      #0a6346 70%,
-      #03251c 100%
+      #021b14 0%,
+      #064e3b 25%,
+      #047857 48%,
+      #0d9488 70%,
+      #022c22 100%
     );
-  background-size: 140% 140%, 300% 300%;
-  background-position: 0% 50%, 0% 50%;
-  animation: hero-gradient-shift 18s ease-in-out infinite;
+  background-size: 140% 140%, 130% 130%, 120% 120%, 260% 260%;
+  background-position: 0% 50%, 100% 50%, 50% 100%, 0% 50%;
+  animation: hero-gradient-shift 16s ease-in-out infinite;
+}
+
+.hero-animated::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(28% 38% at 22% 30%, rgba(110, 231, 183, 0.28) 0%, transparent 70%),
+    radial-gradient(26% 36% at 78% 68%, rgba(94, 234, 212, 0.22) 0%, transparent 70%);
+  filter: blur(8px);
+  animation: hero-glow-pulse 9s ease-in-out infinite;
+}
+
+.hero-animated::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 15%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 15%, transparent 78%);
+}
+
+.hero-animated > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-title-line {
+  display: block;
+  animation: hero-title-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-title-highlight {
+  background-image: linear-gradient(
+    100deg,
+    #d1fae5 0%,
+    #6ee7b7 28%,
+    #ffffff 48%,
+    #5eead4 68%,
+    #d1fae5 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-title-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both,
+    hero-highlight-shimmer 6s ease-in-out 0.9s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-animated {
+  .hero-animated,
+  .hero-animated::before,
+  .hero-title-line,
+  .hero-title-highlight {
     animation: none;
-    background-position: 0% 50%, 0% 50%;
+  }
+
+  .hero-animated {
+    background-position: 0% 50%, 100% 50%, 50% 100%, 0% 50%;
+  }
+
+  .hero-title-line,
+  .hero-title-highlight {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }
 

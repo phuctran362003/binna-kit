@@ -55,29 +55,26 @@ const STEPS = [
   {
     icon: FileArchive,
     title: "Bước 1 – Chọn file hóa đơn",
-    body: "Kéo thả các file .xml hoặc file nén .zip tải từ cổng Thuế vào khung phía trên. Bạn có thể chọn nhiều file cùng lúc, kéo cả thư mục, hoặc bấm “Dùng thử với 3 hóa đơn mẫu” để xem trước kết quả.",
+    body: "Kéo thả file .xml hoặc .zip nhiều hóa đơn, hoặc bấm “Dùng thử dữ liệu mẫu”.",
   },
   {
     icon: ScanSearch,
     title: "Bước 2 – Kiểm tra bảng kê",
-    body: "Công cụ tự đọc từng hóa đơn, sắp xếp theo ngày lập và cộng sẵn dòng tổng cộng. Nếu có file lỗi hoặc không phải hóa đơn, hệ thống bỏ qua file đó và ghi rõ tên file để bạn kiểm tra lại.",
+    body: "Công cụ đọc từng hóa đơn, sắp theo ngày lập và cộng sẵn tổng tiền. File lỗi được bỏ qua kèm tên file.",
   },
   {
     icon: Download,
     title: "Bước 3 – Tải Excel hoặc copy",
-    body: "Bấm nút xanh lá “Tải file Excel (.xlsx)” để nhận bảng kê có sẵn tiêu đề, kẻ khung và định dạng số. Hoặc bấm “Copy bảng để dán vào Excel” rồi mở Excel và nhấn Ctrl + V.",
+    body: "Bấm “Tải file Excel (.xlsx)” hoặc “Copy bảng để dán vào Excel” rồi nhấn Ctrl + V.",
   },
 ];
 
 const EXTRACTED_FIELDS = [
-  "Ký hiệu hóa đơn và số hóa đơn (giữ nguyên số 0 ở đầu)",
-  "Ngày lập hóa đơn theo chuẩn DD/MM/YYYY",
-  "Tên và mã số thuế người bán",
-  "Tên người mua và mã số thuế người mua (nếu có)",
-  "Tiền hàng chưa thuế GTGT",
-  "Tiền thuế GTGT",
-  "Tổng tiền thanh toán",
-  "Trạng thái chữ ký số của hóa đơn",
+  "Ký hiệu và số hóa đơn (giữ nguyên số 0 ở đầu)",
+  "Ngày lập hóa đơn (DD/MM/YYYY)",
+  "Tên và mã số thuế người bán, người mua",
+  "Tiền hàng chưa thuế, thuế GTGT, tổng thanh toán",
+  "Trạng thái chữ ký số",
 ];
 
 export default function InvoiceXmlToolPage() {
@@ -157,9 +154,8 @@ export default function InvoiceXmlToolPage() {
             Gộp hàng loạt hóa đơn XML ra bảng kê Excel
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-slate-600">
-            Kéo thả hàng chục đến hàng trăm file hóa đơn điện tử <strong>.xml</strong> hoặc file nén{" "}
-            <strong>.zip</strong> tải từ cổng Thuế. BinnaKit đọc hết trong vài giây và trả về một
-            bảng kê Excel gọn gàng, có sẵn tổng tiền.
+            Kéo thả file hóa đơn điện tử <strong>.xml</strong> hoặc <strong>.zip</strong> tải từ
+            cổng Thuế, nhận về bảng kê Excel gọn gàng kèm tổng tiền.
           </p>
           <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
             <li className="inline-flex items-center gap-1.5">
@@ -192,7 +188,7 @@ export default function InvoiceXmlToolPage() {
             Cách gộp hóa đơn XML ra Excel trong 3 bước
           </h2>
           <p className="mt-2 text-slate-600">
-            Không cần cài phần mềm, không cần biết XML là gì. Bạn chỉ cần làm đúng ba bước sau.
+            Không cần cài phần mềm, không cần biết XML là gì. Chỉ cần làm ba bước sau.
           </p>
 
           <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -211,36 +207,16 @@ export default function InvoiceXmlToolPage() {
             <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-slate-900">
               Bảng kê gồm những thông tin nào?
             </h2>
-            <p>
-              Mỗi dòng trong bảng kê tương ứng với một hóa đơn. Công cụ tự bóc tách các trường quan
-              trọng nhất mà kế toán thường phải nhập tay:
-            </p>
+            <p>Mỗi dòng là một hóa đơn, gồm các trường kế toán thường phải nhập tay:</p>
             <ul>
               {EXTRACTED_FIELDS.map((field) => (
                 <li key={field}>{field}</li>
               ))}
             </ul>
-            <h3>Vì sao nên dùng công cụ thay vì mở từng file?</h3>
             <p>
-              Một file XML hóa đơn điện tử chỉ là dữ liệu có cấu trúc, mở bằng Excel thông thường sẽ
-              ra những dòng chữ khó đọc. Nếu mở từng file để chép sang bảng kê, bạn vừa mất thời gian
-              vừa dễ nhầm số hóa đơn hoặc nhầm tiền thuế. Công cụ đọc toàn bộ file trong một lượt,
-              giữ nguyên số 0 ở đầu số hóa đơn, tự cộng tổng và xếp theo ngày lập nên hạn chế tối đa
-              lỗi nhập tay.
-            </p>
-            <h3>Lưu ý khi đối chiếu hóa đơn điện tử</h3>
-            <p>
-              Hóa đơn điện tử theo Nghị định 123/2020 và Thông tư 78/2021 thường có hai bản: bản XML
-              (dữ liệu gốc dùng để kê khai) và bản PDF (bản hiển thị để đọc). Công cụ này đọc bản
-              XML, vì vậy bạn hãy tải file XML hoặc file ZIP chứa XML từ cổng Thuế, không dùng bản
-              PDF. Sau khi có bảng kê, nên đối chiếu nhanh số hóa đơn và tổng thanh toán với hóa đơn
-              gốc trước khi nhập vào phần mềm kế toán.
-            </p>
-            <p>
-              Trường “Chữ ký số” chỉ phản ánh việc file XML có chứa dữ liệu chữ ký hay không. Để
-              chắc chắn hóa đơn còn hiệu lực, bạn vẫn nên tra cứu trên cổng tra cứu hóa đơn của Tổng
-              cục Thuế. BinnaKit là công cụ hỗ trợ đọc và tổng hợp dữ liệu, không thay thế phần mềm
-              kê khai thuế chính thức.
+              Hóa đơn điện tử thường có bản XML (dữ liệu gốc) và bản PDF (để đọc). Hãy dùng file XML
+              hoặc ZIP chứa XML. Sau khi có bảng kê, nên đối chiếu nhanh số hóa đơn và tổng thanh toán
+              với hóa đơn gốc trước khi nhập vào phần mềm kế toán.
             </p>
           </div>
         </section>
@@ -266,11 +242,10 @@ export default function InvoiceXmlToolPage() {
             </span>
           </div>
           <h2 className="mt-3 text-lg font-bold text-brand-950">
-            Sẵn sàng gộp bảng kê hóa đơn của bạn?
+            Sẵn sàng gộp bảng kê hóa đơn?
           </h2>
           <p className="mx-auto mt-1 max-w-xl text-sm leading-6 text-brand-800">
-            Kéo thả file XML hoặc ZIP ở phía trên, hoặc dùng 3 hóa đơn mẫu để xem kết quả trước khi
-            làm với dữ liệu thật.
+            Kéo thả file XML hoặc ZIP ở phía trên để bắt đầu.
           </p>
           <a
             href="#bat-dau"

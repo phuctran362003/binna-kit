@@ -67,7 +67,26 @@ export function SiteFooter() {
           <p>
             © {year} {SITE.name}. Công cụ miễn phí cho cộng đồng văn phòng Việt.
           </p>
-          <p>Dữ liệu của bạn không bao giờ rời khỏi thiết bị.</p>
+          <nav aria-label="Thông tin website" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/gioi-thieu/" className="focus-ring rounded hover:text-white hover:underline">
+              Giới thiệu
+            </Link>
+            <Link href="/lien-he/" className="focus-ring rounded hover:text-white hover:underline">
+              Liên hệ
+            </Link>
+            <Link
+              href="/chinh-sach-bao-mat/"
+              className="focus-ring rounded hover:text-white hover:underline"
+            >
+              Chính sách bảo mật
+            </Link>
+            <Link
+              href="/dieu-khoan-su-dung/"
+              className="focus-ring rounded hover:text-white hover:underline"
+            >
+              Điều khoản sử dụng
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

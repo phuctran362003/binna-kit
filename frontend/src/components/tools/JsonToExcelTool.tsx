@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Braces,
-  CheckCircle2,
   ClipboardCopy,
   Download,
   FileSpreadsheet,
@@ -61,12 +60,12 @@ const MODE_ITEMS: {
   {
     id: "flat",
     title: "Mỗi dòng một bản ghi",
-    hint: "Giữ mỗi đơn hàng trên một dòng. Trường lồng nhau nối bằng dấu chấm, chi tiết món thành line_items.0.sku…",
+    hint: "Mỗi bản ghi một dòng; trường lồng nhau nối bằng dấu chấm.",
   },
   {
     id: "explode",
     title: "Tách chi tiết thành nhiều dòng",
-    hint: "Nhân bản thông tin đơn hàng theo từng món để cộng số lượng, doanh thu hoặc làm PivotTable.",
+    hint: "Nhân bản bản ghi theo từng mục để cộng tổng hoặc làm PivotTable.",
   },
 ];
 
@@ -348,10 +347,8 @@ export function JsonToExcelTool() {
             className="focus-ring mt-1.5 w-full resize-y rounded-2xl border border-slate-300 bg-white px-4 py-3 font-mono text-xs leading-6 text-slate-800 placeholder:text-slate-300 sm:text-sm"
           />
           <p className="mt-2 text-xs leading-5 text-slate-500">
-            Dán cả đoạn JSON bắt đầu bằng dấu <code className="font-mono">[</code> hoặc{" "}
-            <code className="font-mono">{"{"}</code>. Nếu JSON nằm trong trường{" "}
-            <code className="font-mono">data</code>, <code className="font-mono">items</code> hay{" "}
-            <code className="font-mono">results</code>, BinnaKit tự tìm danh sách chính.
+            BinnaKit tự tìm danh sách chính trong <code className="font-mono">data</code>,{" "}
+            <code className="font-mono">items</code> hay <code className="font-mono">results</code>.
           </p>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
             <button
@@ -420,9 +417,6 @@ export function JsonToExcelTool() {
           <div>
             <p className="font-semibold">JSON chưa đúng cú pháp</p>
             <p className="mt-1 leading-6">{parseError}</p>
-            <p className="mt-2 text-xs leading-5 text-rose-700">
-              Mẹo: bấm “Dùng thử dữ liệu đơn hàng mẫu” để xem một đoạn JSON đúng cú pháp.
-            </p>
           </div>
         </div>
       ) : null}
@@ -619,10 +613,6 @@ export function JsonToExcelTool() {
           {result.rows.length > 0 ? (
             <>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-brand-600" aria-hidden="true" />
-                  Ô số được giữ đúng kiểu số để tính toán trong Excel
-                </span>
                 {result.rows.length > PREVIEW_LIMIT ? (
                   <span>
                     Đang xem {previewRows.length}/{result.rows.length} dòng đầu, file tải về có đủ dữ liệu.

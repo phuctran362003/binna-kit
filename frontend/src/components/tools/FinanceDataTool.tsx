@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   Banknote,
   Braces,
-  CheckCircle2,
   ClipboardCopy,
   Download,
   FileSpreadsheet,
@@ -70,12 +69,12 @@ const LAYOUT_ITEMS: {
   {
     id: "flat",
     title: "Mỗi giao dịch một dòng",
-    hint: "Lặp thông tin tài khoản trên từng dòng, phù hợp để lọc, cộng tổng và làm PivotTable.",
+    hint: "Lặp thông tin tài khoản trên từng dòng, tiện lọc và làm PivotTable.",
   },
   {
     id: "nested",
     title: "Giữ phân cấp tài khoản",
-    hint: "Ghi thông tin tài khoản một lần ở dòng đầu, các giao dịch nằm bên dưới như một sao kê.",
+    hint: "Thông tin tài khoản ghi một lần ở dòng đầu, giao dịch nằm bên dưới.",
   },
 ];
 
@@ -366,11 +365,9 @@ export function FinanceDataTool() {
             className="focus-ring mt-1.5 w-full resize-y rounded-2xl border border-slate-300 bg-white px-4 py-3 font-mono text-xs leading-6 text-slate-800 placeholder:text-slate-300 sm:text-sm"
           />
           <p className="mt-2 text-xs leading-5 text-slate-500">
-            BinnaKit tự tìm danh sách giao dịch trong các trường{" "}
-            <code className="font-mono">transactions</code>, <code className="font-mono">entries</code>,{" "}
-            <code className="font-mono">payments</code> hoặc thẻ XML{" "}
-            <code className="font-mono">Ntry</code>. Thông tin tài khoản và tiền tệ đi kèm được giữ
-            lại trên từng dòng.
+            Tự tìm giao dịch trong <code className="font-mono">transactions</code>,{" "}
+            <code className="font-mono">entries</code>, <code className="font-mono">payments</code>{" "}
+            hoặc thẻ <code className="font-mono">Ntry</code>.
           </p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <button type="button" onClick={() => loadSample("json")} className="btn-soft px-3.5 py-2 text-xs">
@@ -444,9 +441,6 @@ export function FinanceDataTool() {
           <div>
             <p className="font-semibold">Chưa đọc được dữ liệu</p>
             <p className="mt-1 leading-6">{parseError}</p>
-            <p className="mt-2 text-xs leading-5 text-rose-700">
-              Mẹo: bấm “Dùng thử JSON ngân hàng mẫu” để xem một file đúng cấu trúc.
-            </p>
           </div>
         </div>
       ) : null}
@@ -667,10 +661,6 @@ export function FinanceDataTool() {
           {result.flatRows.length > 0 ? (
             <>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-brand-600" aria-hidden="true" />
-                  Số tiền, số dư được giữ đúng kiểu số để cộng trừ trong Excel
-                </span>
                 {result.flatRows.length > PREVIEW_LIMIT ? (
                   <span>
                     Đang xem tối đa {previewRows.length} dòng đầu, file tải về có đủ dữ liệu.

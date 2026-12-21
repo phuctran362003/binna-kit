@@ -59,17 +59,17 @@ const STEPS = [
   {
     icon: Banknote,
     title: "Bước 1 – Nhập số tiền",
-    body: "Gõ số tiền cần đổi, công cụ tự thêm dấu chấm phân cách nghìn. Bạn có thể dán số tiền copy từ Excel, hóa đơn hoặc báo giá để khỏi gõ lại.",
+    body: "Gõ số tiền cần đổi, công cụ tự thêm dấu chấm phân cách nghìn. Có thể dán số từ Excel.",
   },
   {
     icon: ArrowRightLeft,
     title: "Bước 2 – Chọn hai đơn vị tiền",
-    body: "Chọn đơn vị tiền nguồn và đơn vị tiền đích, hoặc bấm nút đổi chiều ở giữa. Kết quả hiện ngay, kèm phiên âm đọc số tiền bằng chữ tiếng Việt và tỷ giá một đơn vị theo cả hai chiều.",
+    body: "Chọn đơn vị nguồn và đích, hoặc bấm nút đổi chiều. Kết quả hiện ngay kèm phiên âm bằng chữ.",
   },
   {
     icon: ClipboardCopy,
     title: "Bước 3 – Copy hoặc tải Excel",
-    body: "Bấm nút biểu tượng copy cạnh số tiền hoặc cạnh phần đọc bằng chữ để dán vào báo giá, hợp đồng, phiếu thu. Với bảng quy đổi nhiều đồng tiền, bấm “Copy bảng” hoặc tải file Excel có sẵn tỷ giá, cột đọc bằng chữ và ngày cập nhật.",
+    body: "Copy số tiền hoặc phần đọc bằng chữ, hoặc copy bảng / tải Excel cho bảng quy đổi nhiều đồng tiền.",
   },
 ];
 
@@ -146,9 +146,8 @@ export default function CurrencyConverterPage() {
             Quy đổi tiền tệ nhanh, miễn phí
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-slate-600">
-            Nhập <strong>1.000 USD</strong> là biết ngay được bao nhiêu <strong>VNĐ</strong>, kèm
-            phiên âm đọc số tiền bằng chữ tiếng Việt và bảng quy đổi sang 14 đồng tiền khác. Bạn có
-            thể nhập đúng tỷ giá ngân hàng của mình để hạch toán cho chuẩn.
+            Nhập <strong>1.000 USD</strong> là biết ngay bao nhiêu <strong>VNĐ</strong>, kèm phiên âm
+            bằng chữ và bảng quy đổi sang 14 đồng tiền khác. Có thể nhập tỷ giá ngân hàng của bạn.
           </p>
           <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
             <li className="inline-flex items-center gap-1.5">
@@ -179,7 +178,7 @@ export default function CurrencyConverterPage() {
             Cách quy đổi tiền tệ trong 3 bước
           </h2>
           <p className="mt-2 text-slate-600">
-            Không cần cài ứng dụng ngân hàng, không cần đăng ký. Chỉ cần làm đúng ba bước sau.
+            Không cần cài ứng dụng ngân hàng, không cần đăng ký. Chỉ cần ba bước sau.
           </p>
 
           <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -199,70 +198,21 @@ export default function CurrencyConverterPage() {
               Quy đổi ngoại tệ sao cho đúng khi làm việc
             </h2>
             <p>
-              Nhân viên kế toán, thu mua và sale admin ở Việt Nam gặp ngoại tệ gần như mỗi ngày: báo
-              giá của nhà cung cấp nước ngoài, hóa đơn dịch vụ quốc tế, hợp đồng thanh toán bằng USD
-              hoặc EUR, phí bản quyền phần mềm, tiền lương chuyên gia. Việc quy đổi nhanh giúp bạn
-              lên dự toán, so sánh báo giá và giải thích con số cho sếp mà không phải mở nhiều ứng
-              dụng.
+              Công cụ tính trực tiếp giữa hai đồng tiền bất kỳ, không bắt đổi vòng qua USD, và hiển
+              thị luôn số tiền đó quy ra tất cả đồng tiền đang hỗ trợ để bạn tiện đối chiếu.
             </p>
             <p>
-              Công cụ này tính trực tiếp giữa hai đồng tiền bất kỳ, không bắt bạn đổi vòng qua USD.
-              Ví dụ chọn EUR → VNĐ, kết quả được tính bằng tỷ giá EUR/VNĐ; chọn JPY → USD cũng cho ra
-              đúng tỷ giá chéo. Bảng bên dưới hiển thị luôn số tiền đó quy ra tất cả đồng tiền đang
-              hỗ trợ để bạn tiện đối chiếu.
-            </p>
-
-            <h3>Tỷ giá tham khảo và tỷ giá ngân hàng khác nhau thế nào?</h3>
-            <p>
-              Bảng tỷ giá trên trang được lấy tự động từ nguồn dữ liệu công khai mỗi khi bạn mở công
-              cụ, kèm ngày cập nhật hiển thị ngay phía trên ô nhập tiền. Đây là tỷ giá tham khảo để
-              tính nhanh, không phải tỷ giá giao dịch trực tuyến. Khi hạch toán, mỗi ngân hàng và mỗi
-              doanh nghiệp lại dùng tỷ giá mua/bán, tỷ giá ghi sổ hoặc tỷ giá xuất quỹ khác nhau, cộng
-              thêm phí chuyển đổi. Vì vậy con số trên ứng dụng ngân hàng có thể lệch vài đồng so với
-              kết quả ở đây.
+              Tỷ giá trên trang được lấy tự động từ nguồn công khai mỗi khi mở công cụ, kèm ngày cập
+              nhật. Đây là tỷ giá tham khảo, không phải tỷ giá giao dịch trực tuyến. Khi hạch toán,
+              mỗi ngân hàng dùng tỷ giá mua/bán khác nhau, nên con số có thể lệch vài đồng. Bạn có
+              thể bật <strong>“Dùng tỷ giá tự nhập”</strong> để tính theo đúng tỷ giá ngân hàng của
+              mình. Nếu mất mạng, công cụ tự chuyển sang bảng dự phòng và vẫn hoạt động bình thường.
             </p>
             <p>
-              Để xử lý chuyện này, công cụ có ô <strong>“Dùng tỷ giá tự nhập”</strong>. Bạn chỉ cần
-              gõ tỷ giá theo hướng <em>1 đơn vị tiền nguồn bằng bao nhiêu đơn vị tiền đích</em>, ví dụ
-              1 USD = 26.350 VNĐ. Toàn bộ kết quả và bảng quy đổi sẽ tính theo đúng con số bạn nhập,
-              nên bạn có thể dùng tỷ giá trên bảng điện tử của ngân hàng mà không phải tính tay.
-            </p>
-
-            <h3>Tỷ giá cập nhật tự động, vẫn dùng được khi mất mạng</h3>
-            <p>
-              Khi mở trang, công cụ tự tải bảng tỷ giá mới nhất từ nguồn dữ liệu công khai, miễn phí.
-              Chỉ bảng tỷ giá được tải về, còn số tiền, bảng quy đổi và file Excel đều được tính ngay
-              trong trình duyệt — không có dữ liệu nào của bạn được gửi đi. Nếu mạng công ty chặn
-              nguồn tỷ giá, công cụ tự chuyển sang bảng dự phòng đi kèm và vẫn quy đổi bình thường; khi
-              cần số mới, bạn bấm “Làm mới tỷ giá” hoặc bật tỷ giá tự nhập để gõ tỷ giá đang áp dụng.
-            </p>
-
-            <h3>Quy đổi hàng loạt và lưu lại để đối chiếu</h3>
-            <p>
-              Bảng quy đổi nhanh cho bạn thấy cùng một số tiền đổi ra mọi đồng tiền. Nút “Copy bảng
-              để dán vào Excel” tạo sẵn các cột STT – Mã tiền – Tên đồng tiền – Tỷ giá – Số tiền –
-              Đọc bằng chữ, dán vào Excel là thành bảng tính. Nút “Tải bảng quy đổi Excel” tạo file
-              .xlsx có tiêu đề, kẻ khung, định dạng số và ghi rõ nguồn tỷ giá, ngày cập nhật để bạn
-              lưu vào hồ sơ.
-            </p>
-
-            <h3>Đọc số tiền quy đổi thành chữ để dán vào chứng từ</h3>
-            <p>
-              Dưới kết quả quy đổi, công cụ tự viết số tiền thành chữ tiếng Việt theo đúng cách đọc
-              trên hóa đơn, hợp đồng: ví dụ 9.380.339.786 VNĐ được đọc là “chín tỷ ba trăm tám mươi
-              triệu ba trăm ba mươi chín nghìn bảy trăm tám mươi sáu đồng”. Phần phiên âm dùng đúng
-              quy ước kế toán Việt Nam (“lẻ”, “mốt”, “tư”, “lăm”, “không trăm”) và làm tròn theo
-              đồng tiền đích, nên số tiền bằng chữ luôn khớp với con số hiển thị. Bạn bấm nút biểu
-              tượng copy cạnh phần đọc bằng chữ để dán nhanh vào phiếu thu, phiếu chi hoặc báo giá
-              mà không phải gõ lại.
-            </p>
-
-            <h3>Lưu ý khi dùng cho chứng từ và hạch toán</h3>
-            <p>
-              Kết quả quy đổi chỉ mang tính tham khảo. Với hóa đơn, hợp đồng hoặc bút toán quan trọng,
-              bạn nên dùng tỷ giá do ngân hàng hoặc chính sách kế toán của đơn vị quy định, và ghi rõ
-              tỷ giá áp dụng trên chứng từ. BinnaKit hỗ trợ tính nhanh, không thay thế trách nhiệm
-              kiểm tra của người lập chứng từ.
+              Bảng quy đổi nhanh cho phép copy hoặc tải Excel có tiêu đề, định dạng số, nguồn tỷ giá
+              và ngày cập nhật. Phần đọc bằng chữ dùng đúng quy ước kế toán Việt Nam và làm tròn theo
+              đồng tiền đích. Kết quả chỉ mang tính tham khảo; với chứng từ quan trọng, hãy dùng tỷ
+              giá do ngân hàng hoặc chính sách kế toán của đơn vị quy định.
             </p>
           </div>
         </section>
@@ -288,8 +238,7 @@ export default function CurrencyConverterPage() {
           </div>
           <h2 className="mt-3 text-lg font-bold text-brand-950">Quy đổi tiền ngay</h2>
           <p className="mx-auto mt-1 max-w-xl text-sm leading-6 text-brand-800">
-            Nhập số tiền ở phía trên, hoặc bật tỷ giá tự nhập nếu bạn cần dùng đúng tỷ giá ngân hàng
-            của công ty.
+            Nhập số tiền ở phía trên để bắt đầu.
           </p>
           <a
             href="#bat-dau"

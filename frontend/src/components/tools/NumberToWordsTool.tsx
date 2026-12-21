@@ -242,7 +242,7 @@ export function NumberToWordsTool() {
           />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-slate-500">
-              Gõ số bình thường, công cụ tự thêm dấu chấm phân cách nghìn.
+              Gõ số bình thường, công cụ tự thêm dấu chấm.
             </p>
             <button
               type="button"
@@ -285,7 +285,7 @@ export function NumberToWordsTool() {
               </>
             ) : (
               <p className="text-center text-sm text-slate-400">
-                Nhập số tiền ở trên, câu chữ sẽ hiện ra ngay tại đây.
+                Nhập số tiền ở trên để xem câu chữ.
               </p>
             )}
           </div>
@@ -363,8 +363,7 @@ export function NumberToWordsTool() {
           </div>
 
           <p className="mt-2 text-xs text-slate-500">
-            Mẹo: bạn có thể copy nguyên cột trong Excel rồi dán — kể cả dòng có chữ đi kèm như
-            “Tiền lương 15.000.000”.
+            Có thể dán nguyên cột từ Excel, kể cả dòng có chữ đi kèm như “Tiền lương 15.000.000”.
           </p>
 
           {converting ? (
@@ -402,8 +401,7 @@ export function NumberToWordsTool() {
                 <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <p>
-                    Có {batchResult.invalidCount} dòng không có số tiền. Bạn kiểm tra lại các dòng
-                    được tô vàng, các dòng còn lại vẫn đổi bình thường.
+                    Có {batchResult.invalidCount} dòng không có số tiền, các dòng còn lại vẫn đổi bình thường.
                   </p>
                 </div>
               ) : null}
@@ -470,10 +468,7 @@ export function NumberToWordsTool() {
               {batchResult.validCount > 0 ? (
                 <div className="mt-3 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <p>
-                    Bấm “Copy bảng để dán vào Excel” rồi mở Excel nhấn Ctrl + V là có ngay ba cột
-                    STT – Số tiền – Bằng chữ.
-                  </p>
+                  <p>Bấm “Copy bảng để dán vào Excel” rồi nhấn Ctrl + V để có ba cột STT – Số tiền – Bằng chữ.</p>
                 </div>
               ) : null}
             </section>
