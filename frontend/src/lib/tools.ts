@@ -563,6 +563,28 @@ export const TOOLS: ToolDefinition[] = [
     badge: COMING_SOON,
   },
   {
+    slug: "chuyen-word-pdf-sang-markdown",
+    title: "Chuyển Word & PDF sang Markdown",
+    description:
+      "Kéo thả file Word (.docx) hoặc PDF để nhận nội dung Markdown sạch: giữ tiêu đề, in đậm/nghiêng, danh sách và bảng, tải về .md hoặc copy dán ngay.",
+    category: "documents",
+    groups: ["office", "pdf"],
+    icon: "document",
+    available: true,
+    keywords: [
+      "word sang markdown",
+      "pdf sang markdown",
+      "docx sang markdown",
+      "chuyển word sang md",
+      "chuyển pdf sang md",
+      "word to markdown",
+      "pdf to markdown",
+      "docx to md",
+      "markdown",
+    ],
+    badge: "Word / PDF → MD",
+  },
+  {
     slug: "doi-so-thanh-chu",
     title: "Đổi số tiền thành chữ",
     description:

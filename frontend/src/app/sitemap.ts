@@ -50,6 +50,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${SITE.url}/chuyen-word-pdf-sang-markdown/`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
       url: `${SITE.url}/gioi-thieu/`,
       lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",

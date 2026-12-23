@@ -8,6 +8,7 @@ import { copyTextToClipboard } from "@/lib/download";
 type CopyToClipboardButtonProps = {
   getText: () => string | Promise<string>;
   label?: string;
+  successMessage?: string;
   className?: string;
   disabled?: boolean;
   size?: "sm" | "md";
@@ -20,6 +21,7 @@ const ERROR_MESSAGE = "Chưa copy được. Bạn thử bôi đen bảng rồi n
 export function CopyToClipboardButton({
   getText,
   label = "Copy để dán vào Excel",
+  successMessage = SUCCESS_MESSAGE,
   className,
   disabled = false,
   size = "md",
@@ -107,7 +109,7 @@ export function CopyToClipboardButton({
           {status === "copied" ? (
             <Check className="h-4 w-4 shrink-0 text-brand-400" aria-hidden="true" />
           ) : null}
-          {status === "copied" ? SUCCESS_MESSAGE : ERROR_MESSAGE}
+          {status === "copied" ? successMessage : ERROR_MESSAGE}
         </div>
       ) : null}
     </>
