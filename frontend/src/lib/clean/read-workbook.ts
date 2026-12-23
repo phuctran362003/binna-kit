@@ -1,3 +1,4 @@
+import type { Worksheet } from "exceljs";
 import { AbortedError, yieldToMain } from "@/lib/async";
 import { formatDateDdMmYyyy } from "@/lib/format";
 import { parsePastedTableAsync, readTextFile, type ParseTableOptions } from "./parse-table";
@@ -28,38 +29,30 @@ function toCellText(value: unknown): string {
   return String(value);
 }
 
-/** Read the first sheet of an .xlsx workbook (client-side, no upload). */
-export async function readTableFromFile(
-  file: File,
-  options: ParseTableOptions = {},
+export type WorkbookSheetInfo = {
+  name: string;
+  /** Raw row count as reported by ExcelJS (capped when reading). */
+  rowCount: number;
+  columnCount: number;
+};
+
+export type LoadedWorkbook = {
+  sheets: WorkbookSheetInfo[];
+  readSheet: (sheetName: string, options?: ParseTableOptions) => Promise<ParsedTable>;
+};
+
+/** Read one worksheet into a header row + data rows (client-side). */
+async function extractSheet(
+  sheet: Worksheet,
+  options: ParseTableOptions,
+  signal?: AbortSignal,
 ): Promise<ParsedTable> {
-  const name = file.name.toLowerCase();
-
-  if (name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".tsv")) {
-    const text = await readTextFile(file);
-    const table = await parsePastedTableAsync(text, options);
-    // Drop the raw text as soon as it has been parsed.
-    return table;
-  }
-
-  if (!name.endsWith(".xlsx") && !name.endsWith(".xlsm")) {
-    throw new UnsupportedFileError("unsupported");
-  }
-
-  const ExcelJS = (await import("exceljs")).default;
-  const buffer = await file.arrayBuffer();
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(buffer as unknown as ArrayBuffer);
-
-  const sheet = workbook.worksheets[0];
-  if (!sheet) throw new UnsupportedFileError("empty");
-
   const rows: string[][] = [];
   const lastRow = Math.min(sheet.rowCount, MAX_ROWS + 1);
   const lastColumn = Math.min(sheet.columnCount, MAX_COLUMNS);
 
   for (let rowIndex = 1; rowIndex <= lastRow; rowIndex += 1) {
-    if (options.signal?.aborted) throw new AbortedError();
+    if (signal?.aborted) throw new AbortedError();
 
     const row = sheet.getRow(rowIndex);
     const cells: string[] = [];
@@ -96,4 +89,54 @@ export async function readTableFromFile(
     rows: dataRows,
     droppedEmptyColumns: width - keep.length,
   };
+}
+
+/**
+ * Load an .xlsx workbook in memory and expose its sheets. Each sheet is parsed
+ * lazily on demand so multi-sheet files stay fast and only the chosen sheet is
+ * cleaned with the user's options.
+ */
+export async function loadWorkbookFile(file: File): Promise<LoadedWorkbook> {
+  const ExcelJS = (await import("exceljs")).default;
+  const buffer = await file.arrayBuffer();
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(buffer as unknown as ArrayBuffer);
+
+  const sheets: WorkbookSheetInfo[] = workbook.worksheets.map((sheet) => ({
+    name: sheet.name,
+    rowCount: sheet.rowCount,
+    columnCount: sheet.columnCount,
+  }));
+  if (!sheets.length) throw new UnsupportedFileError("empty");
+
+  return {
+    sheets,
+    readSheet: async (sheetName, options = {}) => {
+      const sheet = workbook.worksheets.find((candidate) => candidate.name === sheetName);
+      if (!sheet) throw new UnsupportedFileError("missing-sheet");
+      return extractSheet(sheet, options, options.signal);
+    },
+  };
+}
+
+/** Read the first sheet of an .xlsx workbook (client-side, no upload). */
+export async function readTableFromFile(
+  file: File,
+  options: ParseTableOptions = {},
+): Promise<ParsedTable> {
+  const name = file.name.toLowerCase();
+
+  if (name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".tsv")) {
+    const text = await readTextFile(file);
+    const table = await parsePastedTableAsync(text, options);
+    // Drop the raw text as soon as it has been parsed.
+    return table;
+  }
+
+  if (!name.endsWith(".xlsx") && !name.endsWith(".xlsm")) {
+    throw new UnsupportedFileError("unsupported");
+  }
+
+  const loaded = await loadWorkbookFile(file);
+  return loaded.readSheet(loaded.sheets[0].name, options);
 }

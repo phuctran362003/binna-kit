@@ -12,7 +12,12 @@ export const CLEAN_FAQ: CleanFaqItem[] = [
   {
     question: "File Excel của tôi có bị tải lên máy chủ không?",
     answer:
-      "Mặc định không. File .xlsx hoặc .csv được đọc trực tiếp trong trình duyệt bằng JavaScript và không có dữ liệu nào được gửi đi. Nếu bạn chủ động bật công tắc “Quét AI thông minh (Server)” và bấm quét, chỉ các cụm từ nghi ngờ cùng tên cột mới được gửi tới máy chủ AI; công cụ không gửi toàn bộ file và không gửi các cột nhạy cảm như lương, số điện thoại, mã số thuế hay CCCD.",
+      "Không. File .xlsx hoặc .csv được đọc trực tiếp trong trình duyệt bằng JavaScript và không có dữ liệu nào được gửi đi. Công cụ hoạt động hoàn toàn offline sau khi trang tải xong.",
+  },
+  {
+    question: "File Excel có nhiều sheet thì xử lý thế nào?",
+    answer:
+      "Công cụ đọc mọi sheet trong file .xlsx và hiện danh sách sheet để bạn chọn. Bạn bấm vào từng sheet để xem và làm sạch; mỗi sheet được lưu bộ tùy chọn riêng nên có thể chuẩn hóa khác nhau cho từng loại sheet (ví dụ sheet nhân sự khác sheet hóa đơn), rồi tải Excel cho từng sheet.",
   },
   {
     question: "Vì sao “hòa” và “hoà” làm Excel không khớp khi tra cứu?",

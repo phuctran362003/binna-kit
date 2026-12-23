@@ -105,7 +105,6 @@ export default function CleanExcelPage() {
         "Chuẩn hóa vị trí dấu tiếng Việt theo kiểu cũ hoặc kiểu mới",
         "Soát nghi ngờ sai dấu tên riêng theo khóa không dấu",
         "Duyệt từng gợi ý trước khi áp dụng, ô đã duyệt được tô vàng",
-        "Tùy chọn quét AI thông minh qua máy chủ, mặc định tắt",
         "Đọc trực tiếp file .xlsx và .csv trong trình duyệt",
         "Xuất Excel có tô màu các ô đã sửa",
       ],
@@ -235,10 +234,10 @@ export default function CleanExcelPage() {
               và ghi vào sheet “Thay doi” — hãy kiểm tra lại trước khi dùng dữ liệu.
             </p>
             <p>
-              Công cụ luôn ưu tiên xử lý tại trình duyệt. Bạn có thể bật “Quét AI thông minh
-              (Server)” để soát thêm lỗi chính tả khó; khi đó chỉ các cụm từ nghi ngờ và tên cột
-              được gửi tới máy chủ AI, không gửi file gốc và bỏ qua các cột nhạy cảm như lương, số
-              điện thoại, mã số thuế, CCCD.
+              File Excel có nhiều sheet nhưng mỗi sheet một kiểu dữ liệu? Công cụ liệt kê mọi sheet
+              trong file để bạn chọn từng sheet cần làm sạch. Bộ tùy chọn của mỗi sheet được lưu
+              riêng, nên bạn có thể chuẩn hóa khác nhau cho từng loại sheet rồi tải Excel từng sheet
+              một. Mọi xử lý đều diễn ra trong trình duyệt, không gửi file lên mạng.
             </p>
           </div>
         </section>

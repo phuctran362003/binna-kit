@@ -11,7 +11,6 @@ import {
   Languages,
   Loader2,
   RotateCcw,
-  ScanSearch,
   Sparkles,
   UploadCloud,
   X,
@@ -29,22 +28,25 @@ import { useClickFeedback } from "@/components/ui/useClickFeedback";
 import { TrustBadge } from "@/components/ui/TrustBadge";
 import { cn } from "@/lib/cn";
 import { cleanTableAsync, cleanTableToTsv } from "@/lib/clean/clean-table";
-import { requestAiSpellcheck } from "@/lib/clean/ai-spellcheck-client";
 import { exportCleanTableToExcel } from "@/lib/clean/export-excel";
 import { parsePastedTableAsync } from "@/lib/clean/parse-table";
-import { readTableFromFile } from "@/lib/clean/read-workbook";
+import {
+  loadWorkbookFile,
+  readTableFromFile,
+  type LoadedWorkbook,
+  type WorkbookSheetInfo,
+} from "@/lib/clean/read-workbook";
 import { SAMPLE_CLEAN_TSV } from "@/lib/clean/samples";
 import {
   applyReviewDecisions,
-  buildAiSpellcheckPayload,
   findSpellCandidates,
-  mergeAiSuggestions,
 } from "@/lib/clean/spellcheck";
 import {
   DEFAULT_CLEAN_OPTIONS,
   type CleanOptions,
   type CleanTableInput,
   type CleanTableResult,
+  type ParsedTable,
   type ReviewCandidateKind,
   type ReviewDecision,
   type TonePlacementStyle,
@@ -123,30 +125,23 @@ export function CleanExcelTool() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [decisions, setDecisions] = useState<Record<string, ReviewDecision>>({});
-  const [aiEnabled, setAiEnabled] = useState(false);
-  const [aiScanning, setAiScanning] = useState(false);
-  const [aiNotice, setAiNotice] = useState<{
-    tone: "info" | "success" | "warning";
-    text: string;
-  } | null>(null);
-  const [aiCorrections, setAiCorrections] = useState<
-    Record<string, { after: string; note?: string }>
-  >({});
+  const [sheetTabs, setSheetTabs] = useState<WorkbookSheetInfo[]>([]);
+  const [activeSheet, setActiveSheet] = useState<string | null>(null);
+  const [loadingSheet, setLoadingSheet] = useState<string | null>(null);
   const { isPending, run } = useClickFeedback<"clean" | "sample">();
   const dropzoneRef = useRef<HTMLDivElement>(null);
   const cleanToken = useRef(0);
-  const aiToken = useRef(0);
+  const workbookRef = useRef<LoadedWorkbook | null>(null);
+  const sheetCacheRef = useRef<Map<string, ParsedTable>>(new Map());
+  const optionsBySheetRef = useRef<Map<string, CleanOptions>>(new Map());
+  const fileNameRef = useRef<string>("");
 
   // Cleaning runs off the render path and in chunks so big sheets never freeze
   // the page. A newer source/option change cancels the previous run.
   useEffect(() => {
     const token = cleanToken.current + 1;
     cleanToken.current = token;
-    aiToken.current += 1;
     setDecisions({});
-    setAiCorrections({});
-    setAiNotice(null);
-    setAiScanning(false);
 
     if (!sourceTable) {
       setResult(null);
@@ -178,20 +173,8 @@ export function CleanExcelTool() {
     [result, options],
   );
 
-  const candidates = useMemo(
-    () =>
-      localCandidates.map((candidate) => {
-        const ai = aiCorrections[candidate.id];
-        if (!ai) return candidate;
-        return {
-          ...candidate,
-          after: ai.after,
-          kind: "ai" as const,
-          note: ai.note,
-        };
-      }),
-    [localCandidates, aiCorrections],
-  );
+  // AI spellcheck (server) is not part of this MVP; only the local scan runs.
+  const candidates = localCandidates;
 
   const finalResult = useMemo(
     () => (result ? applyReviewDecisions(result, candidates, decisions) : null),
@@ -212,7 +195,62 @@ export function CleanExcelTool() {
     [candidates, decisions],
   );
   const allAccepted = candidates.length > 0 && acceptedCount === candidates.length;
-  const aiCount = candidates.filter((candidate) => candidate.kind === "ai").length;
+
+  function clearWorkbook() {
+    workbookRef.current = null;
+    sheetCacheRef.current = new Map();
+    optionsBySheetRef.current = new Map();
+    fileNameRef.current = "";
+    setSheetTabs([]);
+    setActiveSheet(null);
+    setLoadingSheet(null);
+  }
+
+  async function showSheet(workbook: LoadedWorkbook, sheetName: string) {
+    setError(null);
+
+    let parsed = sheetCacheRef.current.get(sheetName);
+    if (!parsed) {
+      setLoadingSheet(sheetName);
+      try {
+        parsed = await workbook.readSheet(sheetName);
+        sheetCacheRef.current.set(sheetName, parsed);
+      } catch {
+        if (workbookRef.current !== workbook) return;
+        setError(
+          `Chưa đọc được sheet “${sheetName}”. Bạn kiểm tra lại file hoặc chọn sheet khác nhé.`,
+        );
+        return;
+      } finally {
+        if (workbookRef.current === workbook) setLoadingSheet(null);
+      }
+    }
+    if (workbookRef.current !== workbook) return;
+
+    setActiveSheet(sheetName);
+    if (!parsed.headers.length) {
+      setSourceTable(null);
+      setSourceLabel(null);
+      setError(`Sheet “${sheetName}” đang trống. Bạn chọn sheet khác nhé.`);
+      return;
+    }
+    setResult(null);
+    setSourceTable({ headers: parsed.headers, rows: parsed.rows });
+    setSourceLabel(
+      `${fileNameRef.current} › ${sheetName} · ${parsed.rows.length} dòng · ${parsed.headers.length} cột`,
+    );
+    setOptions(optionsBySheetRef.current.get(sheetName) ?? DEFAULT_CLEAN_OPTIONS);
+  }
+
+  async function selectSheet(sheetName: string) {
+    const workbook = workbookRef.current;
+    if (!workbook || loadingSheet) return;
+    if (activeSheet && activeSheet !== sheetName) {
+      optionsBySheetRef.current.set(activeSheet, options);
+    }
+    if (sheetName === activeSheet) return;
+    await showSheet(workbook, sheetName);
+  }
 
   async function applyPastedText(text: string) {
     const parsed = await parsePastedTableAsync(text);
@@ -221,6 +259,7 @@ export function CleanExcelTool() {
       setError("Chưa thấy dữ liệu trong khung dán. Bạn copy lại bảng từ Excel rồi dán vào nhé.");
       return;
     }
+    clearWorkbook();
     setError(null);
     setResult(null);
     setSourceTable({ headers: parsed.headers, rows: parsed.rows });
@@ -234,8 +273,29 @@ export function CleanExcelTool() {
     setBusy(true);
     setError(null);
     setReadPercent(null);
+    clearWorkbook();
 
     try {
+      const name = file.name.toLowerCase();
+      const isExcel = name.endsWith(".xlsx") || name.endsWith(".xlsm");
+
+      if (isExcel) {
+        const workbook = await loadWorkbookFile(file);
+        workbookRef.current = workbook;
+        sheetCacheRef.current = new Map();
+        optionsBySheetRef.current = new Map();
+        fileNameRef.current = file.name;
+        setSheetTabs(workbook.sheets);
+
+        // Pick the first sheet that looks like it has header + data rows.
+        const preferred =
+          workbook.sheets.find((sheet) => sheet.rowCount > 1 && sheet.columnCount > 0) ??
+          workbook.sheets[0];
+        setActiveSheet(preferred.name);
+        await showSheet(workbook, preferred.name);
+        return;
+      }
+
       const parsed = await readTableFromFile(file, {
         onProgress: (done, total) => setReadPercent(total > 0 ? Math.round((done / total) * 100) : null),
       });
@@ -250,6 +310,7 @@ export function CleanExcelTool() {
       setSourceTable({ headers: parsed.headers, rows: parsed.rows });
       setSourceLabel(`${file.name} · ${parsed.rows.length} dòng · ${parsed.headers.length} cột`);
     } catch {
+      clearWorkbook();
       setSourceTable(null);
       setError(
         "Chưa đọc được file này. BinnaKit nhận file .xlsx và .csv; với file .xls hoặc PDF, bạn mở bằng Excel rồi lưu lại thành .xlsx nhé.",
@@ -267,12 +328,14 @@ export function CleanExcelTool() {
     setPasteText(SAMPLE_CLEAN_TSV);
     setError(null);
     const parsed = await parsePastedTableAsync(SAMPLE_CLEAN_TSV);
+    clearWorkbook();
     setResult(null);
     setSourceTable({ headers: parsed.headers, rows: parsed.rows });
     setSourceLabel("Dữ liệu mẫu: bảng nhân sự lỗi font TCVN3 và tên dễ nhầm dấu");
   }
 
   function resetAll() {
+    clearWorkbook();
     setPasteText("");
     setSourceTable(null);
     setSourceLabel(null);
@@ -301,80 +364,6 @@ export function CleanExcelTool() {
       next[candidate.id] = "accepted";
     });
     setDecisions(next);
-  }
-
-  function toggleAi() {
-    const next = !aiEnabled;
-    setAiEnabled(next);
-    if (!next) {
-      aiToken.current += 1;
-      setAiScanning(false);
-      setAiCorrections({});
-      setAiNotice(null);
-    }
-  }
-
-  async function handleAiScan() {
-    if (!aiEnabled || !result || aiScanning) return;
-
-    const payload = buildAiSpellcheckPayload(result.headers, localCandidates);
-    if (!payload.items.length) {
-      setAiNotice({
-        tone: "info",
-        text: "Không có cụm từ nghi ngờ nào phù hợp để gửi lên máy chủ AI. Bạn vẫn có thể duyệt các gợi ý quét tại trình duyệt bên dưới.",
-      });
-      return;
-    }
-
-    const token = aiToken.current + 1;
-    aiToken.current = token;
-    setAiScanning(true);
-    setAiNotice(null);
-
-    const outcome = await requestAiSpellcheck(payload);
-    if (aiToken.current !== token) return;
-    setAiScanning(false);
-
-    if (!outcome.ok) {
-      const reason =
-        outcome.reason === "config"
-          ? "Máy chủ AI chưa sẵn sàng hoặc chưa được cấu hình khóa API."
-          : outcome.reason === "network"
-            ? "Chưa kết nối được máy chủ AI."
-            : "Máy chủ AI đang gặp sự cố tạm thời.";
-      setAiNotice({
-        tone: "warning",
-        text: `${reason} BinnaKit đã dùng kết quả quét tại trình duyệt để bạn tiếp tục duyệt lỗi.`,
-      });
-      return;
-    }
-
-    const merged = mergeAiSuggestions(result.headers, localCandidates, outcome.items);
-    const updated = merged.filter((candidate) => candidate.kind === "ai");
-    if (!updated.length) {
-      setAiNotice({
-        tone: "info",
-        text: "Máy chủ AI đã phản hồi nhưng chưa tìm thấy gợi ý mới. Bạn vẫn có thể duyệt các gợi ý quét tại trình duyệt bên dưới.",
-      });
-      return;
-    }
-
-    const nextCorrections: Record<string, { after: string; note?: string }> = {};
-    updated.forEach((candidate) => {
-      nextCorrections[candidate.id] = { after: candidate.after, note: candidate.note };
-    });
-    setAiCorrections(nextCorrections);
-    setDecisions((previous) => {
-      const next = { ...previous };
-      updated.forEach((candidate) => {
-        delete next[candidate.id];
-      });
-      return next;
-    });
-    setAiNotice({
-      tone: "success",
-      text: `AI đã gợi ý ${updated.length} chỗ cần sửa. Bạn bấm “Chấp nhận” để áp dụng hoặc “Bỏ qua” để giữ nguyên.`,
-    });
   }
 
   const displayResult = finalResult;
@@ -455,7 +444,7 @@ export function CleanExcelTool() {
             subtitle="Hoặc bấm vào khung để chọn file từ máy tính"
             accept=".xlsx,.xlsm,.csv,.txt,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
             formats={[".XLSX", ".CSV"]}
-            hint="Đọc sheet đầu tiên trong file, tối đa 5.000 dòng"
+            hint="Đọc được mọi sheet trong file .xlsx, tối đa 5.000 dòng mỗi sheet"
             busyLabel="Đang đọc file, bạn chờ một chút nhé..."
           />
           <div className="mt-3 flex flex-col items-center gap-4">
@@ -476,6 +465,62 @@ export function CleanExcelTool() {
           </div>
         </div>
       )}
+
+      {/* Multi-sheet picker (Excel files) */}
+      {sheetTabs.length > 1 ? (
+        <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span id="sheet-picker-label" className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Chọn sheet để làm sạch ({sheetTabs.length} sheet)
+            </span>
+            {loadingSheet ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-brand-700" role="status" aria-live="polite">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                Đang đọc sheet “{loadingSheet}”...
+              </span>
+            ) : null}
+          </div>
+          <div
+            role="tablist"
+            aria-labelledby="sheet-picker-label"
+            className="mt-2 flex flex-wrap gap-1.5"
+          >
+            {sheetTabs.map((sheet) => {
+              const selected = sheet.name === activeSheet;
+              return (
+                <button
+                  key={sheet.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  disabled={loadingSheet !== null}
+                  onClick={() => selectSheet(sheet.name)}
+                  className={cn(
+                    "focus-ring inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60",
+                    selected
+                      ? "border-brand-600 bg-brand-600 text-white shadow-sm"
+                      : "border-slate-300 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50",
+                  )}
+                >
+                  {sheet.name}
+                  <span
+                    className={cn(
+                      "text-[11px] font-normal",
+                      selected ? "text-brand-50" : "text-slate-400",
+                    )}
+                  >
+                    {Math.max(0, sheet.rowCount - 1)} dòng
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-xs leading-5 text-slate-500">
+            Mỗi sheet được lưu bộ tùy chọn làm sạch riêng — bạn có thể chọn chuẩn hóa khác nhau cho
+            từng loại sheet, rồi tải Excel cho từng sheet.
+          </p>
+        </div>
+      ) : null}
 
       {/* Options */}
       <fieldset className="mt-4">
@@ -523,84 +568,11 @@ export function CleanExcelTool() {
         ) : null}
       </fieldset>
 
-      {/* Optional AI scan (off by default) */}
+      {/* AI spellcheck (server) is disabled for the MVP — re-enable once a server endpoint exists.
       <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <label htmlFor="ai-spellcheck-switch" className="text-sm font-semibold text-slate-800">
-              Quét AI thông minh (Server)
-            </label>
-            <p className="mt-1 text-xs leading-5 text-slate-500">
-              Mặc định tắt. Khi bật, chỉ cụm từ nghi ngờ và tên cột được gửi tới máy chủ AI; bỏ qua
-              các cột lương, số điện thoại, MST, CCCD.
-            </p>
-          </div>
-          <button
-            id="ai-spellcheck-switch"
-            type="button"
-            role="switch"
-            aria-checked={aiEnabled}
-            aria-label="Quét AI thông minh (Server)"
-            onClick={toggleAi}
-            className={cn(
-              "focus-ring relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition",
-              aiEnabled
-                ? "border-brand-600 bg-brand-600"
-                : "border-slate-300 bg-slate-200 hover:bg-slate-300",
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "inline-block h-5 w-5 rounded-full bg-white shadow transition",
-                aiEnabled ? "translate-x-6" : "translate-x-1",
-              )}
-            />
-          </button>
-        </div>
-
-        {aiEnabled ? (
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={handleAiScan}
-              disabled={!result || cleaning || aiScanning}
-              aria-busy={aiScanning}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-300 bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {aiScanning ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <ScanSearch className="h-4 w-4" aria-hidden="true" />
-              )}
-              {aiScanning ? "Đang quét AI..." : "Quét AI thông minh"}
-            </button>
-            <span className="text-xs text-slate-500">Tối đa 80 cụm từ nghi ngờ mỗi lần quét.</span>
-          </div>
-        ) : null}
-
-        {aiNotice ? (
-          <div
-            role="status"
-            aria-live="polite"
-            className={cn(
-              "mt-3 flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm",
-              aiNotice.tone === "success" && "border-emerald-200 bg-emerald-50 text-emerald-800",
-              aiNotice.tone === "warning" && "border-amber-200 bg-amber-50 text-amber-900",
-              aiNotice.tone === "info" && "border-slate-200 bg-white text-slate-700",
-            )}
-          >
-            {aiNotice.tone === "warning" ? (
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            ) : aiNotice.tone === "success" ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            ) : (
-              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            )}
-            <p>{aiNotice.text}</p>
-          </div>
-        ) : null}
+        ... Quét AI thông minh (Server) switch + scan button + notice ...
       </div>
+      */}
 
       {error ? (
         <div className="mt-5 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
@@ -690,9 +662,8 @@ export function CleanExcelTool() {
                   Duyệt lỗi chính tả / dấu tiếng Việt
                 </h3>
                 <p className="mt-1 text-xs leading-5 text-slate-500">
-                  Có {candidates.length} gợi ý
-                  {aiCount > 0 ? ` (${aiCount} từ AI)` : ""}, đã chấp nhận {acceptedCount}. Chỉ ô
-                  bấm “Chấp nhận” mới được sửa và tô vàng.
+                  Có {candidates.length} gợi ý, đã chấp nhận {acceptedCount}. Chỉ ô bấm “Chấp nhận”
+                  mới được sửa và tô vàng.
                 </p>
               </div>
               <button
