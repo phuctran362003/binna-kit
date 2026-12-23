@@ -3,7 +3,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
-  CheckCircle2,
   ClipboardCopy,
   Download,
   FileArchive,
@@ -20,6 +19,7 @@ import { TrustBadge } from "@/components/ui/TrustBadge";
 import { useClickFeedback } from "@/components/ui/useClickFeedback";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
+import { MarkdownPreview } from "@/components/tools/MarkdownPreview";
 import { usePendingFilesForTool } from "@/components/tools/usePendingToolFiles";
 import { AbortedError } from "@/lib/async";
 import { cn } from "@/lib/cn";
@@ -89,7 +89,7 @@ export function WordPdfToMarkdownTool() {
 
       if (converted.length) {
         setDocuments((previous) => [...previous, ...converted]);
-        setActiveId((previous) => previous ?? converted[0].id);
+        setActiveId(converted[0].id);
       }
       if (result.skipped.length) {
         setSkipped((previous) => [...previous, ...result.skipped]);
@@ -365,18 +365,11 @@ export function WordPdfToMarkdownTool() {
             ) : null}
           </div>
 
-          <div className="mt-5">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-700">Xem trước nội dung Markdown</h3>
-              <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-                <CheckCircle2 className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
-                File .md giữ đúng nội dung bên dưới
-              </span>
-            </div>
-            <pre className="mt-2 max-h-[480px] overflow-auto whitespace-pre-wrap break-words rounded-2xl border border-slate-200 bg-slate-50 p-4 font-mono text-sm leading-6 text-slate-800">
-              {activeDocument.markdown}
-            </pre>
-          </div>
+          <MarkdownPreview
+            key={activeDocument.id}
+            markdown={activeDocument.markdown}
+            fileName={activeDocument.fileName}
+          />
 
           {documents.length === 1 ? (
             <p className="mt-3 text-xs text-slate-500">

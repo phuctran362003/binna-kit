@@ -35,6 +35,11 @@ export const MARKDOWN_FAQ: MarkdownFaqItem[] = [
       "BinnaKit bỏ qua file lỗi hoặc không đúng định dạng, hiện tên file kèm lý do bằng tiếng Việt, còn các file hợp lệ trong cùng lượt vẫn được chuyển bình thường. Bạn không cần tải lại từ đầu.",
   },
   {
+    question: "Có xem trước nội dung Markdown trước khi tải không?",
+    answer:
+      "Có. Sau khi chuyển đổi, công cụ hiển thị bản xem trước đã dàn trang với tiêu đề, chữ đậm/nghiêng, danh sách, bảng và khối mã; kèm mục lục bấm để cuộn nhanh tới từng mục, thống kê số từ, số ký tự, thời gian đọc. Bạn có thể chuyển sang tab “Mã Markdown” để xem đúng mã nguồn kèm số dòng sẽ ghi vào file .md.",
+  },
+  {
     question: "Nội dung Markdown có dùng được với ChatGPT, Notion, Obsidian không?",
     answer:
       "Có. File .md tạo ra là Markdown chuẩn với cú pháp # cho tiêu đề, **đậm**, *nghiêng*, - cho danh sách và bảng kiểu GitHub. Bạn có thể mở trực tiếp bằng Obsidian, Notion, VS Code hoặc dán vào các công cụ AI để tóm tắt, dịch hay tạo đề cương.",

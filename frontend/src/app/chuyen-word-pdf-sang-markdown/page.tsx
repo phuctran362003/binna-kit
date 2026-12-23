@@ -63,7 +63,7 @@ const STEPS: { icon: HandIcon; title: string; body: string }[] = [
   {
     icon: FileCheck2,
     title: "2. Xem trước nội dung Markdown",
-    body: "BinnaKit đọc file ngay trên máy, giữ tiêu đề, chữ đậm/nghiêng, danh sách, bảng và hiển thị nội dung Markdown để bạn kiểm tra.",
+    body: "BinnaKit đọc file ngay trên máy, giữ tiêu đề, chữ đậm/nghiêng, danh sách, bảng và hiển thị bản xem trước dàn trang kèm mục lục, thống kê từ và thời gian đọc. Bạn cũng chuyển được sang tab Mã Markdown để xem đúng nội dung sẽ ghi vào file.",
   },
   {
     icon: Download,

@@ -11,6 +11,7 @@ export type FileKind =
   | "powerpoint"
   | "image"
   | "html"
+  | "markdown"
   | "parquet"
   | "zip"
   | "text"
@@ -35,6 +36,7 @@ export const FILE_KIND_INFO: FileKindInfo[] = [
   { kind: "powerpoint", label: "Slide PowerPoint", extensions: ["ppt", "pptx"] },
   { kind: "image", label: "Hình ảnh", extensions: ["jpg", "jpeg", "png", "webp", "bmp", "gif"] },
   { kind: "html", label: "Trang HTML", extensions: ["html", "htm"] },
+  { kind: "markdown", label: "Markdown", extensions: ["md", "markdown", "mdx"] },
   { kind: "parquet", label: "Parquet", extensions: ["parquet"] },
   { kind: "zip", label: "Tệp nén ZIP", extensions: ["zip"] },
   { kind: "text", label: "Văn bản", extensions: ["txt"] },
@@ -82,6 +84,7 @@ const KIND_TO_TOOL_SLUGS: Record<FileKind, string[]> = {
   powerpoint: ["chuyen-powerpoint-sang-pdf"],
   image: ["chuyen-jpg-sang-pdf", "nen-anh-nop-ho-so"],
   html: ["chuyen-bang-html-sang-excel"],
+  markdown: ["xem-truoc-markdown", "chuyen-word-pdf-sang-markdown"],
   parquet: ["chuyen-parquet-sang-excel"],
   zip: ["doc-xml-hoa-don-ra-excel"],
   text: [],

@@ -585,6 +585,27 @@ export const TOOLS: ToolDefinition[] = [
     badge: "Word / PDF → MD",
   },
   {
+    slug: "xem-truoc-markdown",
+    title: "Xem trước Markdown",
+    description:
+      "Dán hoặc mở file .md để xem ngay bản dàn trang: tiêu đề, bảng, danh sách, khối mã, mục lục và thống kê từ — 100% xử lý tại trình duyệt.",
+    category: "documents",
+    groups: ["office"],
+    icon: "document",
+    available: true,
+    keywords: [
+      "xem trước markdown",
+      "markdown preview",
+      "preview markdown",
+      "đọc file md",
+      "mở file md",
+      "trình xem markdown",
+      "markdown online",
+      "md",
+    ],
+    badge: "Markdown",
+  },
+  {
     slug: "doi-so-thanh-chu",
     title: "Đổi số tiền thành chữ",
     description:

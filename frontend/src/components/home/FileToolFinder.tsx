@@ -70,6 +70,7 @@ const KIND_ICONS: Record<FileKind, HandIcon> = {
   powerpoint: FileText,
   image: ImageDown,
   html: FileText,
+  markdown: FileText,
   parquet: Database,
   zip: FileArchive,
   text: FileText,
