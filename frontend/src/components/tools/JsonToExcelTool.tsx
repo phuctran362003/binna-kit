@@ -20,6 +20,7 @@ import { SummaryStats } from "@/components/ui/SummaryStats";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
+import { ExcelSheet, type ExcelSheetRow } from "@/components/tools/ExcelSheet";
 import { ShowMoreRows } from "@/components/tools/ShowMoreRows";
 import { usePendingFilesForTool } from "@/components/tools/usePendingToolFiles";
 import { useClickFeedback } from "@/components/ui/useClickFeedback";
@@ -312,6 +313,23 @@ export function JsonToExcelTool() {
   }, [result, hasData, columns]);
 
   const previewRows = preview ? preview.rows : [];
+  const sheetRows: ExcelSheetRow[] = previewRows.map((row) => ({
+    cells: row.map((cell) => {
+      const text = jsonCellToText(cell);
+      return {
+        text,
+        numeric: typeof cell === "number",
+        align: typeof cell === "number" ? "right" : "left",
+        muted: !text,
+      };
+    }),
+  }));
+  const excelTitle = sourceLabel ? sourceLabel.split(" · ")[0] : "DuLieuTuJson.xlsx";
+  const totalPreviewRows = result ? result.rows.length : 0;
+  const sheetStatus =
+    previewRows.length < totalPreviewRows
+      ? `Đang xem ${previewRows.length}/${totalPreviewRows} dòng đầu · file tải về có đủ dữ liệu`
+      : `Đủ ${previewRows.length} dòng · sẵn sàng tải Excel hoặc copy`;
 
   return (
     <div>
@@ -573,33 +591,6 @@ export function JsonToExcelTool() {
             ) : null}
           </div>
 
-          {/* Actions */}
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <ExcelExportButton
-              onExport={() => exportJsonTableToExcel(result, columns)}
-              disabled={!hasData}
-            />
-            <button
-              type="button"
-              onClick={() => run("csv", downloadCsv)}
-              disabled={!hasData || isPending("csv")}
-              aria-busy={isPending("csv")}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-300 bg-white px-5 py-3 text-sm font-semibold text-brand-700 shadow-sm transition hover:border-brand-400 hover:bg-brand-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isPending("csv") ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Download className="h-4 w-4" aria-hidden="true" />
-              )}
-              {isPending("csv") ? "Đang tạo file CSV..." : "Tải CSV (.csv)"}
-            </button>
-            <CopyToClipboardButton
-              getText={() => buildJsonTsv(result, columns)}
-              label="Copy bảng để dán vào Excel"
-              disabled={!hasData}
-            />
-          </div>
-
           {!result.rows.length ? (
             <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
@@ -611,72 +602,53 @@ export function JsonToExcelTool() {
           ) : null}
 
           {result.rows.length > 0 ? (
-            <>
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-                {result.rows.length > PREVIEW_LIMIT ? (
-                  <span>
-                    Đang xem {previewRows.length}/{result.rows.length} dòng đầu, file tải về có đủ dữ liệu.
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="mt-2 max-h-[480px] overflow-auto rounded-2xl border border-slate-200 bg-white">
-                <table className="w-full border-collapse text-sm">
-                  <thead className="sticky top-0 z-10 bg-slate-50">
-                    <tr>
-                      <th className="w-12 border-b border-r border-slate-200 px-2 py-3 text-center font-semibold text-slate-500">
-                        #
-                      </th>
-                      {preview?.headers.map((header, index) => (
-                        <th
-                          key={`${header}-${index}`}
-                          className="whitespace-nowrap border-b border-slate-200 px-3 py-3 text-left font-semibold text-slate-700"
-                        >
-                          {header}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {previewRows.map((row, rowIndex) => (
-                      <tr key={rowIndex} className="border-b border-slate-100 last:border-b-0">
-                        <td className="border-r border-slate-100 px-2 py-2.5 text-center tabular-nums text-slate-400">
-                          {rowIndex + 1}
-                        </td>
-                        {row.map((cell, colIndex) => {
-                          const textCell = jsonCellToText(cell);
-                          return (
-                            <td
-                              key={colIndex}
-                              className={cn(
-                                "max-w-[280px] px-3 py-2.5 align-top leading-6 text-slate-700",
-                                typeof cell === "number" && "text-right tabular-nums",
-                              )}
-                            >
-                              {textCell ? (
-                                <span className="block truncate" title={textCell}>
-                                  {textCell}
-                                </span>
-                              ) : (
-                                <span className="text-slate-300">—</span>
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <ShowMoreRows
-                shown={previewRows.length}
-                total={result.rows.length}
-                step={PREVIEW_STEP}
-                onShowMore={() => setVisibleRows((current) => current + PREVIEW_STEP)}
-                className="mt-2 rounded-2xl border border-slate-200"
-              />
-            </>
+            <ExcelSheet
+              className="mt-4"
+              title={excelTitle}
+              sheetName={result.rootKey ? `Du lieu - ${result.rootKey}` : "Du lieu"}
+              columns={preview?.headers ?? []}
+              rows={sheetRows}
+              totalRows={result.rows.length}
+              totalColumns={activeColumns.length}
+              statusLeft={sheetStatus}
+              toolbar={
+                <>
+                  <ExcelExportButton
+                    onExport={() => exportJsonTableToExcel(result, columns)}
+                    disabled={!hasData}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => run("csv", downloadCsv)}
+                    disabled={!hasData || isPending("csv")}
+                    aria-busy={isPending("csv")}
+                    className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-300 bg-white px-5 py-2.5 text-sm font-semibold text-brand-700 shadow-sm transition hover:border-brand-400 hover:bg-brand-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isPending("csv") ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    {isPending("csv") ? "Đang tạo file CSV..." : "Tải CSV (.csv)"}
+                  </button>
+                  <CopyToClipboardButton
+                    getText={() => buildJsonTsv(result, columns)}
+                    label="Copy bảng để dán vào Excel"
+                    disabled={!hasData}
+                  />
+                </>
+              }
+              caption="Bảng dữ liệu chuyển từ JSON"
+              footer={
+                <ShowMoreRows
+                  shown={previewRows.length}
+                  total={result.rows.length}
+                  step={PREVIEW_STEP}
+                  onShowMore={() => setVisibleRows((current) => current + PREVIEW_STEP)}
+                  className="rounded-none border-0 bg-transparent"
+                />
+              }
+            />
           ) : null}
         </section>
       ) : null}

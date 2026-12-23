@@ -22,6 +22,7 @@ import { SummaryStats } from "@/components/ui/SummaryStats";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
+import { ExcelSheet, type ExcelSheetRow } from "@/components/tools/ExcelSheet";
 import { ShowMoreRows } from "@/components/tools/ShowMoreRows";
 import { usePendingFilesForTool } from "@/components/tools/usePendingToolFiles";
 import { useClickFeedback } from "@/components/ui/useClickFeedback";
@@ -328,6 +329,36 @@ export function FinanceDataTool() {
   const previewRows = preview ? preview.rows : [];
   const previewKinds = preview ? preview.rowKinds : [];
   const formatLabel = result?.format === "xml" ? "XML" : "JSON";
+  const sheetRows: ExcelSheetRow[] = previewRows.map((row, rowIndex) => {
+    const isGroup = previewKinds[rowIndex] === "group";
+    return {
+      tone: isGroup ? "group" : "normal",
+      cells: row.map((cell) => {
+        const textCell = financeCellToText(cell);
+        return {
+          text: textCell,
+          numeric: typeof cell === "number",
+          align: typeof cell === "number" ? "right" : "left",
+          muted: !textCell,
+        };
+      }),
+    };
+  });
+  const excelTitle = sourceLabel
+    ? sourceLabel.split(" · ")[0]
+    : "DuLieuTaiChinh.xlsx";
+  const totalPreviewRows = result ? result.flatRows.length : 0;
+  const sheetStatus =
+    layout === "nested"
+      ? [
+          previewRows.length < totalPreviewRows
+            ? `Đang xem ${previewRows.length}/${totalPreviewRows} dòng đầu`
+            : `Đủ ${previewRows.length} dòng`,
+          "Dòng nền xanh là thông tin tài khoản / kỳ sao kê",
+        ].join(" · ")
+      : previewRows.length < totalPreviewRows
+        ? `Đang xem ${previewRows.length}/${totalPreviewRows} dòng đầu · file tải về có đủ dữ liệu`
+        : `Đủ ${previewRows.length} dòng · sẵn sàng tải Excel hoặc copy`;
 
   return (
     <div>
@@ -621,33 +652,6 @@ export function FinanceDataTool() {
             ) : null}
           </div>
 
-          {/* Actions */}
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <ExcelExportButton
-              onExport={() => exportFinanceTableToExcel(result, layout, columns)}
-              disabled={!hasData}
-            />
-            <button
-              type="button"
-              onClick={() => run("csv", downloadCsv)}
-              disabled={!hasData || isPending("csv")}
-              aria-busy={isPending("csv")}
-              className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-300 bg-white px-5 py-3 text-sm font-semibold text-brand-700 shadow-sm transition hover:border-brand-400 hover:bg-brand-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isPending("csv") ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Download className="h-4 w-4" aria-hidden="true" />
-              )}
-              {isPending("csv") ? "Đang tạo file CSV..." : "Tải CSV (.csv)"}
-            </button>
-            <CopyToClipboardButton
-              getText={() => buildFinanceTsv(result, layout, columns)}
-              label="Copy bảng để dán vào Excel"
-              disabled={!hasData}
-            />
-          </div>
-
           {!result.flatRows.length ? (
             <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
@@ -659,89 +663,53 @@ export function FinanceDataTool() {
           ) : null}
 
           {result.flatRows.length > 0 ? (
-            <>
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-                {result.flatRows.length > PREVIEW_LIMIT ? (
-                  <span>
-                    Đang xem tối đa {previewRows.length} dòng đầu, file tải về có đủ dữ liệu.
-                  </span>
-                ) : null}
-                {layout === "nested" ? (
-                  <span>Dòng nền xanh là thông tin tài khoản / kỳ sao kê.</span>
-                ) : null}
-              </div>
-
-              <div className="mt-2 max-h-[520px] overflow-auto rounded-2xl border border-slate-200 bg-white">
-                <table className="w-full border-collapse text-sm">
-                  <thead className="sticky top-0 z-10 bg-slate-50">
-                    <tr>
-                      <th className="w-12 border-b border-r border-slate-200 px-2 py-3 text-center font-semibold text-slate-500">
-                        #
-                      </th>
-                      {preview?.headers.map((header, index) => (
-                        <th
-                          key={`${header}-${index}`}
-                          className="whitespace-nowrap border-b border-slate-200 px-3 py-3 text-left font-semibold text-slate-700"
-                        >
-                          {header}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {previewRows.map((row, rowIndex) => {
-                      const isGroup = previewKinds[rowIndex] === "group";
-                      return (
-                        <tr
-                          key={rowIndex}
-                          className={cn(
-                            "border-b border-slate-100 last:border-b-0",
-                            isGroup && "bg-brand-50/70",
-                          )}
-                        >
-                          <td className="border-r border-slate-100 px-2 py-2.5 text-center tabular-nums text-slate-400">
-                            {isGroup ? (
-                              <span className="text-[11px] font-semibold text-brand-700">TK</span>
-                            ) : (
-                              rowIndex + 1
-                            )}
-                          </td>
-                          {row.map((cell, colIndex) => {
-                            const textCell = financeCellToText(cell);
-                            return (
-                              <td
-                                key={colIndex}
-                                className={cn(
-                                  "max-w-[280px] px-3 py-2.5 align-top leading-6",
-                                  isGroup ? "font-semibold text-brand-900" : "text-slate-700",
-                                  typeof cell === "number" && "text-right tabular-nums",
-                                )}
-                              >
-                                {textCell ? (
-                                  <span className="block truncate" title={textCell}>
-                                    {textCell}
-                                  </span>
-                                ) : (
-                                  <span className="text-slate-300">—</span>
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              <ShowMoreRows
-                shown={previewRows.length}
-                total={result.flatRows.length}
-                step={PREVIEW_STEP}
-                onShowMore={() => setVisibleRows((current) => current + PREVIEW_STEP)}
-                className="mt-2 rounded-2xl border border-slate-200"
-              />
-            </>
+            <ExcelSheet
+              className="mt-4"
+              title={excelTitle}
+              sheetName="Giao dich"
+              columns={preview?.headers ?? []}
+              rows={sheetRows}
+              totalRows={result.flatRows.length}
+              totalColumns={activeColumns.length}
+              statusLeft={sheetStatus}
+              toolbar={
+                <>
+                  <ExcelExportButton
+                    onExport={() => exportFinanceTableToExcel(result, layout, columns)}
+                    disabled={!hasData}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => run("csv", downloadCsv)}
+                    disabled={!hasData || isPending("csv")}
+                    aria-busy={isPending("csv")}
+                    className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-brand-300 bg-white px-5 py-2.5 text-sm font-semibold text-brand-700 shadow-sm transition hover:border-brand-400 hover:bg-brand-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isPending("csv") ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    {isPending("csv") ? "Đang tạo file CSV..." : "Tải CSV (.csv)"}
+                  </button>
+                  <CopyToClipboardButton
+                    getText={() => buildFinanceTsv(result, layout, columns)}
+                    label="Copy bảng để dán vào Excel"
+                    disabled={!hasData}
+                  />
+                </>
+              }
+              caption="Bảng dữ liệu tài chính xem trước"
+              footer={
+                <ShowMoreRows
+                  shown={previewRows.length}
+                  total={result.flatRows.length}
+                  step={PREVIEW_STEP}
+                  onShowMore={() => setVisibleRows((current) => current + PREVIEW_STEP)}
+                  className="rounded-none border-0 bg-transparent"
+                />
+              }
+            />
           ) : null}
         </section>
       ) : null}

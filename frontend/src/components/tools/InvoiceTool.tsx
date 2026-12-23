@@ -247,13 +247,17 @@ export function InvoiceTool() {
             ]}
           />
 
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <ExcelExportButton onExport={() => exportInvoicesToExcel(data.rows)} />
-            <CopyToClipboardButton getText={() => buildInvoiceTsv(data.rows)} />
-          </div>
-
           <div className="mt-4">
-            <InvoiceTable rows={data.rows} totals={totals} />
+            <InvoiceTable
+              rows={data.rows}
+              totals={totals}
+              toolbar={
+                <>
+                  <ExcelExportButton onExport={() => exportInvoicesToExcel(data.rows)} />
+                  <CopyToClipboardButton getText={() => buildInvoiceTsv(data.rows)} />
+                </>
+              }
+            />
           </div>
 
           <AdSlot variant="in-article" className="mt-6" label="Quảng cáo sau bảng kê" />

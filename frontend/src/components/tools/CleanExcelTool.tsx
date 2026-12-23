@@ -22,6 +22,7 @@ import { SummaryStats } from "@/components/ui/SummaryStats";
 import { CopyToClipboardButton } from "@/components/tools/CopyToClipboardButton";
 import { Dropzone } from "@/components/tools/Dropzone";
 import { ExcelExportButton } from "@/components/tools/ExcelExportButton";
+import { ExcelSheet, type ExcelSheetRow } from "@/components/tools/ExcelSheet";
 import { ShowMoreRows } from "@/components/tools/ShowMoreRows";
 import { usePendingFilesForTool } from "@/components/tools/usePendingToolFiles";
 import { useClickFeedback } from "@/components/ui/useClickFeedback";
@@ -368,6 +369,33 @@ export function CleanExcelTool() {
 
   const displayResult = finalResult;
   const previewRows = displayResult ? displayResult.rows.slice(0, visibleRows) : [];
+  const sheetRows: ExcelSheetRow[] = previewRows.map((row, rowIndex) => ({
+    cells: row.map((cell, colIndex) => {
+      const before = changedCells.get(`${rowIndex}:${colIndex}`);
+      return {
+        text: cell,
+        before,
+        changed: before !== undefined,
+      };
+    }),
+  }));
+  const excelTitle = fileNameRef.current || "DuLieuDaLamSach.xlsx";
+  const sheetTabsProp = sheetTabs.length
+    ? sheetTabs.map((sheet) => ({
+        name: sheet.name,
+        meta: `${Math.max(0, sheet.rowCount - 1)} dòng`,
+      }))
+    : undefined;
+  const sheetStatus = displayResult
+    ? [
+        displayResult.changedCellCount > 0
+          ? `Ô vàng là ô đã sửa (${displayResult.changedCellCount} ô)`
+          : "Không phát hiện ô cần sửa",
+        cleaning ? "Đang cập nhật kết quả..." : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "Đang xử lý bảng tính...";
 
   return (
     <div>
@@ -466,62 +494,6 @@ export function CleanExcelTool() {
         </div>
       )}
 
-      {/* Multi-sheet picker (Excel files) */}
-      {sheetTabs.length > 1 ? (
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span id="sheet-picker-label" className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Chọn sheet để làm sạch ({sheetTabs.length} sheet)
-            </span>
-            {loadingSheet ? (
-              <span className="inline-flex items-center gap-1.5 text-xs text-brand-700" role="status" aria-live="polite">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                Đang đọc sheet “{loadingSheet}”...
-              </span>
-            ) : null}
-          </div>
-          <div
-            role="tablist"
-            aria-labelledby="sheet-picker-label"
-            className="mt-2 flex flex-wrap gap-1.5"
-          >
-            {sheetTabs.map((sheet) => {
-              const selected = sheet.name === activeSheet;
-              return (
-                <button
-                  key={sheet.name}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  disabled={loadingSheet !== null}
-                  onClick={() => selectSheet(sheet.name)}
-                  className={cn(
-                    "focus-ring inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60",
-                    selected
-                      ? "border-brand-600 bg-brand-600 text-white shadow-sm"
-                      : "border-slate-300 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50",
-                  )}
-                >
-                  {sheet.name}
-                  <span
-                    className={cn(
-                      "text-[11px] font-normal",
-                      selected ? "text-brand-50" : "text-slate-400",
-                    )}
-                  >
-                    {Math.max(0, sheet.rowCount - 1)} dòng
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-xs leading-5 text-slate-500">
-            Mỗi sheet được lưu bộ tùy chọn làm sạch riêng — bạn có thể chọn chuẩn hóa khác nhau cho
-            từng loại sheet, rồi tải Excel cho từng sheet.
-          </p>
-        </div>
-      ) : null}
-
       {/* Options */}
       <fieldset className="mt-4">
         <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -602,6 +574,28 @@ export function CleanExcelTool() {
           title="Kết quả sẽ hiện ở đây"
           text="Dán bảng từ Excel hoặc chọn file .xlsx để bắt đầu."
         />
+      ) : null}
+
+      {!displayResult && sheetTabs.length > 0 ? (
+        <section className="mt-6 animate-fade-in-up" aria-label="Bảng tính đang xử lý">
+          <ExcelSheet
+            title={excelTitle}
+            sheetName={activeSheet ?? "Du lieu"}
+            columns={[]}
+            rows={[]}
+            statusLeft={sheetStatus}
+            tabs={sheetTabsProp}
+            activeTab={activeSheet ?? undefined}
+            onSelectTab={(name) => void selectSheet(name)}
+            loadingTab={loadingSheet}
+            loading
+            loadingLabel={
+              loadingSheet
+                ? `Đang đọc sheet “${loadingSheet}”...`
+                : "Đang làm sạch dữ liệu, bạn chờ một chút nhé..."
+            }
+          />
+        </section>
       ) : null}
 
       {displayResult ? (
@@ -797,82 +791,43 @@ export function CleanExcelTool() {
             )}
           </section>
 
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <ExcelExportButton onExport={() => exportCleanTableToExcel(displayResult)} />
-            <CopyToClipboardButton getText={() => cleanTableToTsv(displayResult)} />
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-3 w-3 rounded-sm bg-amber-100 ring-1 ring-amber-300" />
-              Ô đã sửa
-            </span>
-            <span>{displayResult.changedCellCount} ô thay đổi</span>
-            {displayResult.rows.length > PREVIEW_LIMIT ? (
-              <span>
-                Đang xem {previewRows.length}/{displayResult.rows.length} dòng đầu, file tải về có đủ dữ liệu.
-              </span>
-            ) : null}
-            {cleaning ? <span className="text-brand-600">Đang cập nhật kết quả…</span> : null}
-          </div>
-
-          <div className="mt-2 max-h-[460px] overflow-auto rounded-2xl border border-slate-200 bg-white">
-            <table className="w-full border-collapse text-sm">
-              <thead className="sticky top-0 z-10 bg-slate-50">
-                <tr>
-                  <th className="w-12 border-b border-r border-slate-200 px-2 py-3 text-center font-semibold text-slate-500">
-                    #
-                  </th>
-                  {displayResult.headers.map((header, index) => (
-                    <th
-                      key={`${header}-${index}`}
-                      className="whitespace-nowrap border-b border-slate-200 px-3 py-3 text-left font-semibold text-slate-700"
-                    >
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {previewRows.map((row, rowIndex) => (
-                  <tr key={rowIndex} className="border-b border-slate-100 last:border-b-0">
-                    <td className="border-r border-slate-100 px-2 py-2.5 text-center tabular-nums text-slate-400">
-                      {rowIndex + 1}
-                    </td>
-                    {row.map((cell, colIndex) => {
-                      const before = changedCells.get(`${rowIndex}:${colIndex}`);
-                      const changed = before !== undefined;
-                      return (
-                        <td
-                          key={colIndex}
-                          title={changed ? `Trước khi sửa: ${before}` : undefined}
-                          className={cn(
-                            "px-3 py-2.5 align-top leading-6 text-slate-700",
-                            changed && "bg-amber-50 text-amber-950",
-                          )}
-                        >
-                          {changed && before.trim() ? (
-                            <span className="block text-[11px] leading-4 text-amber-600 line-through">
-                              {before}
-                            </span>
-                          ) : null}
-                          {cell || <span className="text-slate-300">—</span>}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <ShowMoreRows
-            shown={previewRows.length}
-            total={displayResult.rows.length}
-            step={PREVIEW_STEP}
-            onShowMore={() => setVisibleRows((current) => current + PREVIEW_STEP)}
-            className="mt-2 rounded-2xl border border-slate-200"
+          <ExcelSheet
+            className="mt-4"
+            title={excelTitle}
+            sheetName={activeSheet ?? "Du lieu da lam sach"}
+            columns={displayResult.headers}
+            rows={sheetRows}
+            totalRows={displayResult.rows.length}
+            totalColumns={displayResult.headers.length}
+            statusLeft={sheetStatus}
+            toolbar={
+              <>
+                <ExcelExportButton onExport={() => exportCleanTableToExcel(displayResult)} />
+                <CopyToClipboardButton getText={() => cleanTableToTsv(displayResult)} />
+              </>
+            }
+            tabs={sheetTabsProp}
+            activeTab={activeSheet ?? undefined}
+            onSelectTab={(name) => void selectSheet(name)}
+            loadingTab={loadingSheet}
+            caption="Bảng dữ liệu Excel đã làm sạch"
+            footer={
+              <ShowMoreRows
+                shown={previewRows.length}
+                total={displayResult.rows.length}
+                step={PREVIEW_STEP}
+                onShowMore={() => setVisibleRows((current) => current + PREVIEW_STEP)}
+                className="rounded-none border-0 bg-transparent"
+              />
+            }
           />
+
+          {sheetTabs.length > 1 ? (
+            <p className="mt-2 text-xs leading-5 text-slate-500">
+              Mỗi sheet được lưu bộ tùy chọn làm sạch riêng — bấm vào tab sheet ở cuối bảng để
+              chuyển sheet, rồi tải Excel cho từng sheet.
+            </p>
+          ) : null}
 
           {displayResult.changedCellCount === 0 && candidates.length === 0 ? (
             <div className="mt-3 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
