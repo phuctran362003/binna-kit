@@ -406,10 +406,10 @@ export const TOOLS: ToolDefinition[] = [
       "Xử lý ký tự đặc biệt (&, <, >) khiến phần mềm thuế hoặc hệ thống không đọc được file XML.",
     category: "data",
     groups: ["xml"],
-    icon: "pdf",
-    available: false,
+    icon: "code",
+    available: true,
     keywords: ["fix xml escaping", "sửa lỗi xml", "escape xml", "ký tự đặc biệt"],
-    badge: COMING_SOON,
+    badge: "XML",
   },
 
   // SQL / Parquet / JSONL
